@@ -41,11 +41,10 @@ img{max-width:100%;height:auto}a{color:inherit}.m{color:var(--m)}
 @keyframes blink{50%{opacity:.25}}
 .mist .todo{color:#6908A9;border-color:rgba(170,11,226,.45)}
 #prog{position:fixed;top:0;left:0;height:4px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--vi),var(--la),var(--ac))}
-#cur,#curR{position:fixed;top:0;left:0;pointer-events:none;z-index:70;border-radius:50%;display:none}
-#cur{width:8px;height:8px;background:#fff;mix-blend-mode:difference}
+#curR{position:fixed;top:0;left:0;pointer-events:none;z-index:70;border-radius:50%;display:none}
 #curR{width:38px;height:38px;border:1.5px solid rgba(227,207,255,.85);transition:width .25s,height .25s,background .25s,border-color .25s}
 #curR.big{width:68px;height:68px;background:rgba(170,11,226,.16);border-color:var(--la)}
-@media(hover:hover) and (pointer:fine){#cur,#curR{display:block}}
+@media(hover:hover) and (pointer:fine){#curR{display:block}}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border:1px solid var(--vi);border-radius:999px;background:linear-gradient(120deg,var(--vi),#6908A9);color:#fff;font:600 16px Poppins,'Noto Sans Bengali',sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 12px 34px -10px rgba(170,11,226,.75)}
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .55s ease}
 .btn:hover::after{left:125%}
@@ -311,7 +310,7 @@ footer .footLinks a:hover{color:#fff;transform:translateX(5px)}
 .footBase{margin-top:52px;padding-top:26px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;justify-content:space-between;color:var(--m);font-size:.92rem}
 .footBase span:first-child{font-family:Orbitron,sans-serif;font-weight:800;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 @media(max-width:460px){.eyebrow{font-size:.68rem;letter-spacing:.11em}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv,.rise{opacity:1;transform:none}#cur,#curR{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv,.rise{opacity:1;transform:none}#curR{display:none!important}}
 
 /* ===== section backgrounds: static palette gradients (cheap, no fixed layers) ===== */
 main,footer{position:relative;z-index:1}
@@ -715,7 +714,7 @@ nav .ddb.on{background:rgba(170,11,226,.34);box-shadow:inset 0 0 0 1px rgba(227,
 nav a.nl.on{box-shadow:inset 0 0 0 1px rgba(227,207,255,.30)}
 nav a.go.on{background:linear-gradient(120deg,var(--ac),var(--vi) 55%,#6908A9);box-shadow:0 10px 26px -8px rgba(195,15,254,.9),inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .mpLink.on{box-shadow:inset 0 0 0 1px rgba(227,207,255,.35)}
-/* desktop hero spotlight: neon core + two radiating pulse rings with a
+/* desktop hero spotlight: soft neon glow (no centre dot) + two radiating pulse rings with a
    faint vibration. Transform/opacity only; sits under the veil and
    hero content so text and logo stay crisp; rings pause off-screen. */
 #glow{width:620px;height:620px;margin:-310px 0 0 -310px;background:radial-gradient(circle,rgba(227,207,255,.30) 0%,rgba(195,15,254,.34) 16%,rgba(174,13,247,.22) 34%,rgba(170,11,226,.11) 52%,transparent 70%);will-change:transform,opacity}
@@ -729,43 +728,76 @@ nav a.go.on{background:linear-gradient(120deg,var(--ac),var(--vi) 55%,#6908A9);b
   100%{transform:scale(1.42) translate(0,0);opacity:0}
 }
 .hero.paused #glow::before,.hero.paused #glow::after{animation-play-state:paused}
-/* touch spotlight: smaller neon glow that appears where the finger
-   lands, follows it while tapping or scrolling, and lingers ~1.35s
-   fading out after lift. One reusable fixed element moved by JS with
-   transform only; radiating pulse rings match the hero spotlight.
-   Trail/tap rings (.tapFx) are spawned throttled along the finger's
-   path and removed by JS. All pointer-events none; lite devices get
-   a smaller glow, one ring, no trail and a shorter fade. */
-.touchGlow{position:fixed;left:0;top:0;z-index:65;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .18s ease}
-.touchGlow::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(227,207,255,.40) 0%,rgba(195,15,254,.36) 22%,rgba(174,13,247,.19) 46%,transparent 70%);transition:transform .3s ease}
-.touchGlow.on{opacity:1}
-.touchGlow.out{opacity:0;transition:opacity 1.35s cubic-bezier(.16,1,.3,1)}
-.touchGlow.out::before{transform:scale(1.22);transition:transform 1.35s cubic-bezier(.16,1,.3,1)}
-.touchGlow i{position:absolute;inset:17%;border-radius:50%;border:2px solid rgba(195,15,254,.65);box-shadow:0 0 22px rgba(195,15,254,.60),inset 0 0 18px rgba(174,13,247,.42);opacity:0;animation:touchRadiate 2.4s cubic-bezier(.16,1,.3,1) infinite}
-.touchGlow i+i{border-color:rgba(170,11,226,.50);animation-delay:1.2s}
-@keyframes touchRadiate{0%{transform:scale(.36) translate(0,0);opacity:0}16%{opacity:.90}45%{transform:scale(.80) translate(1px,-1px);opacity:.50}100%{transform:scale(1.38) translate(0,0);opacity:0}}
-.touchGlow.liteFx{width:150px;height:150px;margin:-75px 0 0 -75px}
-.touchGlow.liteFx.out{transition-duration:1.05s}
-.touchGlow.liteFx.out::before{transition-duration:1.05s}
+/* touch spotlight: ONE small radiating neon spotlight per touch,
+   created at the point the finger first connects and fixed to that
+   spot — it never follows the finger while scrolling and spawns no
+   follow-up/trail spotlights. It radiates and fades in place over
+   ~1.35s; the next touch creates another one at its own point.
+   Pointer-events none; lite devices get a smaller glow, one ring
+   and a shorter fade. */
 .tapFx{position:fixed;z-index:65;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(227,207,255,.42) 0%,rgba(195,15,254,.38) 22%,rgba(174,13,247,.20) 46%,transparent 70%);animation:tapGlow 1.35s cubic-bezier(.16,1,.3,1) forwards;will-change:transform,opacity}
 .tapFx i{position:absolute;inset:16%;border-radius:50%;border:2px solid rgba(195,15,254,.70);box-shadow:0 0 22px rgba(195,15,254,.65),inset 0 0 18px rgba(174,13,247,.45);opacity:0;animation:tapRing 1.35s cubic-bezier(.16,1,.3,1) forwards}
 .tapFx i+i{border-color:rgba(170,11,226,.55);animation-delay:.16s}
 @keyframes tapGlow{0%{transform:scale(.30);opacity:0}12%{opacity:1}55%{transform:scale(.88);opacity:.80}100%{transform:scale(1.12);opacity:0}}
 @keyframes tapRing{0%{transform:scale(.22) translate(0,0);opacity:0}16%{opacity:.95}60%{transform:scale(.92) translate(1px,-1px);opacity:.50}100%{transform:scale(1.34) translate(0,0);opacity:0}}
-.tapFx.trailFx{animation-duration:1s}
-.tapFx.trailFx i{animation-duration:1s}
 .tapFx.liteFx{width:128px;height:128px;margin:-64px 0 0 -64px;animation-duration:1.05s}
 .tapFx.liteFx i{animation-duration:1.05s;box-shadow:0 0 14px rgba(195,15,254,.55)}
-@media(prefers-reduced-motion:reduce){.tapFx,.touchGlow{display:none!important}#glow::before,#glow::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.tapFx{display:none!important}#glow::before,#glow::after{animation:none!important}}
 /* card slash/shine: noticeably slower sweep, same trigger + stagger */
 .card::after{transition:transform 1.5s ease}
 .card.slash::after{animation-duration:1.9s}
 html.lite .card.slash::after{animation-duration:1.5s}
+
+/* ===== timeline alignment pass =====
+   Was a left-hugging rail with the date and description in detached
+   columns (the finale column was wider, so its text sat off the
+   shared column) and a large empty right side — out of place
+   between the full-width sections. Now the timeline is centred in
+   the page measure: alternating equal cards around a centre rail on
+   desktop (left cards right-aligned, right cards left-aligned,
+   mirrored spacing), and one consistent left rail with equal cards
+   on mobile. Rail, scroll fill, travelling dot and every node share
+   a single centre line; JS measures the first/last node centres
+   into --tlTop/--tlBot so the rail starts and ends exactly on the
+   end nodes at any width or font size. */
+.tl{max-width:640px;margin:56px auto 0}
+.tl::before{left:26px;top:var(--tlTop,69px);bottom:var(--tlBot,69px);transform:translateX(-50%)}
+.tl .fill{left:26px;top:var(--tlTop,69px);height:calc(100% - var(--tlTop,69px) - var(--tlBot,69px));transform:translateX(-50%) scaleY(var(--tp,0))}
+#tlDot{left:26px;margin-left:-8px;top:calc(var(--tlTop,69px) - 8px)}
+.tl li{grid-template-columns:52px minmax(0,1fr);gap:0 16px;padding:10px 0;align-items:center}
+.tl .node{grid-column:1;grid-row:1;justify-self:center;margin:0}
+.tl li.fin .node{margin-left:0}
+.tlCard{grid-column:2;grid-row:1;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:118px;padding:20px 22px;border:1px solid rgba(227,207,255,.30);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 55%),#240845;transition:border-color .45s}
+.tlCard::after{content:"";position:absolute;top:50%;left:-22px;width:22px;height:2px;margin-top:-1px;background:rgba(227,207,255,.35);transition:background .45s}
+.tl li.lit .tlCard{border-color:rgba(195,15,254,.55)}
+.tl li.lit .tlCard::after{background:var(--vi2)}
+.tl .dt{display:block;line-height:1.3}
+.tl .what{display:block;grid-column:auto;margin-top:6px;line-height:1.5}
+.tl li.fin .tlCard{border-color:rgba(195,15,254,.65);background:linear-gradient(160deg,rgba(195,15,254,.20),rgba(170,11,226,.08) 55%),#2A0A4E}
+/* narrow phones: finale date stays on one line inside its card, so
+   every card keeps the same height down to 320px */
+@media(max-width:460px){.tl li.fin .dt{font-size:min(1.5rem,6.4vw)}}
+@media(min-width:900px){
+  .tl{max-width:1000px;margin-top:64px;--tlTop:80px;--tlBot:80px}
+  .tl::before,.tl .fill{left:50%}
+  #tlDot{left:50%}
+  .tl li,.tl li.fin{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:0;padding:14px 0}
+  .tl .node{grid-column:2}
+  .tlCard{min-height:132px;padding:24px 28px}
+  .tl li:nth-of-type(odd) .tlCard{grid-column:1;text-align:right}
+  .tl li:nth-of-type(odd) .tlCard::after{left:auto;right:-22px}
+  .tl li:nth-of-type(even) .tlCard{grid-column:3;text-align:left}
+  .tl li:nth-of-type(even) .tlCard::after{left:-22px}
+  /* the finale node is wider, so its connector is shorter */
+  .tl li.fin .tlCard::after{width:16px}
+  .tl li.fin:nth-of-type(odd) .tlCard::after{right:-16px}
+  .tl li.fin:nth-of-type(even) .tlCard::after{left:-16px}
+}
 </style>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
-<div id="cur" aria-hidden="true"></div><div id="curR" aria-hidden="true"></div>
+<div id="curR" aria-hidden="true"></div>
 <div class="mBackdrop" id="mBackdrop" aria-hidden="true"></div>
 <nav id="nav" aria-label="Main">
   <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="data:image/webp;base64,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" alt="" width="128" height="127"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
@@ -1196,7 +1228,7 @@ $('#tl').insertAdjacentHTML('beforeend',T.map(function(t,i){
   var fin=i===T.length-1;
   return '<li class="rv'+(fin?' fin':'')+'" style="transition-delay:'+(i*70)+'ms">'
     +'<span class="node" aria-hidden="true">'+(fin?'★':(i+1))+'</span>'
-    +'<span class="dt">'+t[0]+'</span><span class="what">'+t[1]+'</span></li>';
+    +'<span class="tlCard"><span class="dt">'+t[0]+'</span><span class="what">'+t[1]+'</span></span></li>';
 }).join(''));
 
 /* ================= render: seasons ================= */
@@ -2243,14 +2275,28 @@ addEventListener('load',function(){updateSpy(scrollY)});
 
 /* ================= scroll: progress, nav, timeline ================= */
 var ticking=false;
-var tlEl=$('#tl'),tlItems=$$('#tl li'),tlTop=0,tlH=1;
+var tlEl=$('#tl'),tlItems=$$('#tl li'),tlTop=0,tlH=1,tlRange=1;
+/* rail ends are measured from the first/last node centres, so the
+   line, fill and travelling dot start and finish exactly on the end
+   nodes whatever the breakpoint or font size */
+function nodeCentre(li){
+  var n=li.querySelector('.node');
+  return li.offsetTop+n.offsetTop+n.offsetHeight/2;
+}
 function refreshTl(){
   var r=tlEl.getBoundingClientRect();
   tlTop=r.top+scrollY;tlH=Math.max(1,tlEl.offsetHeight);
+  if(tlItems.length){
+    var start=nodeCentre(tlItems[0]),end=nodeCentre(tlItems[tlItems.length-1]);
+    tlRange=Math.max(1,end-start);
+    tlEl.style.setProperty('--tlTop',start+'px');
+    tlEl.style.setProperty('--tlBot',(tlH-end)+'px');
+  }
 }
 refreshTl();
 addEventListener('resize',refreshTl,{passive:true});
 setTimeout(refreshTl,700);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refreshTl);
 new IntersectionObserver(function(es){if(es[0].isIntersecting)refreshTl()}).observe(tlEl);
 function onScroll(){
   var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
@@ -2263,7 +2309,9 @@ function onScroll(){
   tlItems.forEach(function(li,i){
     li.classList.toggle('lit',p>=(i+.35)/T.length);
   });
-  if(!RM)$('#tlDot').style.transform='translateY('+(8+p*(tlH-32))+'px)';
+  /* the dot's resting top is the first node centre (CSS --tlTop),
+     so it only travels the measured node-to-node range */
+  if(!RM)$('#tlDot').style.transform='translateY('+(p*tlRange)+'px)';
   ticking=false;
 }
 addEventListener('scroll',function(){
@@ -2349,10 +2397,9 @@ onScroll();
 
 /* ================= cursor, magnetic, tilt ================= */
 if(FINE&&!RM){
-  var cur=$('#cur'),ring=$('#curR'),cx=innerWidth/2,cy=innerHeight/2,rx=cx,ry=cy,curRunning=false;
+  var ring=$('#curR'),cx=innerWidth/2,cy=innerHeight/2,rx=cx,ry=cy,curRunning=false;
   function curLoop(){
     rx+=(cx-rx)*.16;ry+=(cy-ry)*.16;
-    cur.style.transform='translate('+(cx-4)+'px,'+(cy-4)+'px)';
     var s=ring.classList.contains('big')?34:19;
     ring.style.transform='translate('+(rx-s)+'px,'+(ry-s)+'px)';
     if(Math.abs(cx-rx)>.4||Math.abs(cy-ry)>.4)requestAnimationFrame(curLoop);
@@ -2393,134 +2440,61 @@ if(FINE&&!RM){
   });
 }
 
-/* ================= touch spotlight (tap + scroll) =================
-   A smaller neon spotlight anywhere on the page: it appears where
-   the finger lands, follows the finger while tapping AND while
-   scrolling, sheds throttled radiating trail rings as it moves, and
-   lingers fading out ~1.35s after the finger lifts (a quick tap gets
-   the same lingering ripple). Touch events are used for fingers
-   because pointermove stops (pointercancel) once the browser takes
-   over a scroll, while passive touchmove keeps reporting the finger
-   position without ever blocking native scrolling; pen uses pointer
-   events, mouse is ignored (desktop keeps the hero spotlight).
-   Everything is pointer-events:none with passive listeners and no
-   preventDefault, so scrolling, buttons, links and the menu feel
-   untouched. Touches starting on form fields are excluded so typing
-   is never covered; scrolling that starts elsewhere over the form
-   still glows. Only the primary touch is tracked. One reusable glow
-   element, transform/opacity only, clientX/Y read directly (no
-   layout reads in the move path), will-change only while active.
-   Lite devices: smaller glow, one ring, no trail, shorter fade. */
+/* ================= touch spotlight (one per touch, stationary) =================
+   One touch creates exactly ONE small radiating neon spotlight at
+   the point the finger first connects. It stays fixed at that spot
+   and radiates/fades in place over ~1.35s - it does NOT follow the
+   finger while scrolling, and no follow-up or trail spotlights are
+   ever spawned during a move or on lift. The next touch creates
+   another single spotlight at its own touch point. There is
+   deliberately no touchmove/pointermove handler here at all, so
+   nothing can chase the finger. Passive listeners, no
+   preventDefault, pointer-events:none: native scrolling, buttons,
+   links and the menu backdrop feel untouched (a spotlight above
+   the backdrop can never activate what is behind it). Touches
+   starting on form fields are excluded so typing is never covered.
+   Only the primary touch counts: further fingers are ignored until
+   the first lifts. Pen uses pointerdown; mouse is ignored (desktop
+   keeps the hero spotlight). Lite devices: smaller, one ring,
+   shorter fade. Reduced motion: off entirely. */
 if(!RM){
-  var glowEl=null,activeId=null,fxPool=[];
-  var gx=0,gy=0,tx=0,ty=0,startX=0,startY=0,moved=false;
-  var glowRaf=0,fadeT=0,lastTrail=0,trailX=0,trailY=0;
+  var activeId=null;
   function touchExcluded(t){
     return !t||!t.closest||!!t.closest('input,textarea,select,[contenteditable]');
   }
-  function spawnRing(x,y,trail){
-    var cap=LITE?2:5;
-    while(fxPool.length>=cap){var old=fxPool.shift();if(old)old.remove()}
+  function spotStart(id,x,y,target){
+    if(activeId!==null)return;
+    activeId=id;
+    if(touchExcluded(target))return;
     var fx=document.createElement('div');
-    fx.className='tapFx'+(LITE?' liteFx':'')+(trail?' trailFx':'');
+    fx.className='tapFx'+(LITE?' liteFx':'');
     fx.setAttribute('aria-hidden','true');
     fx.style.left=x+'px';fx.style.top=y+'px';
     fx.innerHTML=LITE?'<i></i>':'<i></i><i></i>';
     document.body.appendChild(fx);
-    fxPool.push(fx);
-    setTimeout(function(){
-      fx.remove();
-      var i=fxPool.indexOf(fx);if(i>=0)fxPool.splice(i,1);
-    },trail?1020:(LITE?1080:1380));
+    setTimeout(function(){fx.remove()},LITE?1080:1380);
   }
-  function glowFrame(){
-    glowRaf=0;
-    gx+=(tx-gx)*.42;gy+=(ty-gy)*.42;
-    if(Math.abs(tx-gx)<.6&&Math.abs(ty-gy)<.6){gx=tx;gy=ty}
-    glowEl.style.transform='translate3d('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px,0)';
-    if(gx!==tx||gy!==ty)glowRaf=requestAnimationFrame(glowFrame);
-  }
-  function glowStart(id,x,y,target){
-    if(activeId!==null||touchExcluded(target))return;
-    activeId=id;moved=false;
-    startX=tx=gx=x;startY=ty=gy=y;
-    if(!glowEl){
-      glowEl=document.createElement('div');
-      glowEl.className='touchGlow'+(LITE?' liteFx':'');
-      glowEl.setAttribute('aria-hidden','true');
-      glowEl.innerHTML=LITE?'<i></i>':'<i></i><i></i>';
-      document.body.appendChild(glowEl);
-    }
-    clearTimeout(fadeT);
-    glowEl.style.willChange='transform,opacity';
-    glowEl.style.transform='translate3d('+x+'px,'+y+'px,0)';
-    glowEl.classList.remove('out');
-    glowEl.classList.add('on');
-    spawnRing(x,y,false);
-    lastTrail=Date.now();trailX=x;trailY=y;
-  }
-  function glowMove(id,x,y){
-    if(id!==activeId)return;
-    tx=x;ty=y;
-    var dx=x-startX,dy=y-startY;
-    if(dx*dx+dy*dy>144)moved=true;
-    if(!glowRaf)glowRaf=requestAnimationFrame(glowFrame);
-    if(!LITE){
-      var now=Date.now(),mx=x-trailX,my=y-trailY;
-      if(now-lastTrail>=120&&mx*mx+my*my>=676){
-        lastTrail=now;trailX=x;trailY=y;
-        spawnRing(x,y,true);
-      }
-    }
-  }
-  function glowEnd(id,x,y,cancelled){
-    if(id!==activeId)return;
-    activeId=null;tx=x;ty=y;
-    if(!glowRaf)glowRaf=requestAnimationFrame(glowFrame);
-    if(!cancelled&&moved)spawnRing(x,y,false);
-    glowEl.classList.remove('on');
-    glowEl.classList.add('out');
-    clearTimeout(fadeT);
-    fadeT=setTimeout(function(){
-      if(activeId===null&&glowEl){
-        glowEl.classList.remove('out');
-        glowEl.style.willChange='';
-      }
-    },LITE?1100:1400);
+  function spotEnd(id){
+    if(id===activeId)activeId=null;
   }
   addEventListener('touchstart',function(e){
     var t=e.changedTouches&&e.changedTouches[0];
-    if(t)glowStart('t'+t.identifier,t.clientX,t.clientY,e.target);
-  },{passive:true});
-  addEventListener('touchmove',function(e){
-    for(var i=0;i<e.changedTouches.length;i++){
-      var t=e.changedTouches[i];
-      glowMove('t'+t.identifier,t.clientX,t.clientY);
-    }
+    if(t)spotStart('t'+t.identifier,t.clientX,t.clientY,e.target);
   },{passive:true});
   addEventListener('touchend',function(e){
-    for(var i=0;i<e.changedTouches.length;i++){
-      var t=e.changedTouches[i];
-      glowEnd('t'+t.identifier,t.clientX,t.clientY,false);
-    }
+    for(var i=0;i<e.changedTouches.length;i++)spotEnd('t'+e.changedTouches[i].identifier);
   },{passive:true});
   addEventListener('touchcancel',function(e){
-    for(var i=0;i<e.changedTouches.length;i++){
-      var t=e.changedTouches[i];
-      glowEnd('t'+t.identifier,t.clientX,t.clientY,true);
-    }
+    for(var i=0;i<e.changedTouches.length;i++)spotEnd('t'+e.changedTouches[i].identifier);
   },{passive:true});
   addEventListener('pointerdown',function(e){
-    if(e.pointerType==='pen')glowStart('p'+e.pointerId,e.clientX,e.clientY,e.target);
-  },{passive:true});
-  addEventListener('pointermove',function(e){
-    if(e.pointerType==='pen')glowMove('p'+e.pointerId,e.clientX,e.clientY);
+    if(e.pointerType==='pen')spotStart('p'+e.pointerId,e.clientX,e.clientY,e.target);
   },{passive:true});
   addEventListener('pointerup',function(e){
-    if(e.pointerType==='pen')glowEnd('p'+e.pointerId,e.clientX,e.clientY,false);
+    if(e.pointerType==='pen')spotEnd('p'+e.pointerId);
   },{passive:true});
   addEventListener('pointercancel',function(e){
-    if(e.pointerType==='pen')glowEnd('p'+e.pointerId,e.clientX,e.clientY,true);
+    if(e.pointerType==='pen')spotEnd('p'+e.pointerId);
   },{passive:true});
 }
 
