@@ -676,7 +676,7 @@ html.lite .hero .loop{animation:floatyLite 9s ease-in-out infinite alternate}
   .mbLines i{display:block;height:2px;border-radius:2px;background:#fff;transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
   nav.menuOpen .mbLines i:first-child{transform:translateY(3.5px) rotate(45deg)}
   nav.menuOpen .mbLines i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
-  .mPanel{display:block;position:absolute;top:calc(100% + 10px);left:0;right:0;max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain;padding:18px;background:rgba(26,4,51,.97);border:1px solid var(--line);border-radius:26px;box-shadow:0 34px 64px -20px rgba(0,0,0,.85);opacity:0;visibility:hidden;transform:translateY(-10px) scale(.985);transform-origin:top right;transition:opacity .32s ease,transform .38s cubic-bezier(.16,1,.3,1),visibility .32s;pointer-events:none}
+  .mPanel{display:block;position:absolute;top:calc(100% + 10px);left:0;right:0;max-height:calc(100dvh - 104px);overflow-y:auto;overscroll-behavior:contain;padding:18px;background:linear-gradient(180deg,rgba(38,7,72,.99),rgba(19,2,39,.99));border:1px solid var(--line);border-radius:26px;box-shadow:0 34px 64px -20px rgba(0,0,0,.85);opacity:0;visibility:hidden;transform:translateY(-10px) scale(.985);transform-origin:top right;transition:opacity .32s ease,transform .38s cubic-bezier(.16,1,.3,1),visibility .32s;pointer-events:none}
   nav.menuOpen .mPanel{opacity:1;visibility:visible;transform:none;pointer-events:auto}
   .mPanel[hidden]{display:none}
   .mpHead{font-family:Orbitron,sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--la);margin:18px 4px 10px}
@@ -688,6 +688,17 @@ html.lite .hero .loop{animation:floatyLite 9s ease-in-out infinite alternate}
   .mpCta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:20px;border-radius:999px;background:linear-gradient(120deg,var(--vi),#6908A9);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 12px 28px -10px rgba(170,11,226,.8)}
   nav.menuOpen .mpLink,nav.menuOpen .mpCta{animation:mpIn .5s cubic-bezier(.16,1,.3,1) calc(var(--i,0)*45ms) backwards}
   @keyframes mpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+/* mobile menu backdrop: full-screen deep dim above the page, below the
+   pill bar (nav z50). Intercepts every background tap; tapping it closes
+   the menu. Opacity/visibility transition only; blur skipped on lite. */
+.mBackdrop{display:none}
+@media(max-width:900px){
+  .mBackdrop{display:block;position:fixed;inset:0;z-index:49;background:rgba(19,2,39,.82);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s;overscroll-behavior:none;touch-action:none}
+  html:not(.lite) .mBackdrop{-webkit-backdrop-filter:blur(6px) saturate(1.15);backdrop-filter:blur(6px) saturate(1.15)}
+  body.menuOpen .mBackdrop{opacity:1;visibility:visible;pointer-events:auto}
+  html.menuLock,body.menuOpen{overflow:hidden;overscroll-behavior:none}
+  nav.menuOpen{background:rgba(19,2,39,.99)}
 }
 @media(max-width:400px){
   nav{gap:1px}
@@ -718,17 +729,34 @@ nav a.go.on{background:linear-gradient(120deg,var(--ac),var(--vi) 55%,#6908A9);b
   100%{transform:scale(1.42) translate(0,0);opacity:0}
 }
 .hero.paused #glow::before,.hero.paused #glow::after{animation-play-state:paused}
-/* touch tap ripple: smaller neon spotlight radiating from the tap
-   point, anywhere on the page. Fixed, pointer-events none, removed
-   by JS after the animation; lite devices get a smaller, simpler one. */
-.tapFx{position:fixed;z-index:65;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(227,207,255,.42) 0%,rgba(195,15,254,.38) 22%,rgba(174,13,247,.20) 46%,transparent 70%);animation:tapGlow .88s cubic-bezier(.16,1,.3,1) forwards;will-change:transform,opacity}
-.tapFx i{position:absolute;inset:16%;border-radius:50%;border:2px solid rgba(195,15,254,.70);box-shadow:0 0 22px rgba(195,15,254,.65),inset 0 0 18px rgba(174,13,247,.45);opacity:0;animation:tapRing .88s cubic-bezier(.16,1,.3,1) forwards}
-.tapFx i+i{border-color:rgba(170,11,226,.55);animation-delay:.14s}
-@keyframes tapGlow{0%{transform:scale(.30);opacity:0}16%{opacity:1}100%{transform:scale(1.08);opacity:0}}
-@keyframes tapRing{0%{transform:scale(.22) translate(0,0);opacity:0}18%{opacity:.95}55%{transform:scale(.78) translate(1px,-1px);opacity:.55}100%{transform:scale(1.30) translate(0,0);opacity:0}}
-.tapFx.liteFx{width:128px;height:128px;margin:-64px 0 0 -64px;animation-duration:.68s}
-.tapFx.liteFx i{animation-duration:.68s;box-shadow:0 0 14px rgba(195,15,254,.55)}
-@media(prefers-reduced-motion:reduce){.tapFx{display:none!important}#glow::before,#glow::after{animation:none!important}}
+/* touch spotlight: smaller neon glow that appears where the finger
+   lands, follows it while tapping or scrolling, and lingers ~1.35s
+   fading out after lift. One reusable fixed element moved by JS with
+   transform only; radiating pulse rings match the hero spotlight.
+   Trail/tap rings (.tapFx) are spawned throttled along the finger's
+   path and removed by JS. All pointer-events none; lite devices get
+   a smaller glow, one ring, no trail and a shorter fade. */
+.touchGlow{position:fixed;left:0;top:0;z-index:65;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .18s ease}
+.touchGlow::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(227,207,255,.40) 0%,rgba(195,15,254,.36) 22%,rgba(174,13,247,.19) 46%,transparent 70%);transition:transform .3s ease}
+.touchGlow.on{opacity:1}
+.touchGlow.out{opacity:0;transition:opacity 1.35s cubic-bezier(.16,1,.3,1)}
+.touchGlow.out::before{transform:scale(1.22);transition:transform 1.35s cubic-bezier(.16,1,.3,1)}
+.touchGlow i{position:absolute;inset:17%;border-radius:50%;border:2px solid rgba(195,15,254,.65);box-shadow:0 0 22px rgba(195,15,254,.60),inset 0 0 18px rgba(174,13,247,.42);opacity:0;animation:touchRadiate 2.4s cubic-bezier(.16,1,.3,1) infinite}
+.touchGlow i+i{border-color:rgba(170,11,226,.50);animation-delay:1.2s}
+@keyframes touchRadiate{0%{transform:scale(.36) translate(0,0);opacity:0}16%{opacity:.90}45%{transform:scale(.80) translate(1px,-1px);opacity:.50}100%{transform:scale(1.38) translate(0,0);opacity:0}}
+.touchGlow.liteFx{width:150px;height:150px;margin:-75px 0 0 -75px}
+.touchGlow.liteFx.out{transition-duration:1.05s}
+.touchGlow.liteFx.out::before{transition-duration:1.05s}
+.tapFx{position:fixed;z-index:65;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(227,207,255,.42) 0%,rgba(195,15,254,.38) 22%,rgba(174,13,247,.20) 46%,transparent 70%);animation:tapGlow 1.35s cubic-bezier(.16,1,.3,1) forwards;will-change:transform,opacity}
+.tapFx i{position:absolute;inset:16%;border-radius:50%;border:2px solid rgba(195,15,254,.70);box-shadow:0 0 22px rgba(195,15,254,.65),inset 0 0 18px rgba(174,13,247,.45);opacity:0;animation:tapRing 1.35s cubic-bezier(.16,1,.3,1) forwards}
+.tapFx i+i{border-color:rgba(170,11,226,.55);animation-delay:.16s}
+@keyframes tapGlow{0%{transform:scale(.30);opacity:0}12%{opacity:1}55%{transform:scale(.88);opacity:.80}100%{transform:scale(1.12);opacity:0}}
+@keyframes tapRing{0%{transform:scale(.22) translate(0,0);opacity:0}16%{opacity:.95}60%{transform:scale(.92) translate(1px,-1px);opacity:.50}100%{transform:scale(1.34) translate(0,0);opacity:0}}
+.tapFx.trailFx{animation-duration:1s}
+.tapFx.trailFx i{animation-duration:1s}
+.tapFx.liteFx{width:128px;height:128px;margin:-64px 0 0 -64px;animation-duration:1.05s}
+.tapFx.liteFx i{animation-duration:1.05s;box-shadow:0 0 14px rgba(195,15,254,.55)}
+@media(prefers-reduced-motion:reduce){.tapFx,.touchGlow{display:none!important}#glow::before,#glow::after{animation:none!important}}
 /* card slash/shine: noticeably slower sweep, same trigger + stagger */
 .card::after{transition:transform 1.5s ease}
 .card.slash::after{animation-duration:1.9s}
@@ -738,13 +766,14 @@ html.lite .card.slash::after{animation-duration:1.5s}
 <body>
 <div id="prog" aria-hidden="true"></div>
 <div id="cur" aria-hidden="true"></div><div id="curR" aria-hidden="true"></div>
+<div class="mBackdrop" id="mBackdrop" aria-hidden="true"></div>
 <nav id="nav" aria-label="Main">
   <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="data:image/webp;base64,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" alt="" width="128" height="127"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
   <div class="dd" id="dd"><button class="ddb" id="ddb" data-s="comp" aria-haspopup="menu" aria-expanded="false">Segments<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="menu" role="menu"></div></div>
   <a class="nl hm" href="#time" data-s="time">Timeline</a>
   <a class="nl hm" href="#seasons" data-s="seasons">Seasons</a>
   <a class="nl hm" href="#faq" data-s="faq">FAQ</a>
-  <button class="menuBtn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mPanel"><span class="mbLines" aria-hidden="true"><i></i><i></i></span>Menu</button>
+  <button class="menuBtn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mPanel" aria-label="Open menu"><span class="mbLines" aria-hidden="true"><i></i><i></i></span>Menu</button>
   <a class="nl go" href="#register" data-s="register">Register</a>
   <div class="mPanel" id="mPanel" aria-label="Site menu" hidden>
     <p class="mpHead">Explore</p>
@@ -2024,12 +2053,19 @@ restoreDraft(); /* restores an unfinished registration, or starts at step 1 */
    open until an outside click, Escape, or picking a segment.
    Mobile gets a glass menu panel (Timeline / Seasons / FAQ, segment
    shortcuts, Register) since the pill bar has no room for them. */
-var dd=$('#dd'),ddb=$('#ddb'),navEl=$('#nav'),menuBtn=$('#menuBtn'),mPanel=$('#mPanel');
+var dd=$('#dd'),ddb=$('#ddb'),navEl=$('#nav'),menuBtn=$('#menuBtn'),mPanel=$('#mPanel'),mBackdrop=$('#mBackdrop');
+var bgEls=$$('main,footer');
+function lockScroll(on){
+  document.documentElement.classList.toggle('menuLock',on);
+  document.body.classList.toggle('menuOpen',on);
+  if('inert' in document.body)bgEls.forEach(function(el){el.inert=on});
+}
 var ddPinned=false,ddCloseT=null;
 function setDD(o){dd.classList.toggle('o',o);ddb.setAttribute('aria-expanded',o)}
 var panelHideT=null;
 function closePanel(){
   navEl.classList.remove('menuOpen');menuBtn.setAttribute('aria-expanded','false');
+  menuBtn.setAttribute('aria-label','Open menu');lockScroll(false);
   clearTimeout(panelHideT);
   panelHideT=setTimeout(function(){if(!navEl.classList.contains('menuOpen'))mPanel.hidden=true},340);
 }
@@ -2074,13 +2110,23 @@ menuBtn.addEventListener('click',function(e){
   if(open){
     clearTimeout(panelHideT);mPanel.hidden=false;
     void mPanel.offsetWidth; /* let the entrance transition run */
-    navEl.classList.add('menuOpen');buzz(8);
+    navEl.classList.add('menuOpen');lockScroll(true);buzz(8);
+    if(e.detail===0){var fl=$('.mpLink',mPanel);if(fl)fl.focus()}
   }else closePanel();
   menuBtn.setAttribute('aria-expanded',open);
+  menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');
 });
 $$('.mPanel a').forEach(function(a){
   a.addEventListener('click',closePanel);
 });
+mBackdrop.addEventListener('click',function(e){e.preventDefault();closePanel()});
+mBackdrop.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+mBackdrop.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});
+/* rotating / resizing past the mobile breakpoint must not strand the lock */
+var mqMobile=matchMedia('(max-width:900px)');
+function mqChange(e){if(!e.matches)closePanel()}
+if(mqMobile.addEventListener)mqMobile.addEventListener('change',mqChange);
+else if(mqMobile.addListener)mqMobile.addListener(mqChange);
 document.addEventListener('click',function(e){
   if(!navEl.contains(e.target)){ddPinned=false;setDD(false);closePanel()}
 });
@@ -2347,46 +2393,135 @@ if(FINE&&!RM){
   });
 }
 
-/* ================= touch tap ripple =================
-   A smaller neon spotlight radiating from the tap point, anywhere on
-   the page. Fires only for a genuine tap (touch/pen, released within
-   14px / 650ms, page not scrolled meanwhile) so scroll drags never
-   spawn it. Never on nav/menu, form fields, labels or summaries, so
-   typing, selecting and menu use are untouched; the ripple itself is
-   pointer-events:none, capped at 3 at once, and removed after its
-   animation. Lite devices get the smaller one-ring version. */
+/* ================= touch spotlight (tap + scroll) =================
+   A smaller neon spotlight anywhere on the page: it appears where
+   the finger lands, follows the finger while tapping AND while
+   scrolling, sheds throttled radiating trail rings as it moves, and
+   lingers fading out ~1.35s after the finger lifts (a quick tap gets
+   the same lingering ripple). Touch events are used for fingers
+   because pointermove stops (pointercancel) once the browser takes
+   over a scroll, while passive touchmove keeps reporting the finger
+   position without ever blocking native scrolling; pen uses pointer
+   events, mouse is ignored (desktop keeps the hero spotlight).
+   Everything is pointer-events:none with passive listeners and no
+   preventDefault, so scrolling, buttons, links and the menu feel
+   untouched. Touches starting on form fields are excluded so typing
+   is never covered; scrolling that starts elsewhere over the form
+   still glows. Only the primary touch is tracked. One reusable glow
+   element, transform/opacity only, clientX/Y read directly (no
+   layout reads in the move path), will-change only while active.
+   Lite devices: smaller glow, one ring, no trail, shorter fade. */
 if(!RM){
-  var tapStarts={},tapLive=0,tapLast=0;
-  function tapExcluded(t){
-    return !t||!t.closest||!!t.closest('nav,input,textarea,select,label,summary,[contenteditable]');
+  var glowEl=null,activeId=null,fxPool=[];
+  var gx=0,gy=0,tx=0,ty=0,startX=0,startY=0,moved=false;
+  var glowRaf=0,fadeT=0,lastTrail=0,trailX=0,trailY=0;
+  function touchExcluded(t){
+    return !t||!t.closest||!!t.closest('input,textarea,select,[contenteditable]');
   }
-  function spawnTap(x,y){
-    var now=Date.now();
-    if(tapLive>=3||now-tapLast<90)return;
-    tapLast=now;tapLive++;
+  function spawnRing(x,y,trail){
+    var cap=LITE?2:5;
+    while(fxPool.length>=cap){var old=fxPool.shift();if(old)old.remove()}
     var fx=document.createElement('div');
-    fx.className='tapFx'+(LITE?' liteFx':'');
+    fx.className='tapFx'+(LITE?' liteFx':'')+(trail?' trailFx':'');
     fx.setAttribute('aria-hidden','true');
     fx.style.left=x+'px';fx.style.top=y+'px';
     fx.innerHTML=LITE?'<i></i>':'<i></i><i></i>';
     document.body.appendChild(fx);
-    setTimeout(function(){fx.remove();tapLive=Math.max(0,tapLive-1)},LITE?760:980);
+    fxPool.push(fx);
+    setTimeout(function(){
+      fx.remove();
+      var i=fxPool.indexOf(fx);if(i>=0)fxPool.splice(i,1);
+    },trail?1020:(LITE?1080:1380));
   }
+  function glowFrame(){
+    glowRaf=0;
+    gx+=(tx-gx)*.42;gy+=(ty-gy)*.42;
+    if(Math.abs(tx-gx)<.6&&Math.abs(ty-gy)<.6){gx=tx;gy=ty}
+    glowEl.style.transform='translate3d('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px,0)';
+    if(gx!==tx||gy!==ty)glowRaf=requestAnimationFrame(glowFrame);
+  }
+  function glowStart(id,x,y,target){
+    if(activeId!==null||touchExcluded(target))return;
+    activeId=id;moved=false;
+    startX=tx=gx=x;startY=ty=gy=y;
+    if(!glowEl){
+      glowEl=document.createElement('div');
+      glowEl.className='touchGlow'+(LITE?' liteFx':'');
+      glowEl.setAttribute('aria-hidden','true');
+      glowEl.innerHTML=LITE?'<i></i>':'<i></i><i></i>';
+      document.body.appendChild(glowEl);
+    }
+    clearTimeout(fadeT);
+    glowEl.style.willChange='transform,opacity';
+    glowEl.style.transform='translate3d('+x+'px,'+y+'px,0)';
+    glowEl.classList.remove('out');
+    glowEl.classList.add('on');
+    spawnRing(x,y,false);
+    lastTrail=Date.now();trailX=x;trailY=y;
+  }
+  function glowMove(id,x,y){
+    if(id!==activeId)return;
+    tx=x;ty=y;
+    var dx=x-startX,dy=y-startY;
+    if(dx*dx+dy*dy>144)moved=true;
+    if(!glowRaf)glowRaf=requestAnimationFrame(glowFrame);
+    if(!LITE){
+      var now=Date.now(),mx=x-trailX,my=y-trailY;
+      if(now-lastTrail>=120&&mx*mx+my*my>=676){
+        lastTrail=now;trailX=x;trailY=y;
+        spawnRing(x,y,true);
+      }
+    }
+  }
+  function glowEnd(id,x,y,cancelled){
+    if(id!==activeId)return;
+    activeId=null;tx=x;ty=y;
+    if(!glowRaf)glowRaf=requestAnimationFrame(glowFrame);
+    if(!cancelled&&moved)spawnRing(x,y,false);
+    glowEl.classList.remove('on');
+    glowEl.classList.add('out');
+    clearTimeout(fadeT);
+    fadeT=setTimeout(function(){
+      if(activeId===null&&glowEl){
+        glowEl.classList.remove('out');
+        glowEl.style.willChange='';
+      }
+    },LITE?1100:1400);
+  }
+  addEventListener('touchstart',function(e){
+    var t=e.changedTouches&&e.changedTouches[0];
+    if(t)glowStart('t'+t.identifier,t.clientX,t.clientY,e.target);
+  },{passive:true});
+  addEventListener('touchmove',function(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t=e.changedTouches[i];
+      glowMove('t'+t.identifier,t.clientX,t.clientY);
+    }
+  },{passive:true});
+  addEventListener('touchend',function(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t=e.changedTouches[i];
+      glowEnd('t'+t.identifier,t.clientX,t.clientY,false);
+    }
+  },{passive:true});
+  addEventListener('touchcancel',function(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t=e.changedTouches[i];
+      glowEnd('t'+t.identifier,t.clientX,t.clientY,true);
+    }
+  },{passive:true});
   addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse'||tapExcluded(e.target))return;
-    tapStarts[e.pointerId]={x:e.clientX,y:e.clientY,t:Date.now(),sy:scrollY};
+    if(e.pointerType==='pen')glowStart('p'+e.pointerId,e.clientX,e.clientY,e.target);
+  },{passive:true});
+  addEventListener('pointermove',function(e){
+    if(e.pointerType==='pen')glowMove('p'+e.pointerId,e.clientX,e.clientY);
   },{passive:true});
   addEventListener('pointerup',function(e){
-    var st=tapStarts[e.pointerId];
-    delete tapStarts[e.pointerId];
-    if(!st||e.pointerType==='mouse'||tapExcluded(e.target))return;
-    if(Date.now()-st.t>650)return;
-    if(Math.abs(scrollY-st.sy)>14)return;
-    var dx=e.clientX-st.x,dy=e.clientY-st.y;
-    if(dx*dx+dy*dy>196)return;
-    spawnTap(e.clientX,e.clientY);
+    if(e.pointerType==='pen')glowEnd('p'+e.pointerId,e.clientX,e.clientY,false);
   },{passive:true});
-  addEventListener('pointercancel',function(e){delete tapStarts[e.pointerId]},{passive:true});
+  addEventListener('pointercancel',function(e){
+    if(e.pointerType==='pen')glowEnd('p'+e.pointerId,e.clientX,e.clientY,true);
+  },{passive:true});
 }
 
 /* ================= pixel confetti ================= */
