@@ -855,6 +855,77 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
   .tlBars i{transform:scaleY(var(--bh,.5));opacity:.92;transition:none}
   .tl li.lit .tlCard::before{animation:none}
 }
+
+/* ===== phone "Desktop view" pass (900–1100px, touch) =====
+   Chrome Android's Desktop site mode gives a ~980px-wide but very
+   tall CSS viewport with touch input. That width sat in a broken
+   in-between state: registration sidebar hidden (its breakpoint
+   was 1020px), competition cards single-column below 980px, hero
+   logo full-width with the loop mark cropped off the right edge,
+   stats wrapping mid-date, aurora/bars sized in vmax/vh of a
+   ~2000px-tall viewport so they ballooned, and a 100svh hero with
+   a huge empty lower half. This range now renders like real
+   desktop: same two-column registration with How it works + fees
+   beside the form, two-column cards, loop mark inside the frame,
+   stats on one line, hero height capped to desktop proportions.
+   True mobile (<900px) and real desktop (>1100px) are untouched. */
+@media(min-width:900px) and (max-width:1100px){
+  .w{padding-inline:40px}
+  /* nav: desktop links, comfortably inside the pill */
+  nav .brand span{font-size:.74rem}
+  nav a.nl,nav .ddb{padding:0 12px}
+  nav a.go{padding:0 20px}
+  /* hero: desktop proportions, not a 2000px-tall phone frame */
+  .hero{min-height:min(100svh,940px);padding:132px 0 64px}
+  h1.logo{width:min(780px,84%)}
+  .hero .loopWrap{width:min(27vw,300px);right:24px;top:0}
+  .hero .sub{font-size:1.28rem;max-width:600px}
+  .hero .cta{gap:12px}
+  .hero .cta .btn{padding:0 24px}
+  .count{padding:12px 16px;font-size:.86rem}
+  .stats div{padding-right:18px}
+  .stats b{font-size:1.38rem;white-space:nowrap}
+  .scrollcue{display:none}
+  /* aurora + bars sized by width, so the tall viewport can't
+     inflate them; drift distances in vw for the same reason */
+  .aurora .a1{width:64vw;height:64vw;right:-20vw;top:-24vw}
+  .aurora .a2{width:56vw;height:56vw;left:-22vw;bottom:-24vw}
+  .aurora .a3{width:40vw;height:40vw;left:34%;top:40%}
+  @keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-4vw,3vw,0) scale(1.14)}}
+  @keyframes drift2{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(3.5vw,-3vw,0) scale(.96)}}
+  #bars{height:240px;opacity:.5}
+  /* competitions + workshops: desktop columns from 900px */
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{padding:30px 26px}
+  .card .meta{gap:12px 30px}
+  .card .meta b{font-size:1.3rem}
+  .ws{padding:30px 24px}
+  /* timeline cards: chips stay on one row at this width */
+  .tlCard{padding:22px}
+  .tlPhase{font-size:.58rem;letter-spacing:.12em}
+  .tlTag{font-size:.6rem}
+  /* registration: two columns with the How it works / fees
+     sidebar visible beside the form, exactly like desktop */
+  .regWrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:40px;align-items:start}
+  .regSide{position:static}
+  .regSide .loopSm{width:88px;height:87px;margin-bottom:18px}
+  .regInfo{display:grid}
+  .formCard{padding:36px 30px}
+  .stp{gap:8px 14px}
+  .stp li{font-size:.84rem;gap:7px}
+  .stp li i{width:24px;height:24px;font-size:.68rem}
+  .ck{padding:16px}
+  .ck .ckPrize{font-size:.95rem;white-space:nowrap}
+  dl div{grid-template-columns:150px minmax(0,1fr)}
+}
+/* lite tier at desktop widths still gets clearly visible ambient
+   animation (aurora breathing incl. the third blob, full-speed
+   card slash); only reduced-motion turns animation off */
+@media(min-width:900px){
+  html.lite .aurora .a3{display:block}
+  html.lite .card.slash::after{animation-duration:1.9s}
+}
 </style>
 </head>
 <body>
@@ -1188,11 +1259,16 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
-/* capability tier: weak hardware / data saver / reduced motion get the
-   lite hero (static gradients, opacity breathing, fewer bars, no glow) */
+/* capability tier: only genuinely weak signals get the lite hero
+   (opacity-breathing aurora, fewer bars, no glow) — data saver,
+   reduced motion, ~1GB RAM or a dual-core CPU. Touch input, a
+   mobile UA, 4 cores or 2GB RAM alone must NOT switch animations
+   off: in phone "Desktop view" mode that left a wide desktop
+   layout with dead ambient animation. Even lite keeps visible
+   breathing/float/bar animation. */
 var LITE=RM||!!(navigator.connection&&navigator.connection.saveData)
-  ||(navigator.deviceMemory&&navigator.deviceMemory<=2)
-  ||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+  ||(navigator.deviceMemory&&navigator.deviceMemory<=1)
+  ||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
 if(LITE)document.documentElement.classList.add('lite');
 function buzz(p){if(!RM&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 
@@ -2287,7 +2363,7 @@ var io=new IntersectionObserver(function(es){
       countUp($('#poolAmt'),650000,1900);
     }
   });
-},{threshold:.08,rootMargin:'0px 0px 16% 0px'});
+},{threshold:.08,rootMargin:'0px 0px 120px 0px'}); /* px, not %: in phone Desktop view the CSS viewport is ~2000px tall, so 16% fired reveals/count-ups far below the fold and they were spent before being seen */
 $$('.rv').forEach(function(e,i){
   e.dataset.dl=Math.min(i%4,3)*80;
   io.observe(e);
@@ -2342,7 +2418,9 @@ function setSpy(id){
   });
 }
 function updateSpy(y){
-  var probe=y+innerHeight*.40,active=null;
+  /* cap the probe depth: phone Desktop view reports a ~2000px-tall
+     viewport, which put the probe a full section ahead of the eye */
+  var probe=y+Math.min(innerHeight,1100)*.40,active=null;
   if(y+innerHeight<document.documentElement.scrollHeight-2){
     for(var i=0;i<spySections.length;i++){
       var r=spySections[i].getBoundingClientRect(),top=r.top+y;
@@ -2384,7 +2462,7 @@ function onScroll(){
   updateSpy(y);
   $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
   $('#nav').classList.toggle('s',y>40);
-  var p=(y+innerHeight*.72-tlTop)/tlH;
+  var p=(y+Math.min(innerHeight,1100)*.72-tlTop)/tlH; /* capped like the scrollspy probe, so timeline lighting isn't spent below the fold in Desktop view */
   p=Math.max(0,Math.min(1,p));
   $('#tlFill').style.setProperty('--tp',p);
   tlItems.forEach(function(li,i){
@@ -2408,7 +2486,7 @@ onScroll();
    pauses while the hero is off-screen or the tab is hidden. */
 (function(){
   var hero=$('#top'),bars=$('#bars');
-  var n=LITE?10:innerWidth<700?12:30,html='';
+  var n=innerWidth>=900?(LITE?16:30):LITE?10:innerWidth<700?12:30,html='';
   for(var i=0;i<n;i++){
     var h=22+Math.round(68*Math.abs(Math.sin(i*.55))*(0.55+Math.random()*.45));
     html+='<i style="height:'+h+'%;animation-duration:'+(2.8+Math.random()*2.2).toFixed(2)+'s;animation-delay:-'+(Math.random()*3).toFixed(2)+'s"></i>';
@@ -2547,13 +2625,16 @@ if(!RM){
     if(activeId!==null)return;
     activeId=id;
     if(touchExcluded(target))return;
+    /* full-size spotlight at desktop widths (incl. phone Desktop
+       view); the smaller lite version is only for narrow screens */
+    var liteFx=LITE&&innerWidth<900;
     var fx=document.createElement('div');
-    fx.className='tapFx'+(LITE?' liteFx':'');
+    fx.className='tapFx'+(liteFx?' liteFx':'');
     fx.setAttribute('aria-hidden','true');
     fx.style.left=x+'px';fx.style.top=y+'px';
-    fx.innerHTML=LITE?'<i></i>':'<i></i><i></i>';
+    fx.innerHTML=liteFx?'<i></i>':'<i></i><i></i>';
     document.body.appendChild(fx);
-    setTimeout(function(){fx.remove()},LITE?1080:1380);
+    setTimeout(function(){fx.remove()},liteFx?1080:1380);
   }
   function spotEnd(id){
     if(id===activeId)activeId=null;
