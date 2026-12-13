@@ -948,11 +948,18 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
   html.lite .card.slash::after{animation-duration:1.9s}
 }
 /* ===== segment cards: logo as heading, editorial composition =====
-   No plate/box behind logos. Logos are width-tuned per segment so the
-   METRICS cap-height matches across all five (the artwork's internal
-   proportions differ), left-aligned on the card text edge and
-   baseline-aligned in a short slot. The card's own top gradient is
-   deepened so the purple tie/triangle separates from the surface. */
+   No plate/box behind logos. Logo widths are tuned per segment from
+   the artwork's measured METRICS cap-height (native, at 840px wide:
+   Biz 113, Ad 101, Pitch 97, Quiz 94, Poster 103) so Ad/Pitch/
+   Quiz/Poster render at the same 40px cap-height on desktop,
+   31px on mobile, whatever the script prefix does, and the
+   featured BizMetrics logo runs larger again (51px / 40px) for a
+   featured feel. The % cap keeps those ratios
+   when a narrow card squeezes the slot. Below-baseline tails also
+   match at these widths (~19px), so flex-end slots share one
+   baseline with no per-logo offsets. Logos sit on the card text
+   edge; the card's top gradient is deepened so the purple
+   tie/triangle separates from the surface. */
 .card{display:flex;flex-direction:column;height:100%;
   background:radial-gradient(130% 95% at 16% -10%,rgba(105,8,169,.34),transparent 56%),
   linear-gradient(180deg,#130227 0%,#1D0539 44%,#2A0A4E 100%);
@@ -962,51 +969,89 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
 .card .logoSlot{min-height:0;height:98px;padding:0;margin:2px 0 20px;
   display:flex;align-items:flex-end;justify-content:flex-start;
   background:none;border:none;box-shadow:none}
-.card .logoSlot img{height:auto;object-fit:contain;object-position:left bottom;
+.card .logoSlot img{max-width:100%;height:auto;object-fit:contain;object-position:left bottom;
   filter:drop-shadow(0 3px 10px rgba(0,0,0,.55))}
-.card img.seg-biz{width:min(232px,100%);margin-bottom:6px}
-.card img.seg-ad{width:min(328px,100%);margin-bottom:7px}
-.card img.seg-pitch{width:min(310px,100%);margin-bottom:3px}
-.card img.seg-quiz{width:min(350px,100%);margin-bottom:2px}
-.card img.seg-poster{width:min(344px,100%);margin-bottom:0}
+.card.feat .logoSlot{height:112px}
+.card .logoSlot img.seg-biz{width:min(376px,100%)}
+.card .logoSlot img.seg-ad{width:min(333px,93%)}
+.card .logoSlot img.seg-pitch{width:min(346px,97%)}
+.card .logoSlot img.seg-quiz{width:min(357px,100%)}
+.card .logoSlot img.seg-poster{width:min(326px,91%)}
 .cardBody{display:flex;flex-direction:column;flex:1;min-width:0;position:relative;z-index:1;
   border-top:1px solid rgba(227,207,255,.16);padding-top:20px}
-.card .desc{margin-top:0;font-size:1.02rem}
-.card .meta{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.18fr) minmax(0,.92fr);
-  gap:14px 20px;margin-top:24px}
-.card .meta>div{min-width:0;display:flex;flex-direction:column}
-.card .meta b{font-size:1.28rem;line-height:1.3;flex:1}
-.card .meta>div:nth-child(2) b{font-size:1.04rem;padding-top:.22rem}
-.card .meta span{font-size:.82rem;margin-top:5px}
+.card .desc{margin-top:0;font-size:1.02rem;text-align:left;overflow-wrap:break-word}
+/* Meta row: one true 3-column grid on every card and every width.
+   Each column holds its value on row 1 and its label directly
+   underneath on row 2, both centred in the column, so the labels
+   always sit centred under ৳ prize / team size / ৳ fee and share
+   one row even when a value wraps. Columns are minmax(0,…) and
+   the type scales with the meta row's own width (cqw below), so
+   a value can shrink or wrap but can never spill into its
+   neighbour — the old fixed 1.6rem prize in the featured card's
+   half-width column is what overlapped "Teams of 3 to 4". */
+.card .meta{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1.18fr) minmax(0,.9fr);
+  gap:6px 16px;margin-top:24px;text-align:center;align-items:start}
+.card .meta>div{display:contents}
+.card .meta b{grid-row:1;align-self:end;min-width:0;font-size:1.15rem;line-height:1.3;
+  letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+.card .meta span{grid-row:2;align-self:start;min-width:0;font-size:.8rem;line-height:1.35;
+  text-wrap:balance;overflow-wrap:anywhere}
+.card .meta>div:nth-child(1) b,.card .meta>div:nth-child(1) span{grid-column:1}
+.card .meta>div:nth-child(2) b,.card .meta>div:nth-child(2) span{grid-column:2}
+.card .meta>div:nth-child(2) b{font-size:.95rem}
+.card .meta>div:nth-child(3) b,.card .meta>div:nth-child(3) span{grid-column:3}
 .card .acts{margin-top:auto;padding-top:28px}
 @media(min-width:980px){
   .card .desc{min-height:3.2em}
-  .card.feat{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
-    column-gap:52px;align-items:stretch}
+  /* Featured BizMetrics reads like the cards below it: logo top-left
+     a touch larger, description under it on the same left edge as
+     AdMetrics/QuizMetrics. The right column carries the meta row
+     (baseline-aligned with the logo) and the buttons, so the wide
+     card stays balanced with no empty half. */
+  .card.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:52px;align-items:start}
   /* abspos children still take part in grid auto-placement, so pin
-     every child: logo left, body right, numeral/sr-heading out of flow */
-  .card.feat .num,.card.feat>h4{grid-column:2;grid-row:1}
-  .card.feat .logoSlot{grid-column:1;grid-row:1;height:auto;margin:0;align-items:center}
-  .card.feat .cardBody{grid-column:2;grid-row:1}
-  .card.feat img.seg-biz{width:min(372px,100%);margin-bottom:0}
-  .card.feat .cardBody{border-top:none;border-left:1px solid rgba(227,207,255,.16);
-    padding:4px 0 4px 52px}
-  .card.feat .desc{min-height:0;font-size:1.12rem;max-width:44ch}
+     every child; numeral/sr-heading stay out of flow */
+  .card.feat .num,.card.feat>h4{grid-column:1;grid-row:1}
+  .card.feat .logoSlot{grid-column:1;grid-row:1;margin:0}
+  .card.feat .cardBody{display:contents}
+  .card.feat .desc{grid-column:1;grid-row:2;min-height:0;max-width:none;
+    border-top:1px solid rgba(227,207,255,.16);margin-top:20px;padding-top:20px}
+  .card.feat .meta{grid-column:2;grid-row:1;margin-top:0;align-self:end}
+  .card.feat .meta .pz b{font-size:1.32rem}
+  .card.feat .panel{grid-column:1/-1;grid-row:3;position:relative;z-index:1}
+  .card.feat .acts{grid-column:2;grid-row:2;margin-top:20px;padding-top:20px;
+    border-top:1px solid rgba(227,207,255,.16)}
 }
 @media(max-width:700px){
   .card .logoSlot{height:78px;margin-bottom:16px}
-  .card img.seg-biz{width:min(178px,100%)}
-  .card img.seg-ad{width:min(252px,100%)}
-  .card img.seg-pitch{width:min(238px,100%)}
-  .card img.seg-quiz{width:min(268px,100%)}
-  .card img.seg-poster{width:min(264px,100%)}
+  .card.feat .logoSlot{height:88px}
+  .card .logoSlot img.seg-biz{width:min(292px,96%)}
+  .card .logoSlot img.seg-ad{width:min(258px,93%)}
+  .card .logoSlot img.seg-pitch{width:min(268px,97%)}
+  .card .logoSlot img.seg-quiz{width:min(277px,100%)}
+  .card .logoSlot img.seg-poster{width:min(253px,91%)}
   .card .num{font-size:2.2rem;top:16px;right:20px}
   .card.feat .num{font-size:2.2rem}
-  .card .meta{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,.82fr);gap:12px 14px}
-  .card .meta b{font-size:1rem}
-  .card .meta>div:nth-child(2) b{font-size:.92rem}
-  .card .meta span{font-size:.74rem}
+  .card .meta{gap:6px 12px}
+  .card .meta b{font-size:.95rem}
+  .card .meta>div:nth-child(2) b{font-size:.85rem}
+  .card .meta span{font-size:.72rem}
   .card .acts{padding-top:24px}
+}
+/* Meta type sized from the meta row itself, not the viewport:
+   the featured card's meta sits in a half-width column at
+   desktop / Desktop-view widths while a phone card's meta is
+   full-width but narrow, so viewport units fit neither. The
+   coefficients keep the widest values (৳2,00,000, Teams of 3
+   to 4) inside their columns from 320px to desktop; the caps
+   restore full size when the row is wide. */
+@supports (container-type:inline-size){
+  .card .meta{container-type:inline-size}
+  .card .meta b{font-size:clamp(.8rem,4.7cqw,1.34rem)}
+  .card .meta>div:nth-child(2) b{font-size:clamp(.72rem,3.6cqw,1.05rem)}
+  .card .meta span{font-size:clamp(.66rem,3.1cqw,.84rem)}
+  .card.feat .meta .pz b{font-size:clamp(.78rem,5cqw,1.58rem)}
 }
 </style>
 </head>
