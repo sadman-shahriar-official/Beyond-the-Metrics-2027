@@ -1001,7 +1001,7 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
 .card .meta>div:nth-child(2) b{font-size:.95rem}
 .card .meta>div:nth-child(3) b,.card .meta>div:nth-child(3) span{grid-column:3}
 .card .acts{margin-top:auto;padding-top:28px}
-@media(min-width:980px){
+@media(min-width:900px){
   .card .desc{min-height:3.2em}
   /* Featured BizMetrics reads like the cards below it: logo top-left
      a touch larger, description under it on the same left edge as
@@ -1052,6 +1052,49 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
   .card .meta>div:nth-child(2) b{font-size:clamp(.72rem,3.6cqw,1.05rem)}
   .card .meta span{font-size:clamp(.66rem,3.1cqw,.84rem)}
   .card.feat .meta .pz b{font-size:clamp(.78rem,5cqw,1.58rem)}
+}
+
+/* ===== mobile registration stack + Desktop-view segments =====
+   Mobile (<900px): the registration info used to be hidden here,
+   and in the in-between widths How it works / After you register
+   sat squeezed beside the form, reading as one mixed block.
+   Now the sidebar wrappers dissolve (display:contents) so every
+   block becomes a full-width row of the one-column grid, in
+   reading order: heading, How it works, fees, the white
+   selection box with Register, then After you register and
+   Need help. Each info block is its own separated panel, so
+   nothing overlaps or interleaves. Desktop (>=900px, including
+   phone Desktop view) keeps the two-column sidebar layout.
+   Segments at 900–1100px (phone Desktop view, ~980px): the
+   cards already went two-column at 900px, but the featured
+   BizMetrics card only spanned the full row from 980px, so at
+   900–979px Biz sat squeezed beside AdMetrics. It now spans
+   its own full-width row across the whole range — logo and
+   description left, meta and buttons right, exactly like the
+   desktop site — with Ad+Pitch and Quiz+Poster as equal pairs
+   below it. The featured card's inner two-column layout also
+   starts at 900px (above), so the meta row always gets its
+   half-width column and its centred-underneath labels. */
+@media(max-width:899px){
+  .regWrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .regSide,.regInfo{display:contents}
+  .regSide>.loopSm{order:1;justify-self:start;margin-bottom:18px}
+  .regSide>.kick{order:2;margin-bottom:14px}
+  .regSide>h2{order:3}
+  .regSide>.lede{order:4;margin:16px 0 28px}
+  #note{order:5;margin:0 0 20px}
+  .regInfoBlock{width:100%;min-width:0;margin-bottom:18px;padding:24px 22px;
+    border:1px solid rgba(105,8,169,.18);border-radius:24px;
+    background:rgba(255,255,255,.55)}
+  .regInfoBlock:nth-child(1){order:6}  /* How it works */
+  .regInfoBlock:nth-child(2){order:7}  /* Registration fees */
+  .regWrap>.formCard{order:8;width:100%;min-width:0;margin-bottom:26px}
+  .regInfoBlock:nth-child(3){order:9}  /* After you register */
+  .regInfoBlock:nth-child(4){order:10;margin-bottom:0}  /* Need help? */
+}
+@media(min-width:900px) and (max-width:1100px){
+  .compGroup .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .compGroup .card.feat{grid-column:1/-1}
 }
 </style>
 </head>
