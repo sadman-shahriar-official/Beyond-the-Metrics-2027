@@ -1422,9 +1422,113 @@ footer .footContact a:hover{color:#fff;text-decoration:underline}
 /* team-size ranges (3–4, 2–4): lining tabular numerals so
    every digit, the 4 included, sits on the same baseline */
 .card .meta>div:nth-child(2) b,.ck small{font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
+
+/* ===== hero lockup: side-by-side spread glitch =====
+   Only the main Beyond the Metrics Season 4 lockup, centred and clean
+   at rest. A burst spreads same-size theme-purple and cyan duplicates
+   of the lockup sideways behind the white primary — purple to the
+   left, cyan to the right, white in the centre — with no scaling or
+   magnification at any point. The spread distance is capped per
+   breakpoint to the room beside the lockup, so the duplicates stay
+   inside the page width and never widen past its edges, while
+   horizontal slices of the primary jitter sideways, thin dash streaks
+   shoot across, and late in the burst blocky pixel/mosaic tiles
+   dissolve over it before everything resolves back to the clean logo.
+   Transform / opacity / clip-path only; every clone is absolutely
+   positioned over the original, so the centred layout never shifts.
+   Bursts are triggered from JS (periodic, hover, tap) and pause
+   off-screen; lite devices get a shorter burst and fewer
+   streaks/tiles; reduced motion gets a clean lockup. */
+h1.logo{isolation:isolate;--glx:14px;--glSpread:76px}
+@media(max-width:1100px){h1.logo{--glSpread:72px}}
+@media(max-width:899px){h1.logo{--glSpread:13px}}
+@media(max-width:700px){h1.logo{--glx:7px}}
+html.lite h1.logo{--glx:6px}
+h1.logo>img{position:relative;z-index:3}
+h1.logo .gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none;opacity:0;transform-origin:50% 50%}
+h1.logo .glPu{z-index:1;filter:url(#glPurple);mix-blend-mode:screen}
+h1.logo .glCy{z-index:2;filter:url(#glCyan);mix-blend-mode:screen}
+h1.logo .glSl{z-index:4}
+h1.logo .glS1{clip-path:inset(6% 0 76% 0);--dir:1.9}
+h1.logo .glS2{clip-path:inset(27% 0 55% 0);--dir:-2.3}
+h1.logo .glS3{clip-path:inset(46% 0 36% 0);--dir:2.6}
+h1.logo .glS4{clip-path:inset(63% 0 19% 0);--dir:-1.7}
+h1.logo .glS5{clip-path:inset(81% 0 4% 0);--dir:2.1}
+html.lite h1.logo .glS4,html.lite h1.logo .glS5{display:none}
+h1.logo .glDash{position:absolute;z-index:5;height:2px;width:var(--dw,60px);background:var(--dc,#00E5FF);opacity:0;pointer-events:none;transform-origin:0 50%}
+h1.logo .glBlock{position:absolute;z-index:6;width:var(--bw,22px);height:var(--bh,14px);background:var(--bc,#C30FFE);opacity:0;pointer-events:none}
+h1.logo.glitching>img{animation:glMain 1.15s steps(1,end) both;will-change:transform,opacity}
+h1.logo.glitching .glPu{animation:glPu 1.15s steps(1,end) both;will-change:transform,opacity}
+h1.logo.glitching .glCy{animation:glCy 1.15s steps(1,end) both;will-change:transform,opacity}
+h1.logo.glitching .glSl{animation:glSlice 1.15s steps(1,end) both}
+h1.logo.glitching .glDash{animation:glDash .45s steps(1,end) both;animation-delay:var(--dd,0s)}
+h1.logo.glitching .glBlock{animation:glBlock .44s steps(1,end) both;animation-delay:var(--bd,0s)}
+html.lite h1.logo.glitching>img,html.lite h1.logo.glitching .glPu,html.lite h1.logo.glitching .glCy,
+html.lite h1.logo.glitching .glSl{animation-duration:.85s}
+html.lite h1.logo.glitching .glDash{animation-duration:.36s}
+html.lite h1.logo.glitching .glBlock{animation-duration:.34s}
+@keyframes glMain{
+  0%,100%{opacity:1;transform:none}
+  8%{transform:translate(calc(var(--glx)*-.3),1px)}
+  16%{transform:translate(calc(var(--glx)*.35),-1px) skewX(-1.5deg)}
+  26%{transform:translate(calc(var(--glx)*-.5),0)}
+  36%{transform:translate(calc(var(--glx)*.45),1px) skewX(1deg)}
+  46%{transform:translate(calc(var(--glx)*-.35),-1px)}
+  56%{transform:translate(calc(var(--glx)*.25),0)}
+  66%{opacity:.55;transform:translate(calc(var(--glx)*-.55),1px) skewX(-1deg)}
+  74%{opacity:.3;transform:translate(calc(var(--glx)*.4),0)}
+  82%{opacity:.65;transform:translate(calc(var(--glx)*-.2),0)}
+  90%{opacity:1;transform:translate(1px,0)}}
+@keyframes glPu{
+  0%{opacity:0;transform:translate(0,0);clip-path:inset(0 0 0 0)}
+  10%{opacity:.58;transform:translate(calc(var(--glSpread)*-.55),-1px);clip-path:inset(0 0 0 0)}
+  22%{opacity:.72;transform:translate(calc(var(--glSpread)*-1),1px);clip-path:inset(14% 0 0 0)}
+  34%{opacity:.64;transform:translate(calc(var(--glSpread)*-.8),0);clip-path:inset(0 0 0 0)}
+  46%{opacity:.76;transform:translate(calc(var(--glSpread)*-.96),-1px);clip-path:inset(0 0 22% 0)}
+  58%{opacity:.62;transform:translate(calc(var(--glSpread)*-1),1px);clip-path:inset(0 0 0 0)}
+  70%{opacity:.5;transform:translate(calc(var(--glSpread)*-.72),0);clip-path:inset(20% 0 8% 0)}
+  82%{opacity:.3;transform:translate(calc(var(--glSpread)*-.4),0);clip-path:inset(0 0 0 0)}
+  92%{opacity:.12;transform:translate(calc(var(--glSpread)*-.16),0);clip-path:inset(0 0 0 0)}
+  100%{opacity:0;transform:translate(0,0);clip-path:inset(0 0 0 0)}}
+@keyframes glCy{
+  0%{opacity:0;transform:translate(0,0);clip-path:inset(0 0 0 0)}
+  10%{opacity:.52;transform:translate(calc(var(--glSpread)*.5),1px);clip-path:inset(0 0 0 0)}
+  22%{opacity:.66;transform:translate(calc(var(--glSpread)*.92),-1px);clip-path:inset(0 0 26% 0)}
+  34%{opacity:.58;transform:translate(calc(var(--glSpread)*.76),0);clip-path:inset(0 0 0 0)}
+  46%{opacity:.7;transform:translate(calc(var(--glSpread)*.9),1px);clip-path:inset(18% 0 0 0)}
+  58%{opacity:.56;transform:translate(calc(var(--glSpread)*.94),-1px);clip-path:inset(0 0 0 0)}
+  70%{opacity:.44;transform:translate(calc(var(--glSpread)*.66),0);clip-path:inset(6% 0 30% 0)}
+  82%{opacity:.26;transform:translate(calc(var(--glSpread)*.36),0);clip-path:inset(0 0 0 0)}
+  92%{opacity:.1;transform:translate(calc(var(--glSpread)*.14),0);clip-path:inset(0 0 0 0)}
+  100%{opacity:0;transform:translate(0,0);clip-path:inset(0 0 0 0)}}
+@keyframes glSlice{
+  0%,100%{opacity:0;transform:none}
+  10%{opacity:.95;transform:translateX(calc(var(--glx)*var(--dir,1)))}
+  20%{opacity:0;transform:none}
+  30%{opacity:.9;transform:translateX(calc(var(--glx)*var(--dir,1)*-.75))}
+  42%{opacity:0;transform:none}
+  52%{opacity:.92;transform:translateX(calc(var(--glx)*var(--dir,1)*.6))}
+  62%{opacity:0;transform:none}
+  72%{opacity:.7;transform:translateX(calc(var(--glx)*var(--dir,1)*-.45))}
+  84%{opacity:0;transform:none}}
+@keyframes glDash{
+  0%{opacity:0;transform:translateX(0) scaleX(.4)}
+  20%{opacity:.95;transform:translateX(calc(var(--dx,80px)*.4)) scaleX(1)}
+  55%{opacity:.7;transform:translateX(var(--dx,80px)) scaleX(.85)}
+  100%{opacity:0;transform:translateX(calc(var(--dx,80px)*1.35)) scaleX(.5)}}
+@keyframes glBlock{
+  0%{opacity:0;transform:translate(0,0)}
+  25%{opacity:.9;transform:translate(calc(var(--bx,10px)*.5),0)}
+  50%{opacity:.35;transform:translate(calc(var(--bx,10px)*.8),var(--by,0px))}
+  70%{opacity:.95;transform:translate(var(--bx,10px),var(--by,0px))}
+  100%{opacity:0;transform:translate(calc(var(--bx,10px)*1.4),var(--by,0px))}}
+@media(prefers-reduced-motion:reduce){h1.logo .gl,h1.logo .glDash,h1.logo .glBlock{display:none!important}}
+@media print{h1.logo .gl,h1.logo .glDash,h1.logo .glBlock{display:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="glCyan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  .29 .63 .23 0 0  .29 .63 .23 0 0  0 0 0 1 0"/></filter><filter id="glPurple" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".19 .42 .15 0 0  .015 .03 .01 0 0  .25 .54 .2 0 0  0 0 0 1 0"/></filter></defs></svg>
+
 <div id="prog" aria-hidden="true"></div>
 <div id="curR" aria-hidden="true"></div>
 <div class="mBackdrop" id="mBackdrop" aria-hidden="true"></div>
@@ -2353,6 +2457,96 @@ onScroll();
     },{passive:true});
     hero.addEventListener('pointerleave',function(){glow.style.opacity='0'});
   }
+})();
+
+
+/* ================= hero lockup: side-by-side spread glitch =================
+   Clean at rest; a burst spreads same-size theme-purple (left) and
+   cyan (right) duplicates of the lockup sideways behind the white
+   primary — no scaling, and the spread stays inside the page width —
+   jitters horizontal slices, shoots thin dash streaks, then dissolves
+   in blocky pixel/mosaic tiles before resolving clean.
+   First burst shortly after the entrance, then every few seconds,
+   plus on hover (fine pointers) and tap. Pauses off-screen and when
+   the tab is hidden; lite devices burst shorter and with fewer
+   streaks/tiles; reduced motion never builds the clones. */
+(function(){
+  if(RM)return;
+  var logo=document.querySelector('h1.logo'),hero=$('#top');
+  if(!logo||!hero)return;
+  var img=logo.querySelector('img');
+  if(!img)return;
+  function clone(cls){
+    var c=img.cloneNode(false);
+    c.removeAttribute('id');c.alt='';c.setAttribute('aria-hidden','true');
+    c.className='gl '+cls;c.draggable=false;
+    logo.appendChild(c);
+  }
+  clone('glPu');clone('glCy');
+  clone('glSl glS1');clone('glSl glS2');clone('glSl glS3');
+  clone('glSl glS4');clone('glSl glS5');
+  var dashCols=['#00E5FF','#ffffff','#C30FFE','#AA0BE2'];
+  var nDash=LITE?8:18;
+  for(var i=0;i<nDash;i++){
+    var d=document.createElement('span');
+    d.className='glDash';d.setAttribute('aria-hidden','true');
+    d.style.left=(Math.random()*82)+'%';
+    d.style.top=(-10+Math.random()*120)+'%';
+    d.style.setProperty('--dw',Math.round(24+Math.random()*86)+'px');
+    d.style.setProperty('--dx',Math.round((Math.random()<.5?-1:1)*(60+Math.random()*110))+'px');
+    d.style.setProperty('--dd',((LITE?.1:.15)+Math.random()*(LITE?.28:.4)).toFixed(2)+'s');
+    d.style.setProperty('--dc',dashCols[i%dashCols.length]);
+    logo.appendChild(d);
+  }
+  var blockCols=['#C30FFE','#AA0BE2','#00E5FF','#ffffff','#6908A9'];
+  var nBlock=LITE?22:46;
+  for(var j=0;j<nBlock;j++){
+    var b=document.createElement('span');
+    b.className='glBlock';b.setAttribute('aria-hidden','true');
+    b.style.left=(-6+Math.random()*108)+'%';
+    b.style.top=(-18+Math.random()*126)+'%';
+    b.style.setProperty('--bw',Math.round((LITE?9:12)+Math.random()*(LITE?20:30))+'px');
+    b.style.setProperty('--bh',Math.round((LITE?6:8)+Math.random()*(LITE?12:18))+'px');
+    b.style.setProperty('--bx',Math.round(-26+Math.random()*52)+'px');
+    b.style.setProperty('--by',Math.round(-10+Math.random()*20)+'px');
+    b.style.setProperty('--bd',((LITE?.38:.52)+Math.random()*(LITE?.14:.18)).toFixed(2)+'s');
+    b.style.setProperty('--bc',blockCols[j%blockCols.length]);
+    logo.appendChild(b);
+  }
+  var DUR=LITE?880:1180,visible=true,bursting=false,last=0,timer=0,endTimer=0;
+  function schedule(delay){
+    clearTimeout(timer);
+    timer=setTimeout(burst,delay);
+  }
+  function nextDelay(){return LITE?7000+Math.random()*3500:5200+Math.random()*3000}
+  function burst(){
+    if(bursting||!visible||document.hidden){schedule(nextDelay());return}
+    bursting=true;last=Date.now();
+    logo.classList.remove('glitching');
+    void logo.offsetWidth; /* restart the burst animations cleanly */
+    logo.classList.add('glitching');
+    clearTimeout(endTimer);
+    endTimer=setTimeout(function(){
+      logo.classList.remove('glitching');bursting=false;
+    },DUR+30);
+    schedule(nextDelay());
+  }
+  function poke(){
+    if(Date.now()-last<1600)return;
+    clearTimeout(timer);burst();
+  }
+  if(FINE)logo.addEventListener('pointerenter',poke);
+  logo.addEventListener('pointerdown',poke,{passive:true});
+  new IntersectionObserver(function(es){
+    visible=es[0].isIntersecting;
+    if(visible)schedule(1400);
+    else{clearTimeout(timer);logo.classList.remove('glitching');bursting=false}
+  },{threshold:.12}).observe(hero);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){clearTimeout(timer);logo.classList.remove('glitching');bursting=false}
+    else if(visible)schedule(1600);
+  });
+  schedule(1700);
 })();
 
 /* ================= cursor, magnetic, tilt ================= */
