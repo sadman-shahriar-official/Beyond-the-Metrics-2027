@@ -1676,9 +1676,9 @@ html.lite h1.logo.glitching .glBlock{animation-duration:.34s}
    The pill itself lives on ::before at opacity 0. Once the visitor
    has scrolled down a good amount (JS adds .regGlow past ~60% of
    the viewport height, removes it again near the top), the box
-   fades in around the word with a visible light outline and a
-   moderate purple glow — clearly noticeable, not overdone, no
-   pulse. Scrolling back up fades the whole box away again. */
+   fades in around the word and the spotlight treatment at the
+   end of this stylesheet ignites on it. Scrolling back up fades
+   the whole box and spotlight away again. */
 nav a.go{isolation:isolate;background:transparent;box-shadow:none;
     transition:box-shadow .55s ease}
 nav a.go::after{content:none;display:none}
@@ -1690,9 +1690,9 @@ nav a.go::before{content:"";position:absolute;inset:0;z-index:-1;
 nav:not(.regGlow) a.go,nav:not(.regGlow) a.go:hover,
 nav:not(.regGlow) a.go.on{background:transparent;box-shadow:none}
 nav.regGlow a.go{background:transparent;
-    box-shadow:0 0 0 1px rgba(227,207,255,.5),
-      0 6px 18px -6px rgba(170,11,226,.75),
-      0 0 16px rgba(195,15,254,.35)}
+    box-shadow:0 0 0 1px rgba(227,207,255,.28),
+      0 4px 12px -6px rgba(170,11,226,.45),
+      0 0 8px rgba(195,15,254,.16)}
 nav.regGlow a.go::before{opacity:1}
   /* in the register section itself the box brightens a step */
 nav.regGlow a.go.on::before{
@@ -1919,6 +1919,178 @@ html.lite #dataOrbit em{box-shadow:none}
 }
 @media print{#dataOrbit,#glow{display:none!important}}
 
+/* ===== PC/laptop orbit, scaled up to the Desktop-view reference =====
+   In phone Desktop-view the dial is enormous: ticks almost touch
+   both edges, the top of the ring passes just behind the header
+   and the bottom reaches the stats row, centred behind the
+   lockup. On a real PC/laptop (wide window, fine pointer, not a
+   short landscape phone) the dial now matches that presence —
+   diameter driven by viewport width/height instead of the old
+   920px cap, so on a wide monitor the tick ring frames the whole
+   hero and the outer arcs run off the top/bottom of the hero
+   while the inner rings still close around the lockup. Mobile
+   portrait, tablets and touch layouts keep their existing sizes
+   untouched. Nodes and arcs step up a size so they still read at
+   the larger diameter; lite PCs get a capped, calmer dial. */
+@media(min-width:901px) and (min-height:501px) and (hover:hover) and (pointer:fine){
+  #dataOrbit{top:43%;width:min(1680px,96vw,152svh)}
+  #dataOrbit em{width:12px;height:12px;margin:-6px 0 0 -6px}
+  #dataOrbit em.sm{width:8px;height:8px;margin:-4px 0 0 -4px}
+  #dataOrbit .arc{border-width:2.5px}
+  html.lite #dataOrbit{width:min(1180px,90vw,124svh)}
+}
+
+/* ===== header Register: no grey tap box + spotlight ignition =====
+   Tap fix (mobile, at page top): the greyish square was the
+   browser's default tap-highlight / focus box painting over the
+   bare word before the pill exists. Tap highlight, callout and
+   text selection are off for this button, touch focus draws no
+   outline, and keyboard focus-visible keeps a pill-shaped ring
+   instead of the global squarish one. The dimensional tap ripple
+   remains the tap feedback.
+   Spotlight (all platforms/formats, once .regGlow arrives after
+   scrolling ~60% of the viewport): refined dimensional
+   edge-light instead of a big glow — a thin purple/cyan split
+   light travelling around the pill border (conic ring, white
+   where the colours meet), over a very small, faint halo, with
+   barely-there echo rings, a soft sheen and tiny sparkles.
+   Everything is transform/opacity on small layers (the edge
+   angle animates via @property, static where unsupported),
+   pointer-events none, and only shows while .regGlow is on —
+   scrolling back to the top fades it all out and leaves just
+   the word again. In the register section itself (.on) the
+   echoes quicken slightly. Lite devices keep a static edge +
+   halo + white ring; reduced motion gets a still edge-light. */
+nav a.go{-webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+  transition:box-shadow .55s ease,transform .18s ease}
+nav a.go *{-webkit-tap-highlight-color:transparent}
+nav a.go:focus{outline:none}
+nav a.go:focus-visible{outline:2px solid var(--la);outline-offset:3px;border-radius:999px}
+nav:not(.regGlow) a.go:active{background:transparent;box-shadow:none}
+nav a.go:active{transform:scale(.96)}
+.regFx{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:0;transition:opacity .55s ease}
+.regFx i{position:absolute;display:block;pointer-events:none}
+nav.regGlow .regFx{opacity:1}
+.regTxt{position:relative;z-index:1;transition:text-shadow .55s ease}
+nav.regGlow .regTxt{text-shadow:0 0 6px rgba(255,255,255,.35)}
+/* lit pill once scrolled: soft shadow only — the travelling
+   edge-light below carries the effect, not a big glow */
+nav.regGlow a.go{box-shadow:0 0 0 1px rgba(255,255,255,.30),
+  0 0 10px rgba(195,15,254,.20),
+  0 5px 14px -6px rgba(170,11,226,.50),
+  inset 0 1px 0 rgba(255,255,255,.28)}
+@media(hover:hover) and (pointer:fine){
+  nav.regGlow a.go:hover{box-shadow:0 0 0 1px rgba(255,255,255,.45),
+    0 0 14px rgba(195,15,254,.28),
+    0 6px 16px -6px rgba(170,11,226,.55),
+    inset 0 1px 0 rgba(255,255,255,.36)}
+}
+/* dimensional edge-light: a 1.5px conic ring masked to the pill
+   border — purple tearing one way, cyan the other, white where
+   they meet — travelling slowly around the pill. Invisible
+   (opacity 0) at the top of the page, so Register stays a bare
+   word until .regGlow fades the pill + edge in together. */
+@property --rfA{syntax:"<angle>";initial-value:0deg;inherits:false}
+nav a.go::after{content:"";display:block;position:absolute;inset:0;
+  z-index:2;border-radius:999px;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--rfA),
+    transparent 0deg,rgba(195,15,254,.85) 38deg,
+    rgba(255,255,255,.95) 58deg,rgba(0,229,255,.80) 78deg,
+    transparent 118deg,transparent 180deg,
+    rgba(0,229,255,.50) 218deg,rgba(255,255,255,.65) 238deg,
+    rgba(195,15,254,.55) 258deg,transparent 298deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;opacity:0;transition:opacity .55s ease}
+nav.regGlow a.go::after{opacity:.9;animation:rfEdge 3.8s linear infinite}
+nav.regGlow a.go.on::after{animation-duration:2.6s}
+@keyframes rfEdge{to{--rfA:360deg}}
+/* breathing halo: white core, theme-purple body, cyan rim */
+.rfHalo{inset:-13px -11px;border-radius:50%;
+  background:radial-gradient(ellipse at center,
+    rgba(255,255,255,.20) 0%,rgba(227,207,255,.15) 22%,
+    rgba(195,15,254,.16) 44%,rgba(170,11,226,.09) 62%,
+    rgba(0,229,255,.05) 76%,transparent 82%)}
+nav.regGlow .rfHalo{animation:rfHaloPulse 2.6s ease-in-out infinite}
+@keyframes rfHaloPulse{
+  0%,100%{transform:scale(.97);opacity:.45}
+  50%{transform:scale(1.02);opacity:.70}}
+/* radiating pill echoes, split purple-left / cyan-right, healing */
+.rfRing{inset:0;border-radius:999px;opacity:0;will-change:transform,opacity}
+.rfW{border:1px solid rgba(255,255,255,.50);
+  box-shadow:0 0 7px rgba(227,207,255,.28)}
+.rfP{border:1px solid rgba(195,15,254,.45);
+  box-shadow:0 0 7px rgba(195,15,254,.26)}
+.rfC{border:1px solid rgba(0,229,255,.40);
+  box-shadow:0 0 7px rgba(0,229,255,.22)}
+nav.regGlow .rfW{animation:rfEchoW 2.3s cubic-bezier(.16,1,.3,1) infinite}
+nav.regGlow .rfP{animation:rfEchoP 2.3s cubic-bezier(.16,1,.3,1) .07s infinite}
+nav.regGlow .rfC{animation:rfEchoC 2.3s cubic-bezier(.16,1,.3,1) .14s infinite}
+nav.regGlow a.go.on .rfW,nav.regGlow a.go.on .rfP,nav.regGlow a.go.on .rfC,
+nav.regGlow a.go.on .rfHalo{animation-duration:1.9s}
+@keyframes rfEchoW{
+  0%{transform:scale(.98,.95);opacity:0}
+  18%{opacity:.45}
+  55%{transform:scale(1.07,1.28);opacity:.20}
+  100%{transform:scale(1.13,1.45);opacity:0}}
+@keyframes rfEchoP{
+  0%{transform:scale(.98,.95) translateX(0);opacity:0}
+  18%{opacity:.40}
+  44%{transform:scale(1.06,1.24) translate(-3px,0);opacity:.24}
+  72%{transform:scale(1.10,1.36) translate(-1px,0);opacity:.11}
+  100%{transform:scale(1.13,1.45) translateX(0);opacity:0}}
+@keyframes rfEchoC{
+  0%{transform:scale(.98,.95) translateX(0);opacity:0}
+  18%{opacity:.38}
+  44%{transform:scale(1.06,1.24) translate(3px,0);opacity:.22}
+  72%{transform:scale(1.10,1.36) translate(1px,0);opacity:.10}
+  100%{transform:scale(1.13,1.45) translateX(0);opacity:0}}
+/* sheen sweeping across the pill face */
+.rfSheen{inset:0;border-radius:999px;overflow:hidden}
+.rfSheen b{position:absolute;top:-25%;bottom:-25%;left:0;width:42%;
+  background:linear-gradient(90deg,transparent,
+    rgba(255,255,255,.30) 50%,transparent);
+  transform:translateX(-170%) skewX(-18deg);opacity:0}
+nav.regGlow .rfSheen b{animation:rfSheenSweep 2.9s ease-in-out infinite}
+@keyframes rfSheenSweep{
+  0%{transform:translateX(-170%) skewX(-18deg);opacity:0}
+  12%{opacity:1}
+  42%{transform:translateX(320%) skewX(-18deg);opacity:1}
+  55%,100%{transform:translateX(320%) skewX(-18deg);opacity:0}}
+/* diamond sparkles at the corners, twinkling out of phase */
+.rfSpark{width:4px;height:4px;background:#E3CFFF;opacity:0;
+  box-shadow:0 0 5px rgba(227,207,255,.55)}
+.rfSpark.s1{left:-5px;top:-4px;background:#C30FFE;
+  box-shadow:0 0 5px rgba(195,15,254,.55)}
+.rfSpark.s2{right:-6px;top:6px;background:#00E5FF;
+  box-shadow:0 0 5px rgba(0,229,255,.50)}
+.rfSpark.s3{right:20%;bottom:-5px}
+.rfSpark.s4{left:24%;top:-6px;width:3px;height:3px;background:#C30FFE;
+  box-shadow:0 0 5px rgba(195,15,254,.50)}
+nav.regGlow .rfSpark{animation:rfTwinkle 1.9s ease-in-out infinite}
+nav.regGlow .rfSpark.s2{animation-delay:.45s}
+nav.regGlow .rfSpark.s3{animation-delay:.9s}
+nav.regGlow .rfSpark.s4{animation-delay:1.35s}
+@keyframes rfTwinkle{
+  0%,100%{transform:rotate(45deg) scale(.35);opacity:0}
+  35%{transform:rotate(45deg) scale(1);opacity:.75}
+  60%{transform:rotate(45deg) scale(.65);opacity:.40}}
+/* lite: halo + white echo only, slower; no sparkles or sheen */
+html.lite nav.regGlow .rfSpark,html.lite nav.regGlow .rfP,
+html.lite nav.regGlow .rfC,html.lite nav.regGlow .rfSheen{display:none}
+html.lite nav.regGlow .rfHalo,html.lite nav.regGlow .rfW{animation-duration:3.4s}
+html.lite nav.regGlow a.go::after{animation:none;opacity:.65}
+/* reduced motion: still spotlight glow, nothing moves */
+@media(prefers-reduced-motion:reduce){
+  nav.regGlow .regFx i{animation:none!important}
+  nav.regGlow .rfHalo{opacity:.55}
+  nav.regGlow a.go::after{animation:none;opacity:.60}
+  nav.regGlow .rfRing,nav.regGlow .rfSpark,nav.regGlow .rfSheen{display:none}
+  nav a.go:active{transform:none}
+}
+@media print{.regFx{display:none!important}}
 
 </style>
 </head>
@@ -1940,7 +2112,7 @@ html.lite #dataOrbit em{box-shadow:none}
   <a class="nl hm" href="#time" data-s="time">Timeline</a>
   <a class="nl hm" href="#seasons" data-s="seasons">Season 3</a>
   <a class="nl hm" href="#faq" data-s="faq">FAQ</a>
-  <a class="nl go" href="#register" data-s="register">Register</a>
+  <a class="nl go" href="#register" data-s="register"><span class="regFx" aria-hidden="true"><i class="rfHalo"></i><i class="rfRing rfP"></i><i class="rfRing rfC"></i><i class="rfRing rfW"></i><i class="rfSheen"><b></b></i><i class="rfSpark s1"></i><i class="rfSpark s2"></i><i class="rfSpark s3"></i><i class="rfSpark s4"></i></span><span class="regTxt">Register</span></a>
 </nav>
 <main>
 <header class="hero" id="top">
