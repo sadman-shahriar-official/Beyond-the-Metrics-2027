@@ -1385,6 +1385,14 @@ h1.logo{margin-inline:auto}
 .fpRow.done .fpBtn{background:linear-gradient(120deg,#2e9e57,#1d7a3a);border-color:#1d7a3a}
 @media(max-width:480px){.fpRow .fpBtn,.fpRow .fpSoon{margin-left:0;width:100%;justify-content:center;text-align:center}}
 /* Campus Ambassador Reference tick box + discounted total breakdown */
+/* separation line above the CA box: two detached lines with a
+   diamond in the middle, matching the competition group heads */
+.caSep{display:flex;align-items:center;gap:14px;margin-top:28px}
+.caSep i{flex:1;height:1px}
+.caSep i:first-child{background:linear-gradient(90deg,rgba(170,11,226,.08),rgba(170,11,226,.65))}
+.caSep i:last-child{background:linear-gradient(90deg,rgba(170,11,226,.65),rgba(170,11,226,.08))}
+.caSep b{width:9px;height:9px;background:var(--vi);transform:rotate(45deg);flex:none}
+.caSep+.caTick{margin-top:18px}
 .caTick{display:flex;align-items:center;gap:14px;margin-top:20px;padding:16px 18px;border:1.5px dashed rgba(105,8,169,.55);border-radius:16px;background:#fff;cursor:pointer;transition:background .25s,border-color .25s,box-shadow .25s}
 .caTick:hover{border-color:var(--vi);box-shadow:0 14px 30px -18px rgba(170,11,226,.55)}
 .caTick input{width:25px;height:25px;accent-color:var(--vi);flex:none;cursor:pointer}
@@ -1620,6 +1628,7 @@ footer .footContact a:hover{color:#fff;text-decoration:underline}
           <p class="stepHint" id="ckHint">Pick one or more competitions from a single group, then tap Register — each competition has its own registration form.</p>
           <p id="groupNote" role="status" hidden></p>
           <div id="ck"></div>
+          <div class="caSep" aria-hidden="true"><i></i><b></b><i></i></div>
           <label class="caTick" for="caRef"><input type="checkbox" id="caRef"><span><span class="caName">I have a Campus Ambassador Reference</span><small><b>৳60 off per competition</b> — enter your CA code in the registration form.</small></span></label>
           <p class="caWarn"><b>Please note:</b> the discount applies only with a <b>valid Campus Ambassador code</b> entered in the form. Registration and payment will be verified — with an invalid code, the <b>full fee is due</b>.</p>
           <p id="selTotal" aria-live="polite"><span class="selLeft"><span class="selLbl" id="selLbl">Registration fee total</span><span id="selSummary">No competition selected yet</span><span class="selBreak" id="selBreak" hidden><span class="sbRow"><span>Subtotal</span><span id="selSub">৳0</span></span><span class="sbRow sbDisc"><span id="selDiscLbl">CA discount</span><span id="selDisc">−৳0</span></span></span></span><b id="selTotalAmt">৳0</b></p>
