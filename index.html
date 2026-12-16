@@ -736,8 +736,8 @@ html.lite .card.slash::after{animation-duration:.8s}
   #mScrollThumb{display:none;position:absolute;width:4px;border-radius:99px;background:rgba(195,15,254,.55);pointer-events:none;z-index:3}
   .mdd.o #mScrollThumb.on{display:block;animation:mThumbIn .32s ease both}
   @keyframes mThumbIn{from{opacity:0}to{opacity:1}}
-  /* two-bar icon beside "Menu", like the old mobile Menu button */
-  #mddb .mBars{display:inline-flex;flex-direction:column;gap:5px;margin-right:8px;flex:none}
+  /* three-bar icon beside "Menu" */
+  #mddb .mBars{display:inline-flex;flex-direction:column;gap:4px;margin-right:8px;flex:none}
   #mddb .mBars i{display:block;width:17px;height:2px;border-radius:2px;background:#fff}
   /* main rows (Timeline / Season 3 / FAQ): full-width, bolder, with a
      trailing arrow so they read as top-level destinations, clearly
@@ -1615,27 +1615,37 @@ html.lite h1.logo.glitching .glBlock{animation-duration:.34s}
 /* ===== mobile hero, cinematic (variant B) =====
    Portrait phones only; desktop and landscape unchanged. The
    lockup becomes the poster: near full-bleed and centre stage
-   under a small eyebrow, lead line below it, stats beneath, and
-   Register / See competitions docked in a glass bar at the
-   bottom of the hero viewport like an app, countdown integrated
-   as the dock's top row. The dock sits in normal flow pushed to
-   the hero's foot (margin-top:auto), so nothing overlaps and
-   scrolling is untouched; on short phones the hero simply grows
-   and the dock follows the stats. Glitch spread is capped to
-   the 12px side padding so duplicates stay inside the edges. */
+   under a small eyebrow, lead line below it, then the glass
+   dock (Register / See competitions, countdown as its top row)
+   directly under the lead, and the stats as a strip at the
+   hero's foot. The space the dock used to leave empty above
+   itself is spread through the hero instead — roomier gaps
+   around eyebrow, lockup and lead, the dock kept close under
+   the lead, and the stats pushed to the foot (margin-top:auto
+   over a minimum gap), so nothing overlaps and scrolling is
+   untouched; on short phones the hero simply grows. Glitch
+   spread is capped to the 12px side padding so duplicates
+   stay inside the edges. */
 @media(max-width:640px) and (orientation:portrait){
-  .hero{padding:112px 0 0;align-items:stretch}
-  #heroInner{display:flex;flex-direction:column;min-height:calc(100svh - 112px);padding-inline:12px}
+  /* eyebrow sits a moderate step below the top bar (not pushed
+     far down, not crowding it); the 16px lifted off the top is
+     handed back through the gaps below so the stack stays even */
+  .hero{padding:100px 0 0;align-items:stretch}
+  #heroInner{display:flex;flex-direction:column;min-height:calc(100svh - 100px);padding-inline:12px}
   .hero .eyebrow{align-self:center;width:fit-content;max-width:100%;flex-wrap:nowrap;
     column-gap:8px;padding:7px 13px;font-size:min(.62rem,2.65vw);letter-spacing:.09em}
   .hero .eyebrow .ebB{flex-basis:auto;margin-left:0}
   .hero .eyebrow i{width:6px;height:6px;flex:none}
-  h1.logo{margin-top:5.5svh;margin-inline:auto;--glSpread:10px;--glx:5px}
-  .hero .sub{margin-top:30px}
-  .hero .stats{order:4;margin-top:34px;margin-bottom:22px}
-  .hero .stats>div{padding:16px 6px 10px}
-  .hero .cta{order:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;
-    margin-top:auto;margin-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  /* eyebrow-to-logo kept close; the space saved there is shared
+     with the lead and dock gaps below, so eyebrow, logo, lead,
+     dock and the stats strip read as one balanced stack */
+  h1.logo{margin-top:clamp(34px,5.2svh,48px);margin-inline:auto;--glSpread:10px;--glx:5px}
+  .hero .sub{margin-top:clamp(38px,5.4svh,52px)}
+  .hero .stats{order:5;margin-top:auto;
+    margin-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .hero .stats>div{padding:18px 6px 12px}
+  .hero .cta{order:4;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    margin-top:clamp(34px,4.6svh,46px);margin-bottom:clamp(32px,4.6svh,46px);
     padding:12px;border:1px solid rgba(227,207,255,.28);border-radius:28px;
     background:rgba(19,2,39,.62);backdrop-filter:blur(16px) saturate(1.4);
     -webkit-backdrop-filter:blur(16px) saturate(1.4);
@@ -1660,6 +1670,34 @@ html.lite h1.logo.glitching .glBlock{animation-duration:.34s}
     background:var(--ac);transform:rotate(45deg)}
 }
 
+/* Top-bar Register box (all platforms, mobile and desktop):
+   at the top of the page there is NO box around Register at all —
+   no pill fill, no outline, no halo, no shadow; just the word.
+   The pill itself lives on ::before at opacity 0. Once the visitor
+   has scrolled down a good amount (JS adds .regGlow past ~60% of
+   the viewport height, removes it again near the top), the box
+   fades in around the word with a visible light outline and a
+   moderate purple glow — clearly noticeable, not overdone, no
+   pulse. Scrolling back up fades the whole box away again. */
+nav a.go{isolation:isolate;background:transparent;box-shadow:none;
+    transition:box-shadow .55s ease}
+nav a.go::after{content:none;display:none}
+nav a.go::before{content:"";position:absolute;inset:0;z-index:-1;
+    border-radius:999px;opacity:0;transition:opacity .55s ease;
+    background:linear-gradient(120deg,var(--vi),#6908A9)}
+  /* hidden state wins over hover / active-section styles too, so
+     the box stays completely gone until .regGlow arrives */
+nav:not(.regGlow) a.go,nav:not(.regGlow) a.go:hover,
+nav:not(.regGlow) a.go.on{background:transparent;box-shadow:none}
+nav.regGlow a.go{background:transparent;
+    box-shadow:0 0 0 1px rgba(227,207,255,.5),
+      0 6px 18px -6px rgba(170,11,226,.75),
+      0 0 16px rgba(195,15,254,.35)}
+nav.regGlow a.go::before{opacity:1}
+  /* in the register section itself the box brightens a step */
+nav.regGlow a.go.on::before{
+  background:linear-gradient(120deg,var(--ac),var(--vi) 55%,#6908A9)}
+
 /* Moving headline (ticker) on mobile: noticeably smaller type and
    a slimmer strip so it supports the hero instead of competing
    with it. Desktop (900px and up) keeps the original size. */
@@ -1679,7 +1717,7 @@ html.lite h1.logo.glitching .glBlock{animation-duration:.34s}
 <nav id="nav" aria-label="Main">
   <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="data:image/webp;base64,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" alt="" width="128" height="127"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
   <div class="dd" id="dd"><button class="ddb" id="ddb" data-s="comp" aria-haspopup="menu" aria-expanded="false">Segments<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="menu" role="menu"></div></div>
-  <div class="dd mdd" id="mdd"><button class="ddb" id="mddb" aria-haspopup="menu" aria-expanded="false" aria-controls="mMenu"><span class="mBars" aria-hidden="true"><i></i><i></i></span>Menu<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="mMenu" role="menu">
+  <div class="dd mdd" id="mdd"><button class="ddb" id="mddb" aria-haspopup="menu" aria-expanded="false" aria-controls="mMenu"><span class="mBars" aria-hidden="true"><i></i><i></i><i></i></span>Menu<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="mMenu" role="menu">
     <button type="button" class="mSegBtn" id="mSegBtn" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mSegList" data-s="comp"><span>Segments</span><span class="chev" aria-hidden="true">▼</span></button>
     <div class="mSegList" id="mSegList"><div class="mSegInner" id="mSegInner"></div></div>
     <a href="#time" role="menuitem" data-s="time"><span>Timeline</span></a>
@@ -2626,11 +2664,19 @@ addEventListener('resize',refreshTl,{passive:true});
 setTimeout(refreshTl,700);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refreshTl);
 new IntersectionObserver(function(es){if(es[0].isIntersecting)refreshTl()}).observe(tlEl);
+var regGlowOn=false;
 function onScroll(){
   var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   updateSpy(y);
   $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
   $('#nav').classList.toggle('s',y>40);
+  /* Register box (all platforms): hidden at the top, fades in
+     glowing once scrolled down ~60% of the viewport, fades back
+     out near the top (hysteresis so it never flickers) */
+  var regAt=Math.max(380,innerHeight*.6);
+  if(!regGlowOn&&y>regAt)regGlowOn=true;
+  else if(regGlowOn&&y<regAt-70)regGlowOn=false;
+  navEl.classList.toggle('regGlow',regGlowOn);
   var p=(y+Math.min(innerHeight,1100)*.72-tlTop)/tlH; /* capped like the scrollspy probe, so timeline lighting isn't spent below the fold in Desktop view */
   p=Math.max(0,Math.min(1,p));
   $('#tlFill').style.setProperty('--tp',p);
