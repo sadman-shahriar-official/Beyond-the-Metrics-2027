@@ -2240,6 +2240,66 @@ footer .footContact a{line-height:1.7}
 footer .footContact .footMail{color:var(--la);overflow-wrap:anywhere}
 footer .footContact .footMail:hover{color:#fff}
 
+/* ===== rulebook viewer: pages read inside the page =====
+   Tapping Rulebook must never download the PDF (many Android /
+   in-app browsers download a PDF link instead of showing it, and
+   an embedded PDF frame does the same there). So each official
+   rulebook is also rendered page-by-page as images under
+   assets/rulebooks/pages/ and shown in this full-screen viewer;
+   the original PDF stays one tap away inside ("Open PDF" /
+   download) for its clickable links. No blue tap box: the global
+   tap-highlight rule above covers every control here. */
+.rbView{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse 70% 46% at 50% 0%,rgba(105,8,169,.42),transparent 64%),
+    radial-gradient(ellipse 55% 40% at 88% 100%,rgba(170,11,226,.22),transparent 62%),
+    rgba(11,1,26,.97);
+  -webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25)}
+.rbView[hidden]{display:none}
+.rbTop{flex:none;display:flex;align-items:center;gap:12px;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 18px 12px}
+.rbHead{flex:1;min-width:0;line-height:1.35}
+.rbKick{display:block;font-size:.62rem;font-weight:600;letter-spacing:.22em;
+  text-transform:uppercase;color:rgba(227,207,255,.62)}
+.rbTitle{display:block;font-family:Montserrat,sans-serif;font-weight:600;
+  font-size:1.02rem;color:#fff;overflow-wrap:break-word}
+.rbCount{flex:none;padding:6px 13px;border:1px solid rgba(227,207,255,.34);
+  border-radius:999px;background:rgba(42,10,78,.55);font-size:.74rem;letter-spacing:.16em;color:#fff}
+.rbBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(227,207,255,.36);color:#fff;text-decoration:none;
+  background:rgba(42,10,78,.52);font:600 .84rem Poppins,sans-serif;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 16px 36px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.16);
+  transition:background .2s,border-color .2s,transform .2s}
+.rbBtn svg{width:18px;height:18px;display:block;flex:none}
+.rbBtn:hover{background:rgba(105,8,169,.72);border-color:rgba(227,207,255,.75)}
+.rbBtn:active{transform:scale(.95)}
+.rbBtn:disabled{opacity:.38;cursor:default;transform:none}
+.rbIcon{width:44px;padding:0}
+.rbScroll{flex:1;overflow:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  padding:6px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.rbPages{margin:0 auto;width:min(820px,100%)}
+.rbView.zoomed .rbPages{width:min(1500px,190%)}
+.rbPage{display:block;width:100%;height:auto;margin:0 auto 16px;border-radius:10px;
+  background:#1E0538;box-shadow:0 30px 70px -28px rgba(0,0,0,.95),0 0 0 1px rgba(227,207,255,.16)}
+.rbEnd{max-width:820px;margin:4px auto 0;text-align:center;color:rgba(227,207,255,.78);
+  font-size:.88rem;line-height:1.7}
+.rbEnd a{color:var(--la);font-weight:600}
+.rbEnd a:hover{color:#fff}
+@media(max-width:640px){
+  .rbTop{padding-inline:12px;gap:8px}
+  .rbTitle{font-size:.94rem}
+  .rbCount{padding:5px 10px;font-size:.68rem}
+  .rbBtn{min-height:42px;padding:0 12px;font-size:.8rem}
+  .rbIcon{width:42px}
+  .rbOpen span{display:none}
+  .rbOpen{width:42px;padding:0}
+  .rbScroll{padding-inline:8px}
+  .rbPage{border-radius:7px;margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){.rbBtn{transition:none}.rbBtn:active{transform:none}}
+
 </style>
 </head>
 <body>
@@ -2523,6 +2583,20 @@ footer .footContact .footMail:hover{color:#fff}
   <button type="button" class="lbBtn lbNext" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
   <div class="lbDots" id="lbDots" aria-hidden="true"></div>
 </div>
+<div class="rbView" id="rbView" role="dialog" aria-modal="true" aria-labelledby="rbTitle" hidden>
+  <div class="rbTop">
+    <p class="rbHead"><span class="rbKick">Official rulebook</span><span class="rbTitle" id="rbTitle"></span></p>
+    <p class="rbCount" id="rbCount" aria-hidden="true"></p>
+    <button type="button" class="rbBtn rbIcon" id="rbZoom" aria-label="Zoom in" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></button>
+    <a class="rbBtn rbOpen" id="rbOpen" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg><span>Open PDF</span></a>
+    <a class="rbBtn rbIcon" id="rbDl" href="#" download aria-label="Download the rulebook PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></a>
+    <button type="button" class="rbBtn rbIcon" id="rbClose" aria-label="Close rulebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="rbScroll" id="rbScroll" tabindex="0" aria-label="Rulebook pages, scroll to read">
+    <div class="rbPages" id="rbPages"></div>
+    <p class="rbEnd" id="rbEnd"></p>
+  </div>
+</div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -2610,10 +2684,18 @@ function roundHtml(r){
   }
   return r;
 }
-/* Official rulebooks (Biz/Ad/Pitch). The PDFs live in
-   assets/rulebooks/ and open in a new tab; they are never
-   preloaded, so they cost the page nothing until tapped. */
-var RULEBOOKS=['assets/rulebooks/bizmetrics-rulebook.pdf','assets/rulebooks/admetrics-rulebook.pdf','assets/rulebooks/pitchmetrics-rulebook.pdf','',''];
+/* Official rulebooks (Biz/Ad/Pitch). Tapping Rulebook reads the
+   pages inside this page (viewer below) — it must never download
+   the PDF. Page images live in assets/rulebooks/pages/<slug>-NN.webp
+   (1241x1754, rendered from the official PDFs); the PDF itself is
+   only offered inside the viewer. Nothing is preloaded, so the
+   rulebooks cost the page nothing until tapped. If a rulebook is
+   ever replaced, re-render its pages and update the page count. */
+var RULEBOOKS=[
+ {pdf:'assets/rulebooks/bizmetrics-rulebook.pdf',slug:'biz',pages:9},
+ {pdf:'assets/rulebooks/admetrics-rulebook.pdf',slug:'ad',pages:9},
+ {pdf:'assets/rulebooks/pitchmetrics-rulebook.pdf',slug:'pitch',pages:11},
+ null,null];
 var BOOK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>';
 function cardHtml(c,i){
   var slug=['biz','ad','pitch','quiz','poster'][i]||'';
@@ -2633,7 +2715,7 @@ function cardHtml(c,i){
     +c.r.map(function(r){return '<li><span>'+roundHtml(r)+'</span></li>'}).join('')
     +'</ol></div></div>'
     +'<div class="acts"><button type="button" class="roundsBtn" aria-expanded="false" aria-controls="panel'+i+'">See the rounds<span class="chev" aria-hidden="true">▼</span></button>'
-    +(RULEBOOKS[i]?'<a class="btn g ruleBtn" href="'+RULEBOOKS[i]+'" target="_blank" rel="noopener" aria-label="Open the '+c.n+' rulebook (PDF, opens in a new tab)">'+BOOK_ICO+'Rulebook</a>':'')
+    +(RULEBOOKS[i]?'<button type="button" class="btn g ruleBtn" data-rule="'+i+'" aria-haspopup="dialog" aria-label="Read the '+c.n+' rulebook">'+BOOK_ICO+'Rulebook</button>':'')
     +'<button type="button" class="btn rb magnetic" data-c="'+i+'"></button></div>'
     +'</div>'
     +'</article>';
@@ -2740,6 +2822,83 @@ lb.addEventListener('touchend',function(e){
   var dx=e.changedTouches[0].clientX-lbTouchX;lbTouchX=null;
   if(Math.abs(dx)>48)lbShow(lbIdx+(dx<0?1:-1));
 },{passive:true});
+
+/* ================= rulebook viewer =================
+   Reads the official rulebook inside the page, page by page —
+   tapping Rulebook never downloads anything. Pages load lazily
+   as they near the viewport; the original PDF (with its clickable
+   registration / Facebook links) is one tap away in the top bar. */
+var rbView=$('#rbView'),rbScroll=$('#rbScroll'),rbPages=$('#rbPages'),
+    rbTitle=$('#rbTitle'),rbCount=$('#rbCount'),rbOpen=$('#rbOpen'),
+    rbDl=$('#rbDl'),rbEnd=$('#rbEnd'),rbZoom=$('#rbZoom'),
+    rbReturn=null,rbTotal=0,rbTick=false;
+function rbPad(n){return (n<10?'0':'')+n}
+function rbSetCount(){
+  if(!rbTotal)return;
+  var mid=rbScroll.scrollTop+rbScroll.clientHeight*.4,cur=1;
+  var imgs=rbPages.children;
+  for(var j=0;j<imgs.length;j++){if(imgs[j].offsetTop<=mid)cur=j+1}
+  rbCount.textContent=cur+' / '+rbTotal;
+}
+function rbOpenFn(i,btn){
+  var book=RULEBOOKS[i];if(!book)return;
+  rbReturn=btn;rbTotal=book.pages;
+  rbTitle.textContent=C[i].n+' Rulebook';
+  rbView.setAttribute('aria-label',C[i].n+' rulebook');
+  rbOpen.href=book.pdf;
+  rbOpen.setAttribute('aria-label','Open the '+C[i].n+' rulebook PDF in a new tab');
+  rbDl.href=book.pdf;
+  rbDl.setAttribute('aria-label','Download the '+C[i].n+' rulebook PDF');
+  var html='';
+  for(var n=1;n<=book.pages;n++){
+    html+='<img class="rbPage" src="assets/rulebooks/pages/'+book.slug+'-'+rbPad(n)+'.webp"'
+      +' width="1241" height="1754" alt="'+C[i].n+' rulebook, page '+n+' of '+book.pages+'"'
+      +(n<=2?' fetchpriority="high"':' loading="lazy"')+' decoding="async">';
+  }
+  rbPages.innerHTML=html;
+  rbEnd.innerHTML='End of the '+C[i].n+' rulebook.<br>'
+    +'<a href="'+book.pdf+'" target="_blank" rel="noopener">Open the PDF</a>'
+    +' for its clickable links, or <a href="'+book.pdf+'" download>download it</a>.';
+  rbView.classList.remove('zoomed');
+  rbZoom.setAttribute('aria-pressed','false');
+  rbZoom.setAttribute('aria-label','Zoom in');
+  rbView.hidden=false;
+  rbScroll.scrollTop=0;rbScroll.scrollLeft=0;
+  rbCount.textContent='1 / '+rbTotal;
+  document.documentElement.classList.add('lbLock');
+  document.body.classList.add('lbLock');
+  $('#rbClose').focus();buzz(8);
+}
+function rbCloseFn(){
+  rbView.hidden=true;
+  rbPages.innerHTML='';rbEnd.innerHTML='';rbTotal=0;
+  document.documentElement.classList.remove('lbLock');
+  document.body.classList.remove('lbLock');
+  if(rbReturn)rbReturn.focus();
+}
+$$('[data-rule]').forEach(function(b){
+  b.addEventListener('click',function(){rbOpenFn(+b.getAttribute('data-rule'),b)});
+});
+$('#rbClose').addEventListener('click',rbCloseFn);
+rbZoom.addEventListener('click',function(){
+  var on=rbView.classList.toggle('zoomed');
+  rbZoom.setAttribute('aria-pressed',on);
+  rbZoom.setAttribute('aria-label',on?'Zoom out':'Zoom in');
+  buzz(6);
+});
+rbScroll.addEventListener('scroll',function(){
+  if(rbTick)return;rbTick=true;
+  requestAnimationFrame(function(){rbTick=false;rbSetCount()});
+},{passive:true});
+document.addEventListener('keydown',function(e){
+  if(rbView.hidden)return;
+  if(e.key==='Escape')rbCloseFn();
+  else if(e.key==='Tab'){
+    var f=[$('#rbClose'),rbZoom,rbOpen,rbDl,rbScroll],cur=f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(cur+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+  }
+});
 
 /* ================= render: faq ================= */
 $('#qa').innerHTML=Q.map(function(q){
