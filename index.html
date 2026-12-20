@@ -2376,6 +2376,233 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
   .hero .count b{flex-basis:100%;text-align:center}
 }
 
+/* ===== formatting pass: champion labels, checkboxes, email wrap =====
+   1. Quiz/Poster champion thumbnails: Biz/Ad/Pitch arrived as
+      finished posters with the segment and champion name printed
+      on them, while Quiz/Poster are plain stage photos, so the
+      wall looked half-finished. They now carry a label in the
+      same violet pill the posters use, naming the segment and
+      title. It deliberately does NOT invent a champion name:
+      those two names are not in the photos or anywhere else the
+      team has supplied. When the team gives the names, swap the
+      .champTag text in the markup and the pill already fits it.
+      The label lives on the thumbnail only; tapping still opens
+      the full, uncropped, unlabelled original.
+   2. Registration checkboxes: the page is dark (color-scheme:dark)
+      but the registration card is white, so browsers painted the
+      native boxes dark — disabled ones came out solid black. The
+      boxes are drawn here instead: white with a violet edge,
+      violet with a white tick when chosen, plain grey when
+      registration is closed. Same look on every phone and PC.
+   3. Email addresses: the hyphen in iut-dhaka.edu is a line-break
+      opportunity, so at narrow widths the president's address
+      broke as "iut- / dhaka.edu". Each half of every address is
+      now unbreakable, with the <wbr> at the @ as the only place
+      a line may ever split. No blue tap box: the global
+      tap-highlight rule above still covers all of this. */
+.champBtn{position:relative}
+.champWide .champ{container-type:inline-size}
+.champWide .champBtn::after{content:"";position:absolute;inset:auto 0 0;
+  height:42%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(19,2,39,.28) 55%,rgba(19,2,39,.62))}
+.champTag{position:absolute;z-index:1;left:50%;bottom:14px;
+  transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  max-width:calc(100% - 14px);
+  font-family:Montserrat,sans-serif;font-weight:600;font-size:14px;
+  line-height:1.15;letter-spacing:.06em;text-transform:uppercase;color:#fff;
+  padding:9px 20px;border-radius:11px;
+  border:1px solid rgba(227,207,255,.55);
+  background:linear-gradient(100deg,#32065E,#6908A9 48%,#9D1489);
+  box-shadow:0 14px 30px -12px rgba(10,1,24,.85),inset 0 1px 0 rgba(255,255,255,.22)}
+/* segment over title, stacked: side by side the two words outgrow
+   a phone tile and end in an ellipsis */
+.champTag .ctTitle{font-size:.6em;letter-spacing:.34em;text-indent:.34em;
+  color:var(--la)}
+@supports (container-type:inline-size){
+  .champTag{font-size:clamp(10px,4.4cqw,17px);
+    bottom:clamp(9px,3.2cqw,20px);
+    padding:clamp(7px,1.9cqw,12px) clamp(12px,4cqw,26px);
+    border-radius:clamp(8px,2cqw,12px)}
+}
+/* registration checkboxes, drawn for the white card */
+.formCard{color-scheme:light}
+.ck input[type="checkbox"],.caTick input[type="checkbox"]{
+  -webkit-appearance:none;appearance:none;margin:0;
+  width:25px;height:25px;flex:none;cursor:pointer;
+  border:2px solid rgba(66,10,110,.55);border-radius:8px;background:#fff;
+  display:grid;place-content:center;
+  transition:background-color .18s,border-color .18s,box-shadow .18s}
+.ck input[type="checkbox"]::after,.caTick input[type="checkbox"]::after{
+  content:"";width:14px;height:14px;background:#fff;
+  clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%);
+  transform:scale(0);transition:transform .16s cubic-bezier(.16,1,.3,1)}
+.ck input[type="checkbox"]:checked,.caTick input[type="checkbox"]:checked{
+  background:#8A0BC4;border-color:#8A0BC4}
+.ck input[type="checkbox"]:checked::after,
+.caTick input[type="checkbox"]:checked::after{transform:scale(1)}
+@media(hover:hover) and (pointer:fine){
+  .ck input[type="checkbox"]:not(:disabled):hover,
+  .caTick input[type="checkbox"]:not(:disabled):hover{
+    border-color:var(--vi);box-shadow:0 0 0 4px rgba(170,11,226,.15)}
+}
+/* closed registration reads as greyed out, never solid black */
+.ck input[type="checkbox"]:disabled,.caTick input[type="checkbox"]:disabled{
+  background:#E7E2EE;border-color:#B4A9C2;cursor:not-allowed;box-shadow:none}
+.ck input[type="checkbox"]:disabled:checked,
+.caTick input[type="checkbox"]:disabled:checked{
+  background:#B4A9C2;border-color:#B4A9C2}
+fieldset:disabled .ck,fieldset:disabled .caTick{cursor:not-allowed}
+fieldset:disabled .ck:hover{transform:none;box-shadow:none;
+  border-color:rgba(19,2,39,.28)}
+fieldset:disabled .ck:has(input:checked):hover{border-color:var(--ch)}
+fieldset:disabled .caTick:hover{box-shadow:none;
+  border-color:rgba(105,8,169,.55)}
+fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
+@media(prefers-reduced-motion:reduce){
+  .ck input[type="checkbox"],.caTick input[type="checkbox"],
+  .ck input[type="checkbox"]::after,
+  .caTick input[type="checkbox"]::after{transition:none}
+}
+/* email halves never split; the @ is the only break point */
+.mailPart{white-space:nowrap}
+
+/* ===== flip-clock countdown, swipe-only champion photos =====
+   1. The countdown digits now turn over like a split-flap flip
+      clock, on every platform and format — only the animation
+      changed, the pill/dock, label, colours and 11d 14h 44m 32s
+      reading stay the site's own. Each digit is its own little
+      card with a hinge seam across the middle: when its value
+      changes, the top flap falls toward you, the bottom flap
+      lands with a small settle, and the digits that did not
+      change never move, so the seconds tick over every second
+      and the minutes only when they should. Transform/opacity
+      only, one or two tiny cards at a time, so a low-end phone
+      does not feel it; reduced-motion visitors get the same
+      cards with the digits simply changing in place.
+   2. Champion photos on phones — normal mobile and the phone
+      "Desktop view" (~980px, touch) alike — lose the side
+      arrows, and the wide side padding that existed only to
+      make room for them goes with them, so the photo gets the
+      full width of the screen. Swiping moves between photos
+      (the photo follows your finger, then the next one slides
+      in from that side), the dots still work, and the cross
+      still closes. A real PC/laptop with a mouse keeps its
+      arrows exactly as before. The phone's back button closing
+      the photo lives in the lightbox script below. */
+.count{--fw:22px;--fh:33px;--ffs:20px;--fgap:10px}
+#countVal{display:inline-flex;align-items:center;flex:none}
+.flipClock{display:inline-flex;align-items:center;gap:var(--fgap)}
+.flipGroup{display:inline-flex;align-items:center;gap:4px}
+.flipDigits{display:inline-flex;gap:2px}
+.flipUnit{font-family:Poppins,sans-serif;font-weight:600;font-size:.7rem;
+  letter-spacing:.02em;color:var(--la);line-height:1;align-self:flex-end;
+  padding-bottom:3px}
+.flipDigit{position:relative;display:inline-block;flex:none;
+  width:var(--fw);height:var(--fh);border-radius:5px;background:#0D011C;
+  perspective:calc(var(--fh)*5.5);
+  font-family:Montserrat,'Noto Sans Bengali',sans-serif;font-weight:600;
+  font-size:var(--ffs);color:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.5),0 0 0 1px rgba(227,207,255,.20)}
+/* hinge pins where the flap turns */
+.flipDigit::before,.flipDigit::after{content:"";position:absolute;z-index:5;
+  top:50%;width:3px;height:7px;margin-top:-3.5px;border-radius:2px;
+  background:#0D011C;box-shadow:inset 0 0 0 1px rgba(227,207,255,.35)}
+.flipDigit::before{left:-1px}
+.flipDigit::after{right:-1px}
+.fdHalf{position:absolute;left:0;right:0;height:calc(50% - .5px);
+  overflow:hidden;font-style:normal;-webkit-backface-visibility:hidden;
+  backface-visibility:hidden}
+.fdHalf>span{position:absolute;left:0;right:0;height:var(--fh);
+  line-height:calc(var(--fh) + .1em);text-align:center;letter-spacing:0}
+.fdTop,.fdFlapTop{top:0;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,#42146E,#2C0854);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.55)}
+.fdBot,.fdFlapBot{bottom:0;border-radius:0 0 5px 5px;
+  background:linear-gradient(180deg,#22073F,#1A0433);
+  box-shadow:inset 0 1px 0 rgba(227,207,255,.10),inset 0 -1px 0 rgba(227,207,255,.14)}
+.fdTop>span,.fdFlapTop>span{top:0}
+.fdBot>span,.fdFlapBot>span{bottom:0}
+.fdFlap{z-index:3;opacity:0}
+.fdFlap::after{content:"";position:absolute;inset:0;background:#0D011C;
+  opacity:0;pointer-events:none}
+.fdFlapTop{transform-origin:50% 100%}
+.fdFlapBot{transform-origin:50% 0;transform:rotateX(90deg)}
+.flipDigit.flipping .fdFlap{opacity:1;will-change:transform}
+.flipDigit.flipping .fdFlapTop{animation:fdFallTop .30s cubic-bezier(.55,.06,.68,.25) both}
+.flipDigit.flipping .fdFlapBot{animation:fdFallBot .38s linear .30s both}
+.flipDigit.flipping .fdFlapTop::after{animation:fdShadeTop .30s ease-in both}
+.flipDigit.flipping .fdFlapBot::after{animation:fdShadeBot .38s linear .30s both}
+@keyframes fdFallTop{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fdFallBot{
+  0%{transform:rotateX(90deg);animation-timing-function:cubic-bezier(.5,0,.85,.45)}
+  58%{transform:rotateX(0);animation-timing-function:ease-out}
+  76%{transform:rotateX(9deg);animation-timing-function:ease-in-out}
+  89%{transform:rotateX(0);animation-timing-function:ease-out}
+  96%{transform:rotateX(3deg);animation-timing-function:ease-in-out}
+  100%{transform:rotateX(0)}}
+@keyframes fdShadeTop{from{opacity:0}to{opacity:.58}}
+@keyframes fdShadeBot{0%{opacity:.58}58%{opacity:0}76%{opacity:.14}100%{opacity:0}}
+/* the pill grows just enough to hold the cards, and lines up
+   with the Register / See competitions buttons beside it */
+@media(min-width:641px){
+  .count{padding:8px 17px;min-height:56px;border-radius:999px}
+}
+@media(min-width:900px) and (max-width:1100px){
+  .count{--fw:19px;--fh:29px;--ffs:17.5px;--fgap:8px;padding:8px 15px}
+}
+@media(min-width:641px) and (max-width:899px){
+  .count{--fw:23px;--fh:34px;--ffs:21px}
+}
+/* short landscape phones and other narrow non-portrait frames:
+   label over the clock, cards a step smaller */
+@media(max-width:640px) and (orientation:landscape){
+  .count{--fw:20px;--fh:30px;--ffs:18px;--fgap:8px;
+    flex-direction:column;gap:5px;padding:9px 18px 11px;border-radius:22px}
+}
+/* portrait phones: the glass dock keeps its place and shape, the
+   countdown becomes its own centred block inside it — a small
+   label over the flip cards, sized from the screen width so the
+   clock fills the dock nicely on a 320px phone and a 430px one
+   alike, and never pokes out of it */
+@media(max-width:640px) and (orientation:portrait){
+  .hero .count{--fw:min(27px,6.8vw);--fh:calc(var(--fw)*1.42);
+    --ffs:calc(var(--fw)*1.02);--fgap:min(12px,3vw);
+    flex-direction:column;flex-wrap:nowrap;justify-content:center;
+    align-items:center;gap:7px;min-height:0;padding:9px 2px 5px}
+  .hero .count::before,.hero .count::after{display:none}
+  .hero .count #countLbl{font-size:.66rem;font-weight:600;
+    letter-spacing:.16em;text-indent:.16em;text-transform:uppercase;
+    line-height:1.3;color:rgba(227,207,255,.82);white-space:nowrap}
+  .hero .count b{flex-basis:auto;text-align:center}
+  .flipUnit{font-size:.72rem}
+  .flipDigit{border-radius:6px}
+  .fdTop,.fdFlapTop{border-radius:6px 6px 0 0}
+  .fdBot,.fdFlapBot{border-radius:0 0 6px 6px}
+}
+@media(prefers-reduced-motion:reduce){.fdFlap{display:none!important}}
+@media print{
+  .flipDigit{color:#130227;background:none;box-shadow:none}
+  .fdHalf{background:none;box-shadow:none}
+  .fdFlap,.flipDigit::before,.flipDigit::after{display:none}
+}
+
+/* champion photos: phones and phone Desktop view only */
+.lbFig{transition:transform .32s cubic-bezier(.16,1,.3,1),opacity .32s}
+.lbFig.lbDragging{transition:none;will-change:transform}
+@keyframes lbSwap{from{opacity:.2;transform:translateX(var(--lbFrom,0px)) scale(.985)}}
+@media(max-width:899px),(hover:none),(pointer:coarse){
+  .lbPrev,.lbNext{display:none!important}
+  .lightbox{padding-left:14px;padding-right:14px;touch-action:pinch-zoom}
+  .lbFig{max-width:min(1020px,100%)}
+}
+@media(max-width:640px){
+  .lightbox{padding-left:12px;padding-right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lbFig{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -2411,7 +2638,7 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
     <h1 class="logo rise" style="--dl:.16s"><img fetchpriority="high" decoding="async" src="assets/logo.webp" alt="Beyond the Metrics 2027, Season 4" width="1450" height="500"></h1>
     <p class="sub rise" style="--dl:.32s"><span class="subA">Five competitions. One grand finale at</span> <span class="subB"><b>IUT</b> on <b>22 January 2027</b>.</span></p>
     <div class="cta rise" style="--dl:.46s">
-      <button class="btn reg magnetic" data-go type="button"><span class="regLbl">Register</span><span class="arr" aria-hidden="true">→</span></button>
+      <button class="btn reg magnetic" data-go type="button"><span class="regLbl">Register</span></button>
       <a class="btn g magnetic" href="#comp">See competitions</a>
       <p class="count" id="count" aria-live="off"><span id="countLbl">Registration closes in</span><b id="countVal">—</b></p>
     </div>
@@ -2434,7 +2661,7 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
     <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, champion prize ৳8,000 · form link coming soon</li>
     <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳300, champion prize ৳8,000 · form link coming soon</li>
   </ul>
-  <p style="margin-top:20px;color:var(--m)">Grand finale at IUT on 22 January 2027. Questions? Email <a href="mailto:beyondthemetrics@iut-dhaka.edu" style="color:var(--la)">beyondthemetrics<wbr>@iut-dhaka.edu</a>.</p>
+  <p style="margin-top:20px;color:var(--m)">Grand finale at IUT on 22 January 2027. Questions? Email <a href="mailto:beyondthemetrics@iut-dhaka.edu" style="color:var(--la)"><span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a>.</p>
 </div></section></noscript>
 <div class="tkWrap" aria-hidden="true"><div class="tk"><div class="track" id="tk"></div></div></div>
 
@@ -2483,11 +2710,13 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
       <figure class="champ champQuiz rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: QuizMetrics Season 3 champion">
           <img src="assets/champions/quizmetrics-s3-champion.webp" alt="QuizMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="840" loading="lazy" decoding="async">
+          <span class="champTag" aria-hidden="true"><span>QuizMetrics</span><span class="ctTitle">Champion</span></span>
         </button>
       </figure>
       <figure class="champ champPoster rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: PosterMetrics Season 3 champion">
           <img src="assets/champions/postermetrics-s3-champion.webp" alt="PosterMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="746" loading="lazy" decoding="async">
+          <span class="champTag" aria-hidden="true"><span>PosterMetrics</span><span class="ctTitle">Champion</span></span>
         </button>
       </figure>
     </div>
@@ -2583,7 +2812,7 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
         </div>
         <div class="regInfoBlock">
           <h3>Need help?</h3>
-          <p>Questions about registering? Email the team at <a class="mailAlt2" href="mailto:beyondthemetrics@iut-dhaka.edu">beyondthemetrics<wbr>@iut-dhaka.edu</a>.</p>
+          <p>Questions about registering? Email the team at <a class="mailAlt2" href="mailto:beyondthemetrics@iut-dhaka.edu"><span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a>.</p>
         </div>
       </div>
     </div>
@@ -2621,8 +2850,8 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
     <div>
       <h4>Contact</h4>
       <p class="m" style="margin-bottom:10px">Questions about Season 4? Write to the team:</p>
-      <a class="mail" href="mailto:beyondthemetrics@iut-dhaka.edu">beyondthemetrics<wbr>@iut-dhaka.edu</a>
-<p class="footContact"><span class="footSig">Faiyaz Bin Shafiq</span><span class="footRole">President</span><a class="footMail" href="mailto:faiyazshafiq@iut-dhaka.edu">faiyazshafiq<wbr>@iut-dhaka.edu</a><a href="tel:+8801829927207">01829927207</a></p>
+      <a class="mail" href="mailto:beyondthemetrics@iut-dhaka.edu"><span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a>
+<p class="footContact"><span class="footSig">Faiyaz Bin Shafiq</span><span class="footRole">President</span><a class="footMail" href="mailto:faiyazshafiq@iut-dhaka.edu"><span class="mailPart">faiyazshafiq</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a><a href="tel:+8801829927207">01829927207</a></p>
     </div>
     <div>
       <h4>Organised by</h4>
@@ -2734,7 +2963,7 @@ var Q=[
  /* ['What does the panel discussion cost?','The panel is free for competitors and ৳150 for everyone else.'], (hidden with the workshops section) */
  ['Is there a registration fee?','Yes. BizMetrics is 680 Tk, AdMetrics 580 Tk, PitchMetrics 480 Tk, QuizMetrics 450 Tk, and PosterMetrics 300 Tk. Using a Campus Ambassador Reference? Tick “I have a Campus Ambassador Reference” in the registration box for 60 Tk off per competition, and enter your CA code in the form — the discount applies only with a valid code; registration and payment are verified, and with an invalid code the full fee is due. Each competition has its own registration form: tap Register, open the form for each competition you enter, pay that fee via bKash or Bank, and enter the Transaction ID from your payment confirmation as reference in the form — your registration is confirmed once the team verifies that Transaction ID.'],
  ['Who can enter?','BizMetrics, AdMetrics and PitchMetrics are University Based segments. QuizMetrics and PosterMetrics are School/College Based segments. Pick competitions from one group in the registration box, then tap Register to open each competition’s registration form.'],
- ['How do I contact the team?','Email beyondthemetrics<wbr>@iut-dhaka.edu.']
+ ['How do I contact the team?','Email <span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span>.']
 ];
 /* Season 3 champions + partner brands are static markup in their
    sections (lazy-loaded photos/logos, no captions — the champion
@@ -2840,18 +3069,39 @@ $('#tl').insertAdjacentHTML('beforeend',T.map(function(t,i){
 
 /* ================= champions lightbox =================
    Tap any Season 3 photo to see it full-screen (the names are on
-   the dummy cheques, so no captions anywhere). Prev/next, Esc,
-   backdrop tap and swipe all work; focus returns to the photo. */
+   the dummy cheques, so no captions anywhere). On a PC/laptop the
+   side arrows, arrow keys, Esc and backdrop click all work as
+   before. On phones — normal mobile and the phone "Desktop view"
+   (~980px, touch) alike — the arrows are gone in CSS, the photo
+   gets the full width, and swiping moves between photos: the
+   photo follows the finger and either slides the next one in
+   from that side or settles back if the swipe was too short.
+
+   The phone's back button also behaves like the cross, but only
+   while a photo is open, and only in those phone formats. Opening
+   a photo adds one history entry with the very same address, so
+   Back simply steps off that entry: the photo closes, the page
+   underneath does not refresh, does not jump, and keeps its
+   scroll place (scroll restoration is already manual). Closing
+   with the cross, a backdrop tap or Esc quietly consumes that
+   same entry again, so a later Back press behaves exactly as it
+   would have before the photo was ever opened — it never takes
+   two presses to leave, and it never reopens anything. A
+   PC/laptop never gets the extra entry at all. */
 var champBtns=$$('[data-champ]'),lb=$('#lightbox'),lbImg=$('#lbImg'),
     lbCount=$('#lbCount'),lbCaption=$('#lbCaption'),lbFig=$('#lbFig'),
-    lbDots=$('#lbDots'),lbIdx=0,lbReturn=null;
+    lbDots=$('#lbDots'),lbIdx=0,lbReturn=null,
+    lbHist=false,lbIgnorePop=0;
+function lbPhoneMode(){
+  return innerWidth<=899||matchMedia('(hover:none),(pointer:coarse)').matches;
+}
 var lbDotEls=champBtns.map(function(b,i){
   var d=document.createElement('button');
   d.type='button';d.tabIndex=-1;d.setAttribute('aria-hidden','true');
-  d.addEventListener('click',function(){lbShow(i);buzz(6)});
+  d.addEventListener('click',function(){lbShow(i,i>lbIdx?1:i<lbIdx?-1:0);buzz(6)});
   lbDots.appendChild(d);return d;
 });
-function lbShow(i){
+function lbShow(i,dir){
   lbIdx=(i+champBtns.length)%champBtns.length;
   var btn=champBtns[lbIdx],img=btn.querySelector('img');
   lbImg.src=img.currentSrc||img.src;
@@ -2859,45 +3109,113 @@ function lbShow(i){
   lbCaption.textContent=(btn.getAttribute('aria-label')||'').replace(/^Enlarge photo:\s*/,'');
   lbCount.textContent=(lbIdx+1)+' / '+champBtns.length;
   lbDotEls.forEach(function(d,j){d.classList.toggle('on',j===lbIdx)});
-  if(!RM){lbFig.classList.remove('lbSwap');void lbFig.offsetWidth;lbFig.classList.add('lbSwap')}
+  lbFig.style.transform='';lbFig.style.opacity='';
+  lbFig.classList.remove('lbDragging');
+  if(!RM){
+    lbFig.style.setProperty('--lbFrom',((dir||0)*46)+'px');
+    lbFig.classList.remove('lbSwap');void lbFig.offsetWidth;lbFig.classList.add('lbSwap');
+  }
 }
 function lbOpen(i,btn){
-  lbReturn=btn;lbShow(i);lb.hidden=false;
+  lbReturn=btn;lbShow(i,0);lb.hidden=false;
   document.documentElement.classList.add('lbLock');
   document.body.classList.add('lbLock');
+  if(lbPhoneMode()&&!lbHist){
+    try{history.pushState({btmChampionPhoto:true},'');lbHist=true}catch(e){}
+  }
   $('#lbClose').focus();buzz(8);
 }
-function lbCloseFn(){
+function lbCloseFn(fromBack){
+  if(lb.hidden)return;
   lb.hidden=true;lbImg.removeAttribute('src');
+  lbFig.style.transform='';lbFig.style.opacity='';
+  lbFig.classList.remove('lbDragging');
   document.documentElement.classList.remove('lbLock');
   document.body.classList.remove('lbLock');
-  if(lbReturn)lbReturn.focus();
+  if(lbReturn)lbReturn.focus({preventScroll:true});
+  if(lbHist){
+    lbHist=false;
+    /* Back already stepped off our entry; the cross has to do it
+       itself, and that step must not be read as another Back */
+    if(!fromBack){
+      lbIgnorePop++;
+      try{history.back()}catch(e){lbIgnorePop--}
+    }
+  }
 }
+addEventListener('popstate',function(){
+  if(lbIgnorePop>0){lbIgnorePop--;return}
+  if(!lb.hidden&&lbHist)lbCloseFn(true);
+});
 champBtns.forEach(function(b,i){
   b.addEventListener('click',function(){lbOpen(i,b)});
 });
-$('#lbClose').addEventListener('click',lbCloseFn);
-$('#lbPrev').addEventListener('click',function(){lbShow(lbIdx-1);buzz(6)});
-$('#lbNext').addEventListener('click',function(){lbShow(lbIdx+1);buzz(6)});
+$('#lbClose').addEventListener('click',function(){lbCloseFn()});
+$('#lbPrev').addEventListener('click',function(){lbShow(lbIdx-1,-1);buzz(6)});
+$('#lbNext').addEventListener('click',function(){lbShow(lbIdx+1,1);buzz(6)});
 lb.addEventListener('click',function(e){if(e.target===lb)lbCloseFn()});
 document.addEventListener('keydown',function(e){
   if(lb.hidden)return;
   if(e.key==='Escape')lbCloseFn();
-  else if(e.key==='ArrowLeft')lbShow(lbIdx-1);
-  else if(e.key==='ArrowRight')lbShow(lbIdx+1);
+  else if(e.key==='ArrowLeft')lbShow(lbIdx-1,-1);
+  else if(e.key==='ArrowRight')lbShow(lbIdx+1,1);
   else if(e.key==='Tab'){
-    var f=[$('#lbClose'),$('#lbPrev'),$('#lbNext')],cur=f.indexOf(document.activeElement);
+    /* only the controls actually on screen: phones have no
+       arrows to tab to, so focus simply stays with the cross */
+    var f=[$('#lbClose'),$('#lbPrev'),$('#lbNext')].filter(function(x){
+      return getComputedStyle(x).display!=='none';
+    });
+    var cur=f.indexOf(document.activeElement);
     e.preventDefault();
     f[(cur+(e.shiftKey?-1:1)+f.length)%f.length].focus();
   }
 });
-var lbTouchX=null;
-lb.addEventListener('touchstart',function(e){lbTouchX=e.changedTouches[0].clientX},{passive:true});
-lb.addEventListener('touchend',function(e){
-  if(lbTouchX===null)return;
-  var dx=e.changedTouches[0].clientX-lbTouchX;lbTouchX=null;
-  if(Math.abs(dx)>48)lbShow(lbIdx+(dx<0?1:-1));
+/* swipe: one finger, clearly horizontal, never starting on a
+   button (the cross and the dots keep their own taps). The photo
+   tracks the finger with transform only; a firm swipe — far
+   enough, or a shorter quick flick — changes the photo, anything
+   less settles back to the middle. A second finger cancels the
+   drag so pinch zoom is left alone. */
+var lbT=null;
+function lbDragReset(){
+  lbT=null;lbFig.classList.remove('lbDragging');
+  lbFig.style.transform='';lbFig.style.opacity='';
+}
+lb.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1){lbDragReset();return}
+  if(e.target.closest&&e.target.closest('button')){lbT=null;return}
+  var t=e.changedTouches[0];
+  lbT={id:t.identifier,x:t.clientX,y:t.clientY,dx:0,dy:0,on:false,t0:Date.now()};
 },{passive:true});
+lb.addEventListener('touchmove',function(e){
+  if(!lbT)return;
+  var t=null;
+  for(var i=0;i<e.changedTouches.length;i++)
+    if(e.changedTouches[i].identifier===lbT.id)t=e.changedTouches[i];
+  if(!t)return;
+  lbT.dx=t.clientX-lbT.x;lbT.dy=t.clientY-lbT.y;
+  if(!lbT.on){
+    if(Math.abs(lbT.dx)<10||Math.abs(lbT.dx)<Math.abs(lbT.dy)*1.15)return;
+    lbT.on=true;lbFig.classList.remove('lbSwap');lbFig.classList.add('lbDragging');
+  }
+  if(!RM){
+    lbFig.style.transform='translateX('+(lbT.dx*.92)+'px)';
+    lbFig.style.opacity=String(1-Math.min(Math.abs(lbT.dx)/1100,.16));
+  }
+},{passive:true});
+function lbTouchDone(e){
+  if(!lbT)return;
+  var dx=lbT.dx,on=lbT.on,dt=Date.now()-lbT.t0;
+  lbT=null;lbFig.classList.remove('lbDragging');
+  if(on&&(Math.abs(dx)>54||(Math.abs(dx)>26&&dt<280))){
+    var dir=dx<0?1:-1;
+    lbShow(lbIdx+dir,dir);buzz(6);
+  }else{
+    lbFig.style.transform='';lbFig.style.opacity='';
+  }
+}
+lb.addEventListener('touchend',lbTouchDone,{passive:true});
+lb.addEventListener('touchcancel',function(){lbDragReset()},{passive:true});
 
 /* ================= rulebook viewer =================
    Reads the official rulebook inside the page, page by page —
@@ -3151,6 +3469,60 @@ function applyState(){
 }
 applyState();
 var lastRegState=regState();
+/* split-flap countdown: every digit owns a card, and a card only
+   turns over when its own digit changes. The top flap carries the
+   old digit down over the hinge while the new digit is already
+   waiting on the static top half behind it, then the bottom flap
+   lands the new digit over the old bottom half with a small
+   settle. The cards are built once and then only their text and
+   one class ever change, so the clock costs a low-end phone
+   nothing between seconds and one tiny transform during one. */
+var flipTiles=[],flipKey='';
+function flipBuild(parts){
+  var el=$('#countVal');
+  el.innerHTML='<span class="sr" id="countSr"></span>'
+    +'<span class="flipClock" aria-hidden="true">'
+    +parts.map(function(p){
+      var tiles='';
+      for(var i=0;i<p[0].length;i++)
+        tiles+='<span class="flipDigit">'
+          +'<i class="fdHalf fdTop"><span>0</span></i>'
+          +'<i class="fdHalf fdBot"><span>0</span></i>'
+          +'<i class="fdHalf fdFlap fdFlapTop"><span>0</span></i>'
+          +'<i class="fdHalf fdFlap fdFlapBot"><span>0</span></i>'
+          +'</span>';
+      return '<span class="flipGroup"><span class="flipDigits">'+tiles
+        +'</span><span class="flipUnit">'+p[1]+'</span></span>';
+    }).join('')
+    +'</span>';
+  flipTiles=$$('.flipDigit',el).map(function(t){
+    return {el:t,top:$('.fdTop span',t),bot:$('.fdBot span',t),
+      fTop:$('.fdFlapTop span',t),fBot:$('.fdFlapBot span',t),
+      val:null,timer:0};
+  });
+}
+function flipDigit(tile,ch){
+  if(tile.val===ch)return;
+  var old=tile.val;tile.val=ch;clearTimeout(tile.timer);
+  if(old===null||RM){
+    tile.el.classList.remove('flipping');
+    tile.top.textContent=ch;tile.bot.textContent=ch;return;
+  }
+  tile.top.textContent=ch;    /* revealed as the flap falls away */
+  tile.bot.textContent=old;   /* covered when the flap lands */
+  tile.fTop.textContent=old;
+  tile.fBot.textContent=ch;
+  tile.el.classList.remove('flipping');
+  void tile.el.offsetWidth;   /* restart the fall from the top */
+  tile.el.classList.add('flipping');
+  /* the landed flap already shows the right digit, so even if a
+     sleeping phone delays this tidy-up the clock never reads
+     wrong — it just hands the digit back to the static half */
+  tile.timer=setTimeout(function(){
+    tile.bot.textContent=tile.val;
+    tile.el.classList.remove('flipping');
+  },720);
+}
 function tick(){
   var s=regState();
   /* the moment the close passes — even with the page left open
@@ -3161,9 +3533,24 @@ function tick(){
   var ms=Math.max(0,target-Date.now());
   var d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
   var pad=function(n){return (n<10?'0':'')+n};
-  $('#countVal').textContent=d+'d '+pad(h)+'h '+pad(m)+'m '+pad(sec)+'s';
+  var parts=[[pad(d),'d'],[pad(h),'h'],[pad(m),'m'],[pad(sec),'s']];
+  /* rebuilt only if a number ever gains or loses a digit, which
+     the fixed fest dates do not do in normal use */
+  var key=parts.map(function(p){return p[0].length}).join('-');
+  if(key!==flipKey){flipKey=key;flipBuild(parts)}
+  var chars=parts.map(function(p){return p[0]}).join('').split('');
+  chars.forEach(function(ch,i){flipDigit(flipTiles[i],ch)});
+  var sr=$('#countSr');
+  var plain=d+(d===1?' day, ':' days, ')+h+(h===1?' hour, ':' hours, ')
+    +m+(m===1?' minute, ':' minutes, ')+sec+(sec===1?' second':' seconds');
+  if(sr&&sr.textContent!==plain)sr.textContent=plain;
 }
-tick();setInterval(tick,1000);
+/* wake just after each real second turns, so the flap falls the
+   moment the second changes instead of drifting late over time */
+(function tickLoop(){
+  tick();
+  setTimeout(tickLoop,1025-(Date.now()%1000));
+})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 
 $$('.rb').forEach(function(b){
