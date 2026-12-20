@@ -2486,14 +2486,12 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
       and the edge lights up for a second (a mouse drifting over
       the glass catches the same sheen). Between those moments
       only the digit that changed ever moves.
-      Sizing (20 Dec, final): desktop keeps the preview size
-      exactly — 56px tall, so it lines up with the buttons beside
-      it in the hero row, on a PC and in phone Desktop view alike.
-      Phones get scaled down a good deal further than the preview,
-      because the preview clock looked huge in the glass dock:
-      digits 20px to 16px, tighter padding, head and gaps, so the
-      instrument is roughly a fifth shorter and narrower and the
-      Register row stays the thing your eye lands on.
+      Sizing (20 Dec): desktop keeps the preview size exactly —
+      56px tall, so it lines up with the buttons beside it in the
+      hero row, on a PC and in phone Desktop view alike. Phones
+      keep that same one-row clock, fitted to the full width of
+      the glass dock (see the phone block below): slim, but with
+      no empty glass left on either side.
       Transform/opacity only, one or two tiny windows at a time,
       so a low-end phone does not feel it; reduced-motion visitors
       get the same instrument with the digits simply changing in
@@ -2621,43 +2619,59 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 @keyframes fdShadeTop{from{opacity:0}to{opacity:.58}}
 @keyframes fdShadeBot{0%{opacity:.58}58%{opacity:0}76%{opacity:.14}100%{opacity:0}}
 /* Phones, portrait and the narrow landscape frames alike: the
-   same instrument, scaled down a good deal further than the
-   preview — a small watch sitting in the glass dock, deadline
-   engraved in its corner, not a billboard over the buttons.
-   The head reads on one line here (REGISTRATION CLOSES · 31 DEC),
-   so the desktop's stacked label and its divider step aside. */
+   chronograph exactly as it sits on a PC — REGISTRATION /
+   CLOSES IN stacked at the left, its divider, then the four
+   windows — fitted edge to edge inside the glass dock, so it
+   lines up with the buttons row under it instead of floating
+   as a small island with a field of empty glass on both sides.
+   The width does the work, not the height: the instrument stays
+   one slim row (slimmer than the stacked phone version it
+   replaces), the four units share whatever width the dock has
+   left in four equal cells with their hairlines on the cell
+   boundaries, and the windows themselves only grow a touch
+   with the screen. Every cell, window and label is a fixed or
+   equal share, so a digit ticking over can never nudge its
+   neighbours, the labels, or the box. */
 @media(max-width:640px){
-  .hero .count{--fw:16px;--fh:24px;--ffs:15px;--fgap:12px;
-    display:block;height:auto;min-height:0;width:auto;max-width:100%;
-    padding:9px 14px 11px;border-radius:16px;
+  .hero .count{--fw:clamp(13px,4.3vw,23px);--fh:calc(var(--fw)*1.5);
+    --ffs:calc(var(--fw)*.94);--fgap:0px;
+    --chPad:clamp(10px,3.4vw,16px);
+    display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;
+    justify-content:flex-start;gap:clamp(8px,2.6vw,14px);
+    height:auto;min-height:0;width:100%;max-width:100%;
+    padding:9px var(--chPad) 11px;border-radius:18px;
     border:1px solid rgba(227,207,255,.20);
     background:linear-gradient(180deg,rgba(48,13,88,.58),rgba(11,0,24,.82));
-    font-size:.9rem;letter-spacing:normal;line-height:normal}
+    font-size:.9rem;letter-spacing:normal;line-height:normal;
+    text-align:left;font-variant-numeric:tabular-nums}
   .hero .count::before,.hero .count::after{display:none}
-  .count .chHead{display:flex;align-items:center;
-    justify-content:space-between;gap:12px;margin-bottom:7px}
-  .count .chLbl{display:flex;align-items:center;gap:.4em;line-height:1}
-  .count .chR1,.count .chR2{font-size:7.5px;letter-spacing:.16em}
-  .count .chR1{gap:6px;color:rgba(227,207,255,.85)}
-  .count .chR2{padding-left:0;color:rgba(227,207,255,.85)}
-  .count .chR2 em{display:none} /* "in" only earns its place stacked */
-  .count .chDate{display:block;font-size:7.5px;font-weight:600;
-    letter-spacing:.16em;color:#D88CFF;white-space:nowrap}
-  .count .chDiv{display:none}
-  .count .chRail{left:14px;right:14px}
-  .flipGroup{gap:3px}
-  .flipUnit{font-size:7px}
+  .count .chHead{display:block;flex:none;margin:0}
+  .count .chLbl{display:block;line-height:1.55}
+  .count .chR1,.count .chR2{font-size:clamp(7px,2.05vw,10.5px);
+    letter-spacing:.15em;white-space:nowrap}
+  .count .chR1{gap:6px;color:rgba(227,207,255,.88)}
+  .count .chR2{padding-left:11px;color:rgba(227,207,255,.45)}
+  .count .chR2 em{display:inline}
+  .count .chDate{display:none} /* the dock row reads like the PC clock; the date sits in the stats below */
+  .count .chDiv{display:block;margin:1px 0}
+  .count .chRail{left:var(--chPad);right:var(--chPad)}
+  /* the windows take every pixel the label leaves, split evenly */
+  .hero .count #countVal{display:flex;flex:1 1 auto;min-width:0}
+  .flipClock{display:flex;flex:1 1 auto;min-width:0;gap:0}
+  .flipGroup{flex:1 1 0;min-width:0;gap:4px}
+  .flipGroup+.flipGroup::before{left:-.5px}
+  .flipUnit{font-size:clamp(6.5px,1.8vw,8.5px);white-space:nowrap}
   .hero .count b{flex-basis:auto;text-align:center}
-  .hero .count #countVal{display:flex;justify-content:center}
 }
-/* portrait phones: centred in the glass dock, above the buttons,
-   with a breath of space so the glass edge and its hairline read */
+/* portrait phones: the full width of the glass dock, above the
+   buttons, its edges lined up with the buttons row below */
 @media(max-width:640px) and (orientation:portrait){
-  .hero .count{justify-self:center;margin:2px 0 3px}
+  .hero .count{justify-self:stretch;margin:2px 0 3px}
 }
-/* narrow landscape: the hero row wraps, the instrument stays centred */
+/* narrow landscape: no dock here, the hero row wraps and the
+   instrument takes the full row the buttons get */
 @media(max-width:640px) and (orientation:landscape){
-  .hero .count{margin-inline:auto}
+  .hero .count{margin-inline:0}
 }
 @media(prefers-reduced-motion:reduce){
   .fdFlap,.count .chSheen{display:none!important}
@@ -3551,10 +3565,10 @@ function applyState(){
   $('#note').textContent=s==='closed'?'Registration closed on '+REGISTRATION_CLOSE_LABEL+'.':'Registration is open until '+REGISTRATION_CLOSE_LABEL+'.';
   $('#statReg').textContent=s==='open'?REGISTRATION_CLOSE_SHORT:'Closed';
   $('#statRegLbl').textContent=s==='open'?'Registration closes':'Registration';
-  /* the chronograph's engraved label: stacked on a PC
-     (REGISTRATION / CLOSES IN), one line with the deadline in
-     the corner on a phone, and it follows the clock's target
-     when registration closes and the finale takes over */
+  /* the chronograph's engraved label: stacked the same way on
+     every platform (REGISTRATION / CLOSES IN), and it follows
+     the clock's target when registration closes and the finale
+     takes over */
   $('#countLblA').textContent=s==='open'?'Registration':'Grand';
   $('#countLblB').innerHTML=s==='open'?'closes <em>in</em>':'finale <em>in</em>';
   $('#countDate').textContent=s==='open'
