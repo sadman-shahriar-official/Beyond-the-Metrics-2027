@@ -2467,19 +2467,37 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 /* email halves never split; the @ is the only break point */
 .mailPart{white-space:nowrap}
 
-/* ===== flip-clock countdown, swipe-only champion photos =====
-   1. The countdown digits now turn over like a split-flap flip
-      clock, on every platform and format — only the animation
-      changed, the pill/dock, label, colours and 11d 14h 44m 32s
-      reading stay the site's own. Each digit is its own little
-      card with a hinge seam across the middle: when its value
-      changes, the top flap falls toward you, the bottom flap
-      lands with a small settle, and the digits that did not
-      change never move, so the seconds tick over every second
-      and the minutes only when they should. Transform/opacity
-      only, one or two tiny cards at a time, so a low-end phone
-      does not feel it; reduced-motion visitors get the same
-      cards with the digits simply changing in place.
+/* ===== chronograph countdown, swipe-only champion photos =====
+   1. The countdown is now the chronograph Rahat picked from the
+      preview, on every platform and format: a smoked-glass
+      instrument instead of eight floating purple cards. Each
+      number sits in one recessed matte window — the two digits
+      fused, a real hinge gap across the middle, a faint sheen
+      where light catches the flap — with DAYS / HRS / MIN / SEC
+      engraved underneath in tracked capitals, the way a watch
+      dial is labelled. The colour lives in one hairline, one
+      dot and the word SEC, so the clock never shouts over the
+      Register button beside it.
+      The crazy parts stay quiet until they earn it. On load the
+      whole board shuffles through digits like a departure board
+      and lands on the real time; a violet hairline along the
+      bottom edge fills through each minute with a lit tip; and
+      when the minute actually turns, one sheen crosses the glass
+      and the edge lights up for a second (a mouse drifting over
+      the glass catches the same sheen). Between those moments
+      only the digit that changed ever moves.
+      Sizing (20 Dec, final): desktop keeps the preview size
+      exactly — 56px tall, so it lines up with the buttons beside
+      it in the hero row, on a PC and in phone Desktop view alike.
+      Phones get scaled down a good deal further than the preview,
+      because the preview clock looked huge in the glass dock:
+      digits 20px to 16px, tighter padding, head and gaps, so the
+      instrument is roughly a fifth shorter and narrower and the
+      Register row stays the thing your eye lands on.
+      Transform/opacity only, one or two tiny windows at a time,
+      so a low-end phone does not feel it; reduced-motion visitors
+      get the same instrument with the digits simply changing in
+      place, no shuffle and no sheen.
    2. Champion photos on phones — normal mobile and the phone
       "Desktop view" (~980px, touch) alike — lose the side
       arrows, and the wide side padding that existed only to
@@ -2490,49 +2508,108 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
       still closes. A real PC/laptop with a mouse keeps its
       arrows exactly as before. The phone's back button closing
       the photo lives in the lightbox script below. */
-.count{--fw:22px;--fh:33px;--ffs:20px;--fgap:10px}
+.count{--fw:16px;--fh:25px;--ffs:15px;--fgap:14px;position:relative;
+  display:flex;flex-wrap:nowrap;align-items:center;gap:15px;
+  height:56px;min-height:56px;padding:0 18px 2px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(48,13,88,.58),rgba(11,0,24,.82));
+  border:1px solid rgba(227,207,255,.20);font-size:.9rem;text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),
+    inset 0 -1px 0 rgba(195,15,254,.28),
+    0 20px 38px -18px rgba(0,0,0,.9),0 6px 26px -14px rgba(170,11,226,.55)}
+.count .chHead{display:block;flex:none}
+.count .chLbl{display:block;text-align:left;line-height:1.55;color:inherit}
+.count .chR1{display:flex;align-items:center;gap:7px;font-size:8.5px;
+  font-weight:600;letter-spacing:.20em;text-transform:uppercase;
+  color:rgba(227,207,255,.88);white-space:nowrap}
+.count .chR2{display:block;font-size:8.5px;font-weight:600;
+  letter-spacing:.20em;text-transform:uppercase;
+  color:rgba(227,207,255,.45);padding-left:12px;white-space:nowrap}
+.count .chR2 em{font-style:normal}
+.count .chDate{display:none}
+.count .chDot{width:5px;height:5px;border-radius:50%;background:var(--ac);
+  flex:none;box-shadow:0 0 8px var(--ac);animation:chPulse 2.4s ease-in-out infinite}
+@keyframes chPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.count .chDiv{width:1px;align-self:stretch;margin:11px 0;flex:none;
+  background:linear-gradient(180deg,transparent,rgba(227,207,255,.28),transparent)}
+/* the glass over the whole instrument, and the sheen that crosses it */
+.count .chGlass{position:absolute;inset:0;border-radius:inherit;
+  overflow:hidden;pointer-events:none;z-index:6}
+.count .chSheen{position:absolute;top:-20%;bottom:-20%;left:0;width:46%;
+  background:linear-gradient(100deg,transparent,rgba(227,207,255,.05) 32%,
+    rgba(255,255,255,.16) 50%,rgba(195,15,254,.10) 66%,transparent);
+  transform:translateX(-180%) skewX(-14deg)}
+.count.chSweep .chSheen{animation:chSheen 1.15s cubic-bezier(.4,0,.2,1) both}
+@keyframes chSheen{from{transform:translateX(-180%) skewX(-14deg)}
+  to{transform:translateX(340%) skewX(-14deg)}}
+.count.chSweep{animation:chEdge 1.15s ease-out}
+@keyframes chEdge{
+  0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(195,15,254,.28),
+    0 20px 38px -18px rgba(0,0,0,.9),0 6px 26px -14px rgba(170,11,226,.55)}
+  35%{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(195,15,254,.75),
+    0 20px 38px -18px rgba(0,0,0,.9),0 8px 34px -10px rgba(195,15,254,.85)}
+  100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(195,15,254,.28),
+    0 20px 38px -18px rgba(0,0,0,.9),0 6px 26px -14px rgba(170,11,226,.55)}}
+/* the violet hairline filling through the current minute */
+.count .chRail{position:absolute;left:18px;right:18px;bottom:0;height:2px;
+  border-radius:2px;background:rgba(227,207,255,.08);z-index:7}
+.count .chRail i{display:block;height:100%;width:0;border-radius:2px;
+  position:relative;background:linear-gradient(90deg,#6908A9,#C30FFE 70%,#E3CFFF);
+  box-shadow:0 0 8px rgba(195,15,254,.8)}
+.count .chRail i::after{content:"";position:absolute;right:-2px;top:50%;
+  width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#F6EFFF;
+  box-shadow:0 0 9px 2px rgba(195,15,254,.95)}
 #countVal{display:inline-flex;align-items:center;flex:none}
-.flipClock{display:inline-flex;align-items:center;gap:var(--fgap)}
-.flipGroup{display:inline-flex;align-items:center;gap:4px}
-.flipDigits{display:inline-flex;gap:2px}
-.flipUnit{font-family:Poppins,sans-serif;font-weight:600;font-size:.7rem;
-  letter-spacing:.02em;color:var(--la);line-height:1;align-self:flex-end;
-  padding-bottom:3px}
+.flipClock{display:inline-flex;align-items:flex-start;gap:var(--fgap)}
+.flipGroup{position:relative;display:inline-flex;flex-direction:column;
+  align-items:center;gap:4px}
+.flipGroup+.flipGroup::before{content:"";position:absolute;
+  left:calc(var(--fgap)/-2 - .5px);top:2px;height:calc(var(--fh) - 4px);
+  width:1px;background:linear-gradient(180deg,transparent,
+    rgba(227,207,255,.22) 30%,rgba(227,207,255,.22) 70%,transparent)}
+.flipDigits{display:inline-flex;gap:0;border-radius:7px;overflow:hidden;
+  background:#05000D;box-shadow:0 0 0 1px rgba(227,207,255,.15),
+    inset 0 2px 6px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.07)}
+.flipUnit{font-family:Poppins,sans-serif;font-size:7.5px;font-weight:600;
+  letter-spacing:.24em;text-indent:.24em;line-height:1;
+  color:rgba(227,207,255,.52)}
+.flipGroup.sec .flipUnit{color:#D88CFF}
 .flipDigit{position:relative;display:inline-block;flex:none;
-  width:var(--fw);height:var(--fh);border-radius:5px;background:#0D011C;
+  width:var(--fw);height:var(--fh);
   perspective:calc(var(--fh)*5.5);
   font-family:Montserrat,'Noto Sans Bengali',sans-serif;font-weight:600;
-  font-size:var(--ffs);color:#fff;
-  box-shadow:0 3px 8px rgba(0,0,0,.5),0 0 0 1px rgba(227,207,255,.20)}
-/* hinge pins where the flap turns */
-.flipDigit::before,.flipDigit::after{content:"";position:absolute;z-index:5;
-  top:50%;width:3px;height:7px;margin-top:-3.5px;border-radius:2px;
-  background:#0D011C;box-shadow:inset 0 0 0 1px rgba(227,207,255,.35)}
-.flipDigit::before{left:-1px}
-.flipDigit::after{right:-1px}
+  font-size:var(--ffs);color:#F8F2FF;text-shadow:0 1px 2px rgba(0,0,0,.65);
+  --t1:.26s;--t2:.34s}
+.flipDigit.fast{--t1:.085s;--t2:.115s}
+.flipDigit+.flipDigit{box-shadow:inset 1px 0 0 rgba(0,0,0,.75),
+  inset 2px 0 0 rgba(227,207,255,.06)}
 .fdHalf{position:absolute;left:0;right:0;height:calc(50% - .5px);
   overflow:hidden;font-style:normal;-webkit-backface-visibility:hidden;
   backface-visibility:hidden}
 .fdHalf>span{position:absolute;left:0;right:0;height:var(--fh);
   line-height:calc(var(--fh) + .1em);text-align:center;letter-spacing:0}
-.fdTop,.fdFlapTop{top:0;border-radius:5px 5px 0 0;
-  background:linear-gradient(180deg,#42146E,#2C0854);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.55)}
-.fdBot,.fdFlapBot{bottom:0;border-radius:0 0 5px 5px;
-  background:linear-gradient(180deg,#22073F,#1A0433);
-  box-shadow:inset 0 1px 0 rgba(227,207,255,.10),inset 0 -1px 0 rgba(227,207,255,.14)}
+.fdTop,.fdFlapTop{top:0;
+  background:linear-gradient(112deg,rgba(255,255,255,.085),transparent 42%),
+    linear-gradient(180deg,#230A44,#180531);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
+.fdBot,.fdFlapBot{bottom:0;
+  background:linear-gradient(112deg,rgba(255,255,255,.035),transparent 42%),
+    linear-gradient(180deg,#130327,#0C0119);
+  box-shadow:inset 0 1px 0 rgba(227,207,255,.13),inset 0 -1px 0 rgba(227,207,255,.07)}
 .fdTop>span,.fdFlapTop>span{top:0}
 .fdBot>span,.fdFlapBot>span{bottom:0}
 .fdFlap{z-index:3;opacity:0}
-.fdFlap::after{content:"";position:absolute;inset:0;background:#0D011C;
+.fdFlap::after{content:"";position:absolute;inset:0;background:#05000D;
   opacity:0;pointer-events:none}
 .fdFlapTop{transform-origin:50% 100%}
 .fdFlapBot{transform-origin:50% 0;transform:rotateX(90deg)}
+/* the falling flap throws a real shadow onto the window under it */
+.flipDigit.flipping .fdFlapBot{box-shadow:0 7px 9px -2px rgba(0,0,0,.75),
+  inset 0 1px 0 rgba(227,207,255,.20)}
 .flipDigit.flipping .fdFlap{opacity:1;will-change:transform}
-.flipDigit.flipping .fdFlapTop{animation:fdFallTop .30s cubic-bezier(.55,.06,.68,.25) both}
-.flipDigit.flipping .fdFlapBot{animation:fdFallBot .38s linear .30s both}
-.flipDigit.flipping .fdFlapTop::after{animation:fdShadeTop .30s ease-in both}
-.flipDigit.flipping .fdFlapBot::after{animation:fdShadeBot .38s linear .30s both}
+.flipDigit.flipping .fdFlapTop{animation:fdFallTop var(--t1) cubic-bezier(.55,.06,.68,.25) both}
+.flipDigit.flipping .fdFlapBot{animation:fdFallBot var(--t2) linear var(--t1) both}
+.flipDigit.flipping .fdFlapTop::after{animation:fdShadeTop var(--t1) ease-in both}
+.flipDigit.flipping .fdFlapBot::after{animation:fdShadeBot var(--t2) linear var(--t1) both}
 @keyframes fdFallTop{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
 @keyframes fdFallBot{
   0%{transform:rotateX(90deg);animation-timing-function:cubic-bezier(.5,0,.85,.45)}
@@ -2543,48 +2620,57 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   100%{transform:rotateX(0)}}
 @keyframes fdShadeTop{from{opacity:0}to{opacity:.58}}
 @keyframes fdShadeBot{0%{opacity:.58}58%{opacity:0}76%{opacity:.14}100%{opacity:0}}
-/* the pill grows just enough to hold the cards, and lines up
-   with the Register / See competitions buttons beside it */
-@media(min-width:641px){
-  .count{padding:8px 17px;min-height:56px;border-radius:999px}
-}
-@media(min-width:900px) and (max-width:1100px){
-  .count{--fw:19px;--fh:29px;--ffs:17.5px;--fgap:8px;padding:8px 15px}
-}
-@media(min-width:641px) and (max-width:899px){
-  .count{--fw:23px;--fh:34px;--ffs:21px}
-}
-/* short landscape phones and other narrow non-portrait frames:
-   label over the clock, cards a step smaller */
-@media(max-width:640px) and (orientation:landscape){
-  .count{--fw:20px;--fh:30px;--ffs:18px;--fgap:8px;
-    flex-direction:column;gap:5px;padding:9px 18px 11px;border-radius:22px}
-}
-/* portrait phones: the glass dock keeps its place and shape, the
-   countdown becomes its own centred block inside it — a small
-   label over the flip cards, sized from the screen width so the
-   clock fills the dock nicely on a 320px phone and a 430px one
-   alike, and never pokes out of it */
-@media(max-width:640px) and (orientation:portrait){
-  .hero .count{--fw:min(27px,6.8vw);--fh:calc(var(--fw)*1.42);
-    --ffs:calc(var(--fw)*1.02);--fgap:min(12px,3vw);
-    flex-direction:column;flex-wrap:nowrap;justify-content:center;
-    align-items:center;gap:7px;min-height:0;padding:9px 2px 5px}
+/* Phones, portrait and the narrow landscape frames alike: the
+   same instrument, scaled down a good deal further than the
+   preview — a small watch sitting in the glass dock, deadline
+   engraved in its corner, not a billboard over the buttons.
+   The head reads on one line here (REGISTRATION CLOSES · 31 DEC),
+   so the desktop's stacked label and its divider step aside. */
+@media(max-width:640px){
+  .hero .count{--fw:16px;--fh:24px;--ffs:15px;--fgap:12px;
+    display:block;height:auto;min-height:0;width:auto;max-width:100%;
+    padding:9px 14px 11px;border-radius:16px;
+    border:1px solid rgba(227,207,255,.20);
+    background:linear-gradient(180deg,rgba(48,13,88,.58),rgba(11,0,24,.82));
+    font-size:.9rem;letter-spacing:normal;line-height:normal}
   .hero .count::before,.hero .count::after{display:none}
-  .hero .count #countLbl{font-size:.66rem;font-weight:600;
-    letter-spacing:.16em;text-indent:.16em;text-transform:uppercase;
-    line-height:1.3;color:rgba(227,207,255,.82);white-space:nowrap}
+  .count .chHead{display:flex;align-items:center;
+    justify-content:space-between;gap:12px;margin-bottom:7px}
+  .count .chLbl{display:flex;align-items:center;gap:.4em;line-height:1}
+  .count .chR1,.count .chR2{font-size:7.5px;letter-spacing:.16em}
+  .count .chR1{gap:6px;color:rgba(227,207,255,.85)}
+  .count .chR2{padding-left:0;color:rgba(227,207,255,.85)}
+  .count .chR2 em{display:none} /* "in" only earns its place stacked */
+  .count .chDate{display:block;font-size:7.5px;font-weight:600;
+    letter-spacing:.16em;color:#D88CFF;white-space:nowrap}
+  .count .chDiv{display:none}
+  .count .chRail{left:14px;right:14px}
+  .flipGroup{gap:3px}
+  .flipUnit{font-size:7px}
   .hero .count b{flex-basis:auto;text-align:center}
-  .flipUnit{font-size:.72rem}
-  .flipDigit{border-radius:6px}
-  .fdTop,.fdFlapTop{border-radius:6px 6px 0 0}
-  .fdBot,.fdFlapBot{border-radius:0 0 6px 6px}
+  .hero .count #countVal{display:flex;justify-content:center}
 }
-@media(prefers-reduced-motion:reduce){.fdFlap{display:none!important}}
+/* portrait phones: centred in the glass dock, above the buttons,
+   with a breath of space so the glass edge and its hairline read */
+@media(max-width:640px) and (orientation:portrait){
+  .hero .count{justify-self:center;margin:2px 0 3px}
+}
+/* narrow landscape: the hero row wraps, the instrument stays centred */
+@media(max-width:640px) and (orientation:landscape){
+  .hero .count{margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .fdFlap,.count .chSheen{display:none!important}
+  .count .chDot{animation:none}
+  .count .chRail i{transition:none!important}
+}
 @media print{
-  .flipDigit{color:#130227;background:none;box-shadow:none}
+  .count{background:none;box-shadow:none;border-color:#999}
+  .flipDigit{color:#130227;text-shadow:none}
+  .flipDigits{background:none;box-shadow:0 0 0 1px #bbb}
   .fdHalf{background:none;box-shadow:none}
-  .fdFlap,.flipDigit::before,.flipDigit::after{display:none}
+  .fdFlap,.count .chGlass,.count .chRail,.count .chDot{display:none}
+  .count .chR1,.count .chR2,.flipUnit,.count .chDate{color:#333}
 }
 
 /* champion photos: phones and phone Desktop view only */
@@ -2640,7 +2726,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
     <div class="cta rise" style="--dl:.46s">
       <button class="btn reg magnetic" data-go type="button"><span class="regLbl">Register</span></button>
       <a class="btn g magnetic" href="#comp">See competitions</a>
-      <p class="count" id="count" aria-live="off"><span id="countLbl">Registration closes in</span><b id="countVal">—</b></p>
+      <p class="count" id="count" aria-live="off"><span class="chHead"><span class="chLbl"><span class="chR1"><i class="chDot" aria-hidden="true"></i><span id="countLblA">Registration</span></span><span class="chR2" id="countLblB">closes <em>in</em></span></span><span class="chDate" id="countDate" aria-hidden="true">31 DEC</span></span><i class="chDiv" aria-hidden="true"></i><b id="countVal">—</b><i class="chGlass" aria-hidden="true"><i class="chSheen"></i></i><i class="chRail" aria-hidden="true"><i id="chRailFill"></i></i></p>
     </div>
     <div class="stats rise" style="--dl:.6s">
       <div><b>5</b><span>Competitions</span></div>
@@ -3465,7 +3551,14 @@ function applyState(){
   $('#note').textContent=s==='closed'?'Registration closed on '+REGISTRATION_CLOSE_LABEL+'.':'Registration is open until '+REGISTRATION_CLOSE_LABEL+'.';
   $('#statReg').textContent=s==='open'?REGISTRATION_CLOSE_SHORT:'Closed';
   $('#statRegLbl').textContent=s==='open'?'Registration closes':'Registration';
-  $('#countLbl').textContent=s==='open'?'Registration closes in':'Grand finale in';
+  /* the chronograph's engraved label: stacked on a PC
+     (REGISTRATION / CLOSES IN), one line with the deadline in
+     the corner on a phone, and it follows the clock's target
+     when registration closes and the finale takes over */
+  $('#countLblA').textContent=s==='open'?'Registration':'Grand';
+  $('#countLblB').innerHTML=s==='open'?'closes <em>in</em>':'finale <em>in</em>';
+  $('#countDate').textContent=s==='open'
+    ?REGISTRATION_CLOSE_SHORT.replace(/\s*\d{4}$/,'').toUpperCase():'22 JAN';
 }
 applyState();
 var lastRegState=regState();
@@ -3482,7 +3575,7 @@ function flipBuild(parts){
   var el=$('#countVal');
   el.innerHTML='<span class="sr" id="countSr"></span>'
     +'<span class="flipClock" aria-hidden="true">'
-    +parts.map(function(p){
+    +parts.map(function(p,gi){
       var tiles='';
       for(var i=0;i<p[0].length;i++)
         tiles+='<span class="flipDigit">'
@@ -3491,7 +3584,7 @@ function flipBuild(parts){
           +'<i class="fdHalf fdFlap fdFlapTop"><span>0</span></i>'
           +'<i class="fdHalf fdFlap fdFlapBot"><span>0</span></i>'
           +'</span>';
-      return '<span class="flipGroup"><span class="flipDigits">'+tiles
+      return '<span class="flipGroup'+(gi===parts.length-1?' sec':'')+'"><span class="flipDigits">'+tiles
         +'</span><span class="flipUnit">'+p[1]+'</span></span>';
     }).join('')
     +'</span>';
@@ -3501,8 +3594,8 @@ function flipBuild(parts){
       val:null,timer:0};
   });
 }
-function flipDigit(tile,ch){
-  if(tile.val===ch)return;
+function flipDigit(tile,ch,fast){
+  if(tile.val===ch&&!fast)return;
   var old=tile.val;tile.val=ch;clearTimeout(tile.timer);
   if(old===null||RM){
     tile.el.classList.remove('flipping');
@@ -3512,6 +3605,7 @@ function flipDigit(tile,ch){
   tile.bot.textContent=old;   /* covered when the flap lands */
   tile.fTop.textContent=old;
   tile.fBot.textContent=ch;
+  tile.el.classList.toggle('fast',!!fast);
   tile.el.classList.remove('flipping');
   void tile.el.offsetWidth;   /* restart the fall from the top */
   tile.el.classList.add('flipping');
@@ -3520,8 +3614,44 @@ function flipDigit(tile,ch){
      wrong — it just hands the digit back to the static half */
   tile.timer=setTimeout(function(){
     tile.bot.textContent=tile.val;
-    tile.el.classList.remove('flipping');
-  },720);
+    tile.el.classList.remove('flipping','fast');
+  },fast?230:680);
+}
+/* the chronograph's party tricks. On load the board shuffles
+   like a departure board — every window rattles through a few
+   digits, left to right, then lands on the true time, reading
+   the clock again as it lands so a second passing mid-shuffle
+   can never leave it wrong. The sheen crosses the glass when
+   the minute turns, and a mouse drifting over it catches the
+   same light. Both are transform/opacity on tiny elements, and
+   reduced-motion or a hidden tab skips them entirely. */
+var chBusy=false,chLastMin=null,chChars=null,chParts=null,chSweepAt=0;
+function chSweep(){
+  var box=$('#count');if(RM||!box)return;
+  var now=Date.now();if(now-chSweepAt<1400)return;chSweepAt=now;
+  box.classList.remove('chSweep');void box.offsetWidth;
+  box.classList.add('chSweep');
+  setTimeout(function(){box.classList.remove('chSweep')},1250);
+}
+function chShuffle(){
+  if(RM||chBusy||document.hidden||!flipTiles.length||!chChars)return;
+  chBusy=true;
+  var truth=chChars.slice();
+  flipTiles.forEach(function(t,i){
+    var steps=4+((i*7)%4),n=0;
+    setTimeout(function step(){
+      if(n<steps){
+        flipDigit(t,String((+truth[i]+steps-n+3)%10),true);
+        n++;setTimeout(step,125);
+      }else{
+        if(chChars&&chChars[i]!=null)flipDigit(t,chChars[i]);
+        if(i===flipTiles.length-1)setTimeout(function(){chBusy=false;tick()},700);
+      }
+    },i*85);
+  });
+  /* belt and braces: whatever a sleeping phone does to the
+     timers above, the clock is reading true time again by here */
+  setTimeout(function(){if(chBusy){chBusy=false;tick()}},3200);
 }
 function tick(){
   var s=regState();
@@ -3533,13 +3663,24 @@ function tick(){
   var ms=Math.max(0,target-Date.now());
   var d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
   var pad=function(n){return (n<10?'0':'')+n};
-  var parts=[[pad(d),'d'],[pad(h),'h'],[pad(m),'m'],[pad(sec),'s']];
+  var parts=[[pad(d),'DAYS'],[pad(h),'HRS'],[pad(m),'MIN'],[pad(sec),'SEC']];
+  chParts=parts;
   /* rebuilt only if a number ever gains or loses a digit, which
      the fixed fest dates do not do in normal use */
   var key=parts.map(function(p){return p[0].length}).join('-');
   if(key!==flipKey){flipKey=key;flipBuild(parts)}
   var chars=parts.map(function(p){return p[0]}).join('').split('');
-  chars.forEach(function(ch,i){flipDigit(flipTiles[i],ch)});
+  chChars=chars;
+  if(!chBusy)chars.forEach(function(ch,i){flipDigit(flipTiles[i],ch)});
+  /* the violet hairline fills through the current minute; it
+     snaps back empty as the minute turns instead of rewinding */
+  var rail=$('#chRailFill');
+  if(rail){
+    rail.style.transition=(sec===59||RM)?'none':'width .95s linear';
+    rail.style.width=(((60000-(ms%60000))/60000)*100).toFixed(2)+'%';
+  }
+  if(chLastMin!==null&&m!==chLastMin)chSweep();
+  chLastMin=m;
   var sr=$('#countSr');
   var plain=d+(d===1?' day, ':' days, ')+h+(h===1?' hour, ':' hours, ')
     +m+(m===1?' minute, ':' minutes, ')+sec+(sec===1?' second':' seconds');
@@ -3552,6 +3693,11 @@ function tick(){
   setTimeout(tickLoop,1025-(Date.now()%1000));
 })();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+/* let the hero finish rising, then the departure board shuffles
+   itself into place and the sheen crosses the glass once */
+setTimeout(function(){chShuffle();chSweep()},650);
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)
+  $('#count').addEventListener('mouseenter',chSweep);
 
 $$('.rb').forEach(function(b){
   b.addEventListener('click',function(){
