@@ -2836,6 +2836,84 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   .qa summary:active{color:#6908A9}
 }
 
+/* ===== date pills never wrap (the "10 Jan 2027 onwards" fix) =====
+   The earlier step-down only ran at 380px and below, so an ordinary
+   384–390px phone still got the full 1.05rem date: "1 Jan 2027
+   onwards" just squeezed in, while the extra digit in "10 Jan 2027
+   onwards" pushed "onwards" onto a second line and made that one
+   card taller than the rest. Guessing phone widths is what caused
+   it, so the date no longer listens to the viewport at all. Each
+   timeline card measures itself, and the date type is capped by
+   what the card can actually hold — the longest date measures
+   11.33em in Montserrat with tabular digits, the finale date
+   6.57em, and the divisors below keep a small safety margin on
+   top of the pill's icon, gap and padding. Every date shares one
+   size, the finale keeps its bigger size, and the type only steps
+   down as far as a narrow card needs: a 390px phone keeps the
+   original size (the card gives back a little side padding), a
+   360px phone drops a touch, and desktop plus phone Desktop view
+   (900–1100px) have room to spare, so they don't change at all.
+   Because the cap is in card pixels rather than rem, a larger
+   system font setting can't force a wrap either. Browsers without
+   container queries get the same arithmetic from the viewport.
+   The same check ran over every other pill and one-line label on
+   the page, and the ones that could still wrap are fixed here too:
+   the "Champion prize" pill wrapped on phones under ~380px (its
+   9px type floor was wider than its column), and "School/College
+   Based" — in the competitions heading and again inside the white
+   registration box — could split across two lines on small phones
+   or larger font settings, as could a section kicker. Already
+   safe and left alone: the hero eyebrow (one line in portrait, a
+   designed two lines in short landscape), the phase and status
+   chips (each pill is one line; the status chip sitting under the
+   phase chip on a phone is the intended row layout), card buttons,
+   "Form link coming soon", rulebook and photo viewer pills, the
+   countdown clock, hero stats, and the nav. */
+.tlDate{max-width:100%}
+.tlDate .dt{white-space:nowrap}
+.lbCount{white-space:nowrap}
+.card .meta .pz span{white-space:nowrap}
+.kick{font-size:min(.78rem,calc((100vw - 100px)/17.6))}
+@media(max-width:899px){
+  .tlCard{padding-inline:18px}
+  .tlDate{padding:7px 12px;gap:8px}
+  .tl .dt{font-size:min(clamp(1.05rem,2.4vw,1.4rem),calc((100vw - 195px)/11.55))}
+  .tl li.fin .dt{font-size:min(clamp(1.5rem,3.6vw,2.3rem),9vw,calc((100vw - 195px)/6.75))}
+  .regGroupHead h3{white-space:nowrap;font-size:min(.98rem,5vw,calc((100vw - 145px)/14.9))}
+}
+@media(max-width:760px){
+  .groupHead h3{white-space:nowrap;font-size:min(clamp(1.3rem,2.8vw,1.75rem),6.4vw,calc((100vw - 90px)/14.6))}
+  .groupHead .ghLine{min-width:18px}
+}
+@media(max-width:380px){
+  .tlCard{padding:20px 16px}
+  .tlDate{padding:7px 10px;gap:7px}
+}
+@supports (container-type:inline-size){
+  .tlCard{container-type:inline-size}
+  .tl .dt{font-size:min(clamp(1.05rem,2.4vw,1.4rem),calc((100cqw - 52px)/11.55))}
+  .tl li.fin .dt{font-size:min(clamp(1.5rem,3.6vw,2.3rem),9vw,calc((100cqw - 52px)/6.75))}
+  /* phase chip keeps its designed size at each width, but a larger
+     system font can no longer push the nowrap pill past the card */
+  .tlPhase{font-size:min(.62rem,calc((100cqw - 20px)/18.8))}
+  @media(min-width:900px) and (max-width:1100px){
+    .tlPhase{font-size:min(.58rem,calc((100cqw - 20px)/18))}
+  }
+  @media(max-width:460px){
+    .tlPhase{font-size:min(.56rem,calc((100cqw - 18px)/18))}
+  }
+  @media(max-width:380px){
+    .tlPhase{font-size:min(.57rem,calc((100cqw - 18px)/17.8))}
+  }
+  /* "Champion prize" sits in the first meta column (about 37% of
+     the meta row), so its type is capped by that column rather
+     than by a floor that didn't fit small phones */
+  .card .meta .pz span{font-size:min(clamp(9px,2.7cqw,.74rem),calc((37cqw - 36px)/9.75))}
+  @media(max-width:560px){
+    .card .meta .pz span{font-size:min(clamp(9px,2.7cqw,.74rem),calc((37cqw - 29px)/9.25))}
+  }
+}
+
 </style>
 </head>
 <body>
