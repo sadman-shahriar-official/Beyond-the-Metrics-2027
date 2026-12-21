@@ -1210,7 +1210,7 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
    the featured card's meta sits in a half-width column at
    desktop / Desktop-view widths while a phone card's meta is
    full-width but narrow, so viewport units fit neither. The
-   coefficients keep the widest values (৳2,00,000, the team
+   coefficients keep the widest values (a long prize figure, the team
    size) inside their columns from 320px to desktop; the caps
    restore full size when the row is wide. */
 @supports (container-type:inline-size){
@@ -2367,7 +2367,7 @@ footer .footContact .footMail:hover{color:#fff}
    Open PDF / Download as proper labelled pills. The same pass
    covers every other squeezed spot found on the page: the Season 3
    photo caption, card prize/team figures (overflow-wrap:anywhere
-   could tear ৳2,00,000), hero stats and countdown, timeline phase
+   could tear a long prize figure), hero stats and countdown, timeline phase
    chips, the segments menu, and email addresses (they may break
    only at the @, via <wbr>). No blue tap box: the global
    tap-highlight rule above still covers every control here. */
@@ -2757,6 +2757,85 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   .lbFig{transition:none}
 }
 
+/* the two round dates carry "onwards", which makes their pill
+   longer than the old ones; on a narrow phone the date steps down
+   just enough (and the card gives back a little padding) so every
+   pill stays on one line and the cards keep one height, the same
+   promise the finale date already had. Above 380px nothing moves. */
+@media(max-width:380px){
+  .tlCard{padding:20px 16px}
+  .tlDate{padding:7px 10px;gap:7px}
+  .tl .dt{font-size:min(1.05rem,calc((100vw - 182px)*.092))}
+}
+
+/* ===== no stuck highlight after a tap, anywhere =====
+   Touch browsers keep :hover on the last thing the finger touched
+   until something else is tapped. The older touch pass only took
+   the movement out of hover, so the paint stayed behind: See
+   competitions kept its lit border when you scrolled back up,
+   See the rounds / Rulebook stayed washed violet, a segment card
+   kept its radial glow, the ticker stayed paused where a finger
+   had brushed it, and the same thing happened in the nav, the
+   registration rows, the FAQ, the photo and rulebook viewers and
+   the footer. On a touch screen (phones, tablets, and phone
+   Desktop view, which is still a coarse pointer) hover now paints
+   nothing at all, anywhere on the page; a tap still answers while
+   the finger is down, through :active, and lets go the moment it
+   lifts. Real states are untouched and still show: the section
+   you're in (.on), an open dropdown, a chosen competition, the
+   CA tick, an open FAQ answer, the current photo dot. A mouse
+   keeps every hover effect exactly as before. */
+@media(hover:none),(pointer:coarse){
+  /* hero + buttons */
+  .btn:hover::after{left:-45%}
+  .btn:hover .arr{transform:none}
+  .btn.g:hover{border-color:rgba(255,255,255,.35)}
+  .mist .btn.g:hover{border-color:rgba(19,2,39,.4)}
+  .card .acts .ruleBtn:hover{border-color:rgba(227,207,255,.45);background:rgba(19,2,39,.55)}
+  .roundsBtn:hover{border-color:rgba(255,255,255,.3);background:none}
+  .copyBtn:hover{background:var(--ch);border-color:var(--ch)}
+  #draftClear:hover{background:#fff;color:#6908A9;border-color:rgba(105,8,169,.55)}
+  .tabs button:not([aria-selected=true]):hover{border-color:rgba(255,255,255,.28);transform:none}
+  /* nav + dropdowns (the open dropdown and the current section
+     keep their own highlight; only the finger's leftover goes) */
+  nav a.nl:not(.on):hover,nav .ddb:not(.on):hover{background:none}
+  .dd.o .ddb:hover{background:rgba(170,11,226,.28)}
+  .menu a:hover,#mMenu a:hover,#mMenu .mSegInner a:hover{background:none;transform:none}
+  .menu .mSegBtn:hover{background:none}
+  .menu .mSegBtn[aria-expanded="true"]:hover{background:rgba(170,11,226,.30)}
+  /* ticker: a brushed finger must not leave it paused for good */
+  .tk:hover .track{animation-play-state:running}
+  /* cards, timeline, champions, brands */
+  .card:hover{border-color:rgba(227,207,255,.30)}
+  .card:hover::before{opacity:0}
+  .card:hover::after{transform:translateX(-170%) skewX(-18deg)}
+  .tl li:hover .tlCard{transform:none}
+  .winner:hover,.ws:hover{transform:none;border-color:rgba(227,207,255,.42)}
+  .brandGrid div:hover{transform:none;border-color:rgba(227,207,255,.42);background:rgba(255,255,255,.02)}
+  /* registration: a chosen competition still turns dark, because
+     that state outranks hover; an unchosen row goes back to plain */
+  .ck:hover{transform:none;border-color:rgba(19,2,39,.28);box-shadow:none}
+  .caTick:hover{border-color:rgba(105,8,169,.55);box-shadow:none}
+  .payMethods span:hover{border-color:rgba(19,2,39,.3);transform:none}
+  /* questions + footer */
+  .qa summary:hover{transform:none;color:inherit}
+  footer a.mail:hover{color:inherit}
+  footer .footLinks a:hover{color:var(--m);transform:none}
+  footer .footContact a:hover{color:var(--m);text-decoration:none}
+  footer .footContact .footMail:hover{color:var(--la)}
+  /* photo + rulebook viewers */
+  .lbBtn:hover,.rbBtn:hover{background:rgba(42,10,78,.52);border-color:rgba(227,207,255,.36)}
+  .lbPrev:hover,.lbNext:hover{transform:translateY(-50%)}
+  .rbEnd a:hover{color:var(--la)}
+  /* and the tap itself still answers, only while the finger is down */
+  .roundsBtn:active{border-color:var(--la);background:rgba(170,11,226,.20)}
+  .btn.g:active{border-color:var(--la);background:rgba(170,11,226,.20)}
+  .mist .btn.g:active{border-color:var(--vi);background:rgba(170,11,226,.10)}
+  .menu a:active,#mMenu a:active,#mMenu .mSegBtn:active{background:rgba(170,11,226,.25)}
+  nav a.nl:active,nav .ddb:active{background:rgba(170,11,226,.25)}
+  .qa summary:active{color:#6908A9}
+}
+
 </style>
 </head>
 <body>
@@ -2809,11 +2888,11 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   <h2 class="d" style="font-size:1.5rem;margin-bottom:12px">Competitions and registration</h2>
   <p style="max-width:640px;color:var(--m)">Registration is open until 31 December 2026. Each competition has its own registration form — open the form for every competition you enter, add your details and team, pay the fee via bKash or Bank, and enter the Transaction ID as reference. A Campus Ambassador Reference gives ৳60 off per University Based competition and ৳50 off per School/College Based competition, with a valid CA code entered in the form.</p>
   <ul style="margin:20px 0 0 18px;line-height:2;color:var(--m)">
-    <li><b style="color:#fff">BizMetrics</b> (University Based, teams of 2–4) — fee ৳680, champion prize ৳2,00,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/bizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">AdMetrics</b> (University Based, teams of 2–4) — fee ৳580, champion prize ৳60,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/admetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">PitchMetrics</b> (University Based, individuals) — fee ৳480, champion prize ৳40,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/pitchmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, champion prize ৳8,000 · form link coming soon</li>
-    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳300, champion prize ৳5,000 · form link coming soon</li>
+    <li><b style="color:#fff">BizMetrics</b> (University Based, teams of 2–4) — fee ৳680, champion prize TBA · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/bizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">AdMetrics</b> (University Based, teams of 2–4) — fee ৳580, champion prize TBA · <a href="https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/admetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">PitchMetrics</b> (University Based, individuals) — fee ৳480, champion prize TBA · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/pitchmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, champion prize TBA · form link coming soon</li>
+    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳300, champion prize TBA · form link coming soon</li>
   </ul>
   <p style="margin-top:20px;color:var(--m)">Grand finale at IUT on 22 January 2027. Questions? Email <a href="mailto:beyondthemetrics@iut-dhaka.edu" style="color:var(--la)"><span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a>.</p>
 </div></section></noscript>
@@ -3098,16 +3177,25 @@ var FINALE=new Date('2027-01-22T00:00:00+06:00');
 function regState(){return Date.now()<REGISTRATION_CLOSE.getTime()?'open':'closed'}
 var LBL={open:'Register',closed:'Registration closed'};
 
+/* Champion prizes are TBA for now and appear only on the segment
+   cards below (not the menus or the registration box). When the
+   team announces them, put the amount back in p here and restore
+   pv + data-count on the card if the count-up is wanted again;
+   the old menu/registration prize CSS is still in the sheet. */
 var C=[
- {n:'BizMetrics',cat:'University',fee:680,img:'assets/bizmetrics.webp',w:960,h:293,d:'Solve a real business case, build your strategy, and present your answer to the judges.',who:'Teams of\u00A02–4',p:'৳2,00,000',pv:200000,t:[2,4],r:['Round 1: Online case','Round 2: Online presentation','Final: Presentation at IUT']},
- {n:'AdMetrics',cat:'University',fee:580,img:'assets/admetrics.webp',w:960,h:303,d:'Make an advertisement that solves a case and share it on social media.',who:'Teams of\u00A02–4',p:'৳60,000',pv:60000,t:[2,4],r:['Round 1: Online case &amp; OVC','Final: Decided by live vote']},
- {n:'PitchMetrics',cat:'University',fee:480,img:'assets/pitchmetrics.webp',w:960,h:230,d:'Pitch alone, from a video to a corporate debate.',who:'Individuals',p:'৳40,000',pv:40000,t:[1,1],r:['Round 1: Video pitch','Round 2: Online group discussion','Final: Corporate debate']},
- {n:'QuizMetrics',cat:'School / College',fee:450,img:'assets/quizmetrics.webp',w:960,h:212,d:'Race to the buzzer in a team quiz.',who:'Teams of\u00A03',p:'৳8,000',pv:8000,t:[3,3],r:['Round 1: Written Olympiad','Final: Buzzer round']},
- {n:'PosterMetrics',cat:'School / College',fee:300,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'৳5,000',pv:5000,t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
+ {n:'BizMetrics',cat:'University',fee:680,img:'assets/bizmetrics.webp',w:960,h:293,d:'Solve a real business case, build your strategy, and present your answer to the judges.',who:'Teams of\u00A02–4',p:'TBA',t:[2,4],r:['Round 1: Online case','Round 2: Online presentation','Final: Presentation at IUT']},
+ {n:'AdMetrics',cat:'University',fee:580,img:'assets/admetrics.webp',w:960,h:303,d:'Make an advertisement that solves a case and share it on social media.',who:'Teams of\u00A02–4',p:'TBA',t:[2,4],r:['Round 1: Online case &amp; OVC','Final: Decided by live vote']},
+ {n:'PitchMetrics',cat:'University',fee:480,img:'assets/pitchmetrics.webp',w:960,h:230,d:'Pitch alone, from a video to a corporate debate.',who:'Individuals',p:'TBA',t:[1,1],r:['Round 1: Video pitch','Round 2: Online group discussion','Final: Corporate debate']},
+ {n:'QuizMetrics',cat:'School / College',fee:450,img:'assets/quizmetrics.webp',w:960,h:212,d:'Race to the buzzer in a team quiz.',who:'Teams of\u00A03',p:'TBA',t:[3,3],r:['Round 1: Written Olympiad','Final: Buzzer round']},
+ {n:'PosterMetrics',cat:'School / College',fee:300,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'TBA',t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
 ];
 var GROUPS=[{cat:'University',label:'University Based'},{cat:'School / College',label:'School/College Based'}];
 function groupLabel(cat){return cat==='University'?'University Based':cat==='School / College'?'School/College Based':''}
-var T=[['17 Dec 2026','Registration opens'],['31 Dec 2026','Registration closes'],['1 Jan 2027','First round'],['22 Jan 2027','Grand finale at IUT']];
+/* Timeline. Each segment runs its rounds on its own schedule, so
+   the two round dates say "onwards" — that's where the round
+   begins, and the segments follow from there. Registration and
+   the finale are single dates, so they don't. */
+var T=[['17 Dec 2026','Registration opens'],['31 Dec 2026','Registration closes'],['1 Jan 2027 onwards','First round'],['10 Jan 2027 onwards','Second round'],['22 Jan 2027','Grand finale at IUT']];
 var Q=[
  ['How do I register?','Choose your competition(s) in the registration box above, then tap Register. Each competition has its own registration form: one competition takes you straight to its form in a new tab, and more than one opens a list with a form for each. Add your details and team in the form, pay the registration fee via bKash or Bank, and enter the Transaction ID from your payment confirmation as reference.'],
  ['How big can a team be?','BizMetrics and AdMetrics both take teams of 2–4. QuizMetrics and PosterMetrics take teams of 3. PitchMetrics is for individuals.'],
@@ -3126,7 +3214,7 @@ var Q=[
 /* ================= render: menu, ticker ================= */
 var segMenuHtml=GROUPS.map(function(g){
   return '<p class="menuGroup">'+g.label+'</p>'+C.map(function(c,i){
-    return c.cat===g.cat?'<a href="#comp" role="menuitem" data-r="'+i+'" aria-label="'+c.n+', champion prize '+c.p+'"><span>'+c.n+'</span><small class="menuPrize"><b>'+c.p+'</b><span>Champion prize</span></small></a>':'';
+    return c.cat===g.cat?'<a href="#comp" role="menuitem" data-r="'+i+'"><span>'+c.n+'</span></a>':'';
   }).join('');
 }).join('');
 $('#menu').innerHTML=segMenuHtml;
@@ -3167,7 +3255,7 @@ function cardHtml(c,i){
     +'<div class="logoSlot" aria-hidden="true">'+logo+'</div>'
     +'<div class="cardBody">'
     +'<p class="desc">'+c.d+'</p>'
-    +'<div class="meta"><div class="pz"><b data-count="'+c.pv+'">'+c.p+'</b><span>Champion prize</span></div>'
+    +'<div class="meta"><div class="pz"><b>'+c.p+'</b><span>Champion prize</span></div>'
     +'<div><b>'+c.who+'</b><span>Who can enter</span></div>'
     +'<div><b>'+fmtTk(c.fee)+'</b><span>Registration fee</span></div></div>'
     +'<div class="panel" id="panel'+i+'"><div><ol class="rounds">'
@@ -3202,10 +3290,11 @@ var TL_ICO=[
  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>',
  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>',
+ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h18l-6.8 8.2v5.1l-4.4 2.2v-7.3Z"/></svg>',
  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'];
-var TL_NAME=['REGISTRATION','REGISTRATION','FIRST ROUND','GRAND FINALE'];
-var TL_TAG=['Opens','Closes','Round 1','Finale'];
-var TL_BARS=[[.35,.55,.45,.70,.60,.85,.75],[.85,.65,.78,.52,.62,.42,.30],[.30,.45,.62,.55,.75,.70,.92],[.50,.66,.82,.74,.95,.90,1]];
+var TL_NAME=['REGISTRATION','REGISTRATION','FIRST ROUND','SECOND ROUND','GRAND FINALE'];
+var TL_TAG=['Opens','Closes','Round 1','Round 2','Finale'];
+var TL_BARS=[[.35,.55,.45,.70,.60,.85,.75],[.85,.65,.78,.52,.62,.42,.30],[.30,.45,.62,.55,.75,.70,.92],[.42,.58,.74,.66,.86,.80,.96],[.50,.66,.82,.74,.95,.90,1]];
 var TL_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
 $('#tl').insertAdjacentHTML('beforeend',T.map(function(t,i){
   var fin=i===T.length-1,num='0'+(i+1);
@@ -3522,10 +3611,10 @@ $('#ck').innerHTML=GROUPS.map(function(g){
     +'<span class="ghLine" aria-hidden="true"></span></div>'
     +C.map(function(c,i){
       if(c.cat!==g.cat)return '';
-      return '<label class="ck" id="ck'+i+'"><input type="checkbox" id="c'+i+'" aria-label="'+c.n+', registration fee '+fmtTk(c.fee)+', champion prize '+c.p+'"><span><span class="ckName">'+c.n+'</span>'
+      return '<label class="ck" id="ck'+i+'"><input type="checkbox" id="c'+i+'" aria-label="'+c.n+', registration fee '+fmtTk(c.fee)+'"><span><span class="ckName">'+c.n+'</span>'
         +'<small>'+c.who+'</small>'
         +'<small class="ckFee" data-i="'+i+'">Registration fee '+fmtTk(c.fee)+'</small></span>'
-        +'<span class="ckPrize"><b>'+c.p+'</b><small>Champion prize</small></span></label>';
+        +'</label>';
     }).join('')
     +'</div>';
 }).join('');
@@ -4065,7 +4154,13 @@ $$('#menu a,#mMenu [data-r]').forEach(function(a){
     var card=$('#card'+a.dataset.r);
     scrollBelowNav(card);
     if(!card.classList.contains('o')){
-      setTimeout(function(){$('.roundsBtn',card).click()},RM?0:450);
+      setTimeout(function(){
+        var rb=$('.roundsBtn',card);rb.click();
+        /* the scripted click focuses the button; after a tap that
+           would leave it looking pressed, while a keyboard visitor
+           should land on it */
+        if(e.detail&&document.activeElement===rb)rb.blur();
+      },RM?0:450);
     }
   });
 });
@@ -4506,6 +4601,38 @@ if(!RM){
   },{passive:true});
   addEventListener('pointercancel',function(e){
     if(e.pointerType==='pen')spotEnd('p'+e.pointerId);
+  },{passive:true});
+}
+
+
+/* ================= no stuck highlight: focus + magnetic =================
+   The CSS above stops touch hover painting anything, but two more
+   things could leave a control looking selected after it was used.
+   A tap or click also focuses what it pressed, and that focus sat
+   there while the page scrolled away — so a pointer activation now
+   lets go again once its handlers have run. Keyboard activation
+   (detail 0) is left exactly where the visitor is, and form fields
+   and tick boxes are never touched. On a PC the magnetic buttons
+   and the tilting cards also kept their offset when a click
+   scrolled the page out from under the cursor, because no
+   pointerleave ever fired; scrolling now settles them home. */
+document.addEventListener('click',function(e){
+  if(!e.detail)return; /* keyboard: keep the visitor's place */
+  var el=e.target.closest?e.target.closest('a,button,summary'):null;
+  if(!el)return;
+  setTimeout(function(){
+    if(document.activeElement===el)el.blur();
+  },0);
+});
+if(FINE&&!RM){
+  var settleT=null;
+  addEventListener('scroll',function(){
+    clearTimeout(settleT);
+    settleT=setTimeout(function(){
+      $$('.magnetic,.card').forEach(function(el){
+        if(el.style.transform)el.style.transform='';
+      });
+    },120);
   },{passive:true});
 }
 
