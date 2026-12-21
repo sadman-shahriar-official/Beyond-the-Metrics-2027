@@ -4,28 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
-/* Reload (and first load) always starts at the beginning of the page:
-   manual scroll restoration stops the browser restoring the mid-page
-   position, any leftover #anchor from in-page navigation is cleared,
-   and we pin to the top once parsing/loading settles. In-page anchor
-   navigation afterwards is untouched — a user gesture before load
-   finishes cancels the late pin so it never yanks them back. */
+/* Where a visit starts:
+   - A shared deep link (…/#faq, #register, #comp, #card2, …) lands on
+     that section, below the floating nav. The browser's own hash jump
+     cannot be trusted here because cards/timeline are built by script
+     and lazy media can still shift the layout, so we place the page
+     ourselves once parsing settles and correct it once after load.
+   - A plain visit, and every reload, starts at the beginning: manual
+     scroll restoration stops the browser restoring a mid-page spot.
+   A user gesture before load finishes cancels any late correction, so
+   the page never yanks itself away from someone already scrolling. */
 (function(){
   try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  var type='navigate';
   try{
-    if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+    var n=performance.getEntriesByType('navigation')[0];
+    if(n&&n.type) type=n.type;
+    else if(performance.navigation&&performance.navigation.type===1) type='reload';
   }catch(e){}
+  var ALIAS={competitions:'comp',segments:'comp',timeline:'time',champions:'seasons',
+    season3:'seasons',partners:'brands',sponsors:'brands',questions:'faq',registration:'register',
+    bizmetrics:'card0',admetrics:'card1',pitchmetrics:'card2',quizmetrics:'card3',postermetrics:'card4'};
+  function hashId(){
+    var h='';
+    try{ h=decodeURIComponent((location.hash||'').slice(1)); }catch(e){ h=(location.hash||'').slice(1); }
+    return ALIAS[h.toLowerCase()]||h;
+  }
+  var wanted=(type==='reload')?'':hashId();
+  if(type==='reload'&&location.hash){
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  }
   var touched=false;
-  function top(){ try{ window.scrollTo({top:0,left:0,behavior:'instant'}); }
-    catch(e){ window.scrollTo(0,0); } }
-  function pin(){ if(!touched) top(); }
   ['wheel','touchstart','keydown','pointerdown'].forEach(function(ev){
     addEventListener(ev,function(){ touched=true; },{passive:true,once:true});
   });
-  top();
-  addEventListener('DOMContentLoaded',pin);
-  addEventListener('load',function(){ pin(); requestAnimationFrame(pin); });
-  addEventListener('pageshow',function(e){ if(e.persisted){ touched=false; pin(); } });
+  function go(y){
+    try{ window.scrollTo({top:y,left:0,behavior:'instant'}); }
+    catch(e){ window.scrollTo(0,y); }
+  }
+  function place(){
+    if(touched) return;
+    if(!wanted||wanted==='top'){ go(0); return; }
+    var el=document.getElementById(wanted);
+    if(!el||el.hidden||!el.getClientRects().length){ go(0); return; }
+    var nav=document.getElementById('nav');
+    var clear=nav?Math.round(nav.getBoundingClientRect().bottom)+18:92;
+    go(Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-clear)));
+  }
+  if(!wanted) go(0);
+  addEventListener('DOMContentLoaded',place);
+  addEventListener('load',function(){
+    place();
+    requestAnimationFrame(place);
+    if(wanted) setTimeout(place,350);
+  });
+  addEventListener('pageshow',function(e){
+    if(e.persisted){ touched=false; wanted=hashId(); place(); }
+  });
+  /* a hash pasted/changed while the page is already open */
+  addEventListener('hashchange',function(){
+    var id=hashId();
+    wanted=id; touched=false; place();
+  });
 })();
 </script>
 <title>Beyond the Metrics 2027 — Season 4</title>
@@ -34,6 +74,20 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Beyond the Metrics 2027 — Season 4">
 <meta property="og:description" content="Five competitions and a grand finale at IUT on 22 January 2027. Register for Beyond the Metrics, Season 4.">
+<meta property="og:url" content="https://beyondthemetrics.org/">
+<meta property="og:site_name" content="Beyond the Metrics">
+<meta property="og:image" content="https://beyondthemetrics.org/assets/og-image.png">
+<meta property="og:image:secure_url" content="https://beyondthemetrics.org/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Beyond the Metrics 2027, Season 4 — five competitions, 22 January 2027 at IUT">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beyond the Metrics 2027 — Season 4">
+<meta name="twitter:description" content="Five competitions and a grand finale at IUT on 22 January 2027. Register for Beyond the Metrics, Season 4.">
+<meta name="twitter:image" content="https://beyondthemetrics.org/assets/og-image.png">
+<meta name="twitter:image:alt" content="Beyond the Metrics 2027, Season 4 — five competitions, 22 January 2027 at IUT">
+<link rel="canonical" href="https://beyondthemetrics.org/">
 <link rel="icon" type="image/png" sizes="180x180" href="assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
@@ -493,7 +547,7 @@ footer{background:radial-gradient(ellipse 65% 60% at 50% 0%,rgba(170,11,226,.38)
    floating nav bottom sits at 74px + safe-area, so 92px leaves an
    18px gap under it on every phone and desktop */
 html{scroll-padding-top:0}
-section[id],.card,.formCard,#submitErr,#ok,.memberBlock,.teamBlock,.payMethods,.st{scroll-margin-top:calc(92px + env(safe-area-inset-top,0px))}
+section[id],.card,.formCard,#submitErr,#ok,#formPanel,.memberBlock,.teamBlock,.payMethods,.st,.compGroup{scroll-margin-top:calc(92px + env(safe-area-inset-top,0px))}
 input.i,textarea{scroll-margin-top:calc(100px + env(safe-area-inset-top,0px));scroll-margin-bottom:28px}
 .regMark{width:10px;height:10px;background:var(--vi);transform:rotate(45deg);flex:none}
 #submitErr{overflow-wrap:break-word}
@@ -2753,13 +2807,13 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 </header>
 <noscript><section><div class="w" style="padding-block:44px">
   <h2 class="d" style="font-size:1.5rem;margin-bottom:12px">Competitions and registration</h2>
-  <p style="max-width:640px;color:var(--m)">Registration is open until 31 December 2026. Each competition has its own registration form — open the form for every competition you enter, add your details and team, pay the fee via bKash or Bank, and enter the Transaction ID as reference. A Campus Ambassador Reference gives ৳60 off per competition with a valid CA code entered in the form.</p>
+  <p style="max-width:640px;color:var(--m)">Registration is open until 31 December 2026. Each competition has its own registration form — open the form for every competition you enter, add your details and team, pay the fee via bKash or Bank, and enter the Transaction ID as reference. A Campus Ambassador Reference gives ৳60 off per University Based competition and ৳50 off per School/College Based competition, with a valid CA code entered in the form.</p>
   <ul style="margin:20px 0 0 18px;line-height:2;color:var(--m)">
     <li><b style="color:#fff">BizMetrics</b> (University Based, teams of 2–4) — fee ৳680, champion prize ৳2,00,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/bizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
     <li><b style="color:#fff">AdMetrics</b> (University Based, teams of 2–4) — fee ৳580, champion prize ৳60,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/admetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
     <li><b style="color:#fff">PitchMetrics</b> (University Based, individuals) — fee ৳480, champion prize ৳40,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/pitchmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
     <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, champion prize ৳8,000 · form link coming soon</li>
-    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳300, champion prize ৳8,000 · form link coming soon</li>
+    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳300, champion prize ৳5,000 · form link coming soon</li>
   </ul>
   <p style="margin-top:20px;color:var(--m)">Grand finale at IUT on 22 January 2027. Questions? Email <a href="mailto:beyondthemetrics@iut-dhaka.edu" style="color:var(--la)"><span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a>.</p>
 </div></section></noscript>
@@ -2843,38 +2897,38 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 
   <div class="topBrands rv">
     <figure class="brandTile topTile topErza">
-      <img src="assets/brands/erza.webp" alt="Erza Plastic" width="288" height="154" loading="lazy" decoding="async">
+      <img src="assets/brands/erza.webp" alt="Erza Plastic" width="288" height="154" fetchpriority="low" decoding="async">
     </figure>
     <div class="topPair">
       <figure class="brandTile topTile topLogi">
-        <img src="assets/brands/logitech.webp" alt="Logitech" width="429" height="128" loading="lazy" decoding="async">
+        <img src="assets/brands/logitech.webp" alt="Logitech" width="429" height="128" fetchpriority="low" decoding="async">
       </figure>
       <figure class="brandTile topTile topAbec">
-        <img src="assets/brands/abec.webp" alt="ABEC — Australia Bangladesh Education Consultants" width="513" height="560" loading="lazy" decoding="async">
+        <img src="assets/brands/abec.webp" alt="ABEC — Australia Bangladesh Education Consultants" width="403" height="440" loading="eager" decoding="sync">
       </figure>
     </div>
     <figure class="brandTile topTile topInter">
-      <img src="assets/brands/intercloud.webp" alt="Intercloud" width="391" height="560" loading="lazy" decoding="async">
+      <img src="assets/brands/intercloud.webp" alt="Intercloud" width="391" height="560" fetchpriority="low" decoding="async">
     </figure>
   </div>
 
   <div class="brandGrid rv">
-    <figure class="brandTile"><img src="assets/brands/all-time-bun.webp" alt="All Time Bun" width="560" height="428" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/yeamazing.webp" alt="Yeamazing" width="560" height="281" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/aci.webp" alt="ACI Foods Limited" width="426" height="211" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/detos.webp" alt="Detos" width="356" height="113" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/ama-coffee.webp" alt="AMA Coffee" width="560" height="212" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/crowne-plaza.webp" alt="Crowne Plaza by IHG" width="232" height="48" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/rustic-lounge.webp" alt="Rustic Lounge" width="240" height="231" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/fresh.webp" alt="Fresh Stationery" width="326" height="215" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/sunquick.webp" alt="Sunquick" width="560" height="271" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marcio" width="540" height="466" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/sus-studio.webp" alt="SUS Studio" width="560" height="534" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/samakal.webp" alt="Samakal" width="540" height="78" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/somoy-news.webp" alt="Somoy News" width="560" height="362" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/tbs.webp" alt="The Business Standard" width="424" height="171" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/tbs-graduates.webp" alt="TBS Graduates" width="524" height="129" loading="lazy" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/velin.webp" alt="Velin" width="541" height="525" loading="lazy" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/all-time-bun.webp" alt="All Time Bun" width="560" height="428" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/yeamazing.webp" alt="Yeamazing" width="560" height="281" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/aci.webp" alt="ACI Foods Limited" width="426" height="211" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/detos.webp" alt="Detos" width="356" height="113" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/ama-coffee.webp" alt="AMA Coffee" width="560" height="212" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/crowne-plaza.webp" alt="Crowne Plaza by IHG" width="232" height="48" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/rustic-lounge.webp" alt="Rustic Lounge" width="240" height="231" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/fresh.webp" alt="Fresh Stationery" width="326" height="215" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/sunquick.webp" alt="Sunquick" width="560" height="271" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marcio" width="540" height="466" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/sus-studio.webp" alt="SUS Studio" width="440" height="420" loading="eager" decoding="sync"></figure>
+    <figure class="brandTile"><img src="assets/brands/samakal.webp" alt="Samakal" width="540" height="78" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/somoy-news.webp" alt="Somoy News" width="560" height="362" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/tbs.webp" alt="The Business Standard" width="660" height="235" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/tbs-graduates.webp" alt="TBS Graduates" width="524" height="129" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/velin.webp" alt="Velin" width="433" height="420" loading="eager" decoding="sync"></figure>
   </div>
 </div></section>
 
@@ -2892,7 +2946,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
           <ol class="howList">
             <li><i>1</i><span><b>Choose your competition(s)</b> in the white box — from one group, University Based or School/College Based. The fee total updates as you pick.</span></li>
             <li><i>2</i><span><b>Tap Register</b> — one competition takes you straight to its registration form; more than one opens a list with a form for each.</span></li>
-            <li><i>3</i><span><b>Complete each form</b> with your details and a separate team for each competition you enter, then pay that competition’s fee via bKash or Bank and enter the Transaction ID as reference. Using a <b>Campus Ambassador Reference</b>? Tick the box in the registration box for <b>৳60 off per competition</b>, and enter your CA code in the form — the discount applies only with a valid code, otherwise the full fee is due.</span></li>
+            <li><i>3</i><span><b>Complete each form</b> with your details and a separate team for each competition you enter, then pay that competition’s fee via bKash or Bank and enter the Transaction ID as reference. Using a <b>Campus Ambassador Reference</b>? Tick the box in the registration box for <b>৳60 off per University Based competition</b> or <b>৳50 off per School/College Based competition</b>, and enter your CA code in the form — the discount applies only with a valid code, otherwise the full fee is due.</span></li>
           </ol>
         </div>
         <div class="regInfoBlock">
@@ -2904,7 +2958,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
           <p class="feeGroup">School/College Based</p>
           <p class="sideFeeRow"><span>QuizMetrics</span><b>৳450</b></p>
           <p class="sideFeeRow"><span>PosterMetrics</span><b>৳300</b></p>
-          <p class="regInfoNote">Entering more than one competition? Each one has its own registration form and fee. Using a <b>Campus Ambassador Reference</b>? Tick the box in the registration box for <b>৳60 off per competition</b>, and enter your CA code in the form — the discount applies only with a valid code, otherwise the full fee is due.</p>
+          <p class="regInfoNote">Entering more than one competition? Each one has its own registration form and fee. Using a <b>Campus Ambassador Reference</b>? Tick the box in the registration box for <b>৳60 off per University Based competition</b> or <b>৳50 off per School/College Based competition</b>, and enter your CA code in the form — the discount applies only with a valid code, otherwise the full fee is due.</p>
         </div>
         <div class="regInfoBlock">
           <h3>After you register</h3>
@@ -2924,7 +2978,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
           <p id="groupNote" role="status" hidden></p>
           <div id="ck"></div>
           <div class="caSep" aria-hidden="true"><i></i><b></b><i></i></div>
-          <label class="caTick" for="caRef"><input type="checkbox" id="caRef" aria-label="I have a Campus Ambassador Reference, 60 taka off per competition"><span><span class="caName">I have a Campus Ambassador Reference</span><small><b>৳60 off per competition</b> — enter your CA code in the registration form.</small></span></label>
+          <label class="caTick" for="caRef"><input type="checkbox" id="caRef" aria-label="I have a Campus Ambassador Reference, 60 taka off per University Based competition or 50 taka off per School/College Based competition"><span><span class="caName">I have a Campus Ambassador Reference</span><small id="caRate"><b>৳60 off</b> per University Based competition · <b>৳50 off</b> per School/College Based competition. Enter your CA code in the registration form.</small></span></label>
           <p class="caWarn"><b>Please note:</b> the discount applies only with a <b>valid Campus Ambassador code</b> entered in the form. Registration and payment will be verified — with an invalid code, the <b>full fee is due</b>.</p>
           <p id="selTotal" aria-live="polite"><span class="selLeft"><span class="selLbl" id="selLbl">Registration fee total</span><span id="selSummary">No competition selected yet</span><span class="selBreak" id="selBreak" hidden><span class="sbRow"><span>Subtotal</span><span id="selSub">৳0</span></span><span class="sbRow sbDisc"><span id="selDiscLbl">CA discount</span><span id="selDisc">−৳0</span></span></span></span><b id="selTotalAmt">৳0</b></p>
           <p class="er" id="e0" role="alert"></p>
@@ -3049,7 +3103,7 @@ var C=[
  {n:'AdMetrics',cat:'University',fee:580,img:'assets/admetrics.webp',w:960,h:303,d:'Make an advertisement that solves a case and share it on social media.',who:'Teams of\u00A02–4',p:'৳60,000',pv:60000,t:[2,4],r:['Round 1: Online case &amp; OVC','Final: Decided by live vote']},
  {n:'PitchMetrics',cat:'University',fee:480,img:'assets/pitchmetrics.webp',w:960,h:230,d:'Pitch alone, from a video to a corporate debate.',who:'Individuals',p:'৳40,000',pv:40000,t:[1,1],r:['Round 1: Video pitch','Round 2: Online group discussion','Final: Corporate debate']},
  {n:'QuizMetrics',cat:'School / College',fee:450,img:'assets/quizmetrics.webp',w:960,h:212,d:'Race to the buzzer in a team quiz.',who:'Teams of\u00A03',p:'৳8,000',pv:8000,t:[3,3],r:['Round 1: Written Olympiad','Final: Buzzer round']},
- {n:'PosterMetrics',cat:'School / College',fee:300,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'৳8,000',pv:8000,t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
+ {n:'PosterMetrics',cat:'School / College',fee:300,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'৳5,000',pv:5000,t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
 ];
 var GROUPS=[{cat:'University',label:'University Based'},{cat:'School / College',label:'School/College Based'}];
 function groupLabel(cat){return cat==='University'?'University Based':cat==='School / College'?'School/College Based':''}
@@ -3061,7 +3115,7 @@ var Q=[
  ['When does registration close?','Registration closes on 31 December 2026. All dates are tentative.'],
  ['Where is the grand finale?','At IUT on 22 January 2027.'],
  /* ['What does the panel discussion cost?','The panel is free for competitors and ৳150 for everyone else.'], (hidden with the workshops section) */
- ['Is there a registration fee?','Yes. BizMetrics is 680 Tk, AdMetrics 580 Tk, PitchMetrics 480 Tk, QuizMetrics 450 Tk, and PosterMetrics 300 Tk. Using a Campus Ambassador Reference? Tick “I have a Campus Ambassador Reference” in the registration box for 60 Tk off per competition, and enter your CA code in the form — the discount applies only with a valid code; registration and payment are verified, and with an invalid code the full fee is due. Each competition has its own registration form: tap Register, open the form for each competition you enter, pay that fee via bKash or Bank, and enter the Transaction ID from your payment confirmation as reference in the form — your registration is confirmed once the team verifies that Transaction ID.'],
+ ['Is there a registration fee?','Yes. BizMetrics is 680 Tk, AdMetrics 580 Tk, PitchMetrics 480 Tk, QuizMetrics 450 Tk, and PosterMetrics 300 Tk. Using a Campus Ambassador Reference? Tick “I have a Campus Ambassador Reference” in the registration box for 60 Tk off per University Based competition or 50 Tk off per School/College Based competition, and enter your CA code in the form — the discount applies only with a valid code; registration and payment are verified, and with an invalid code the full fee is due. Each competition has its own registration form: tap Register, open the form for each competition you enter, pay that fee via bKash or Bank, and enter the Transaction ID from your payment confirmation as reference in the form — your registration is confirmed once the team verifies that Transaction ID.'],
  ['Who can enter?','BizMetrics, AdMetrics and PitchMetrics are University Based segments. QuizMetrics and PosterMetrics are School/College Based segments. Pick competitions from one group in the registration box, then tap Register to open each competition’s registration form.'],
  ['How do I contact the team?','Email <span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span>.']
 ];
@@ -3437,12 +3491,14 @@ $('#ck').innerHTML=GROUPS.map(function(g){
 function category(){var x=selIdx();return x.length?C[x[0]].cat:''}
 function selIdx(){return C.map(function(c,i){return $('#c'+i).checked?i:-1}).filter(function(i){return i>=0})}
 function sel(){return selIdx().map(function(i){return C[i]})}
-/* Campus Ambassador Reference: ৳60 off EACH selected competition.
+/* Campus Ambassador Reference, per selected competition:
+   ৳60 off University Based, ৳50 off School/College Based.
    The site only shows the discounted amount — the participant
    enters the actual CA code inside the registration form. */
-var CA_OFF=60;
+function caOffForCat(cat){return cat==='University'?60:cat==='School / College'?50:0}
+function caOff(c){return caOffForCat(c.cat)}
 function caOn(){var x=$('#caRef');return !!(x&&x.checked)}
-function feeOf(c){return c.fee-(caOn()?CA_OFF:0)}
+function feeOf(c){return c.fee-(caOn()?caOff(c):0)}
 $('#caRef').addEventListener('change',function(){buzz(10);syncSelectionUI()});
 $$('#ck input').forEach(function(x){
   x.addEventListener('change',function(){
@@ -3466,7 +3522,7 @@ function syncSelectionUI(){
     ? chosen.map(function(c){return c.n}).join(' + ')+' · '+groupLabel(category())
     : 'No competition selected yet';
   var sub=chosen.reduce(function(t,c){return t+c.fee},0),
-      disc=caOn()?CA_OFF*chosen.length:0,
+      disc=caOn()?chosen.reduce(function(t,c){return t+caOff(c)},0):0,
       pay=sub-disc;
   $('#selTotalAmt').textContent=fmtTk(pay);
   $('#selLbl').textContent=disc?'You pay':'Registration fee total';
@@ -3475,14 +3531,25 @@ function syncSelectionUI(){
     brk.hidden=!disc;
     if(disc){
       $('#selSub').textContent=fmtTk(sub);
-      $('#selDiscLbl').textContent='CA discount ('+chosen.length+' × '+fmtTk(CA_OFF)+')';
+      $('#selDiscLbl').textContent='CA discount ('+chosen.length+' × '+fmtTk(caOff(chosen[0]))+')';
       $('#selDisc').textContent='−'+fmtTk(disc);
+    }
+  }
+  var caRate=$('#caRate'),caBox=$('#caRef');
+  if(caRate){
+    if(chosen.length){
+      var rate=caOff(chosen[0]),g=groupLabel(category());
+      caRate.innerHTML='<b>'+fmtTk(rate)+' off per competition</b> · '+g+'. Enter your CA code in the registration form.';
+      if(caBox)caBox.setAttribute('aria-label','I have a Campus Ambassador Reference, '+rate+' taka off per '+g+' competition');
+    }else{
+      caRate.innerHTML='<b>৳60 off</b> per University Based competition · <b>৳50 off</b> per School/College Based competition. Enter your CA code in the registration form.';
+      if(caBox)caBox.setAttribute('aria-label','I have a Campus Ambassador Reference, 60 taka off per University Based competition or 50 taka off per School/College Based competition');
     }
   }
   $$('#ck .ckFee').forEach(function(el){
     var c=C[+el.dataset.i];
     el.innerHTML=caOn()
-      ? 'Registration fee <s>'+fmtTk(c.fee)+'</s> '+fmtTk(c.fee-CA_OFF)+' with CA reference'
+      ? 'Registration fee <s>'+fmtTk(c.fee)+'</s> '+fmtTk(c.fee-caOff(c))+' with CA reference'
       : 'Registration fee '+fmtTk(c.fee);
   });
   var single=idx.length===1,url=single?FORM_URLS[idx[0]]:'';
@@ -3505,7 +3572,7 @@ function showFormPanel(){
   var panel=$('#formPanel'),idx=selIdx();
   panel.innerHTML='<h4 tabindex="-1">Complete your registrations</h4>'
     +'<p class="fpHint">Each competition has its own registration form. Open and complete one form for every competition below — a row ticks Done once you open its form.'
-    +(caOn()?' Fees below already include your <b>৳60 CA discount per competition</b> — enter your CA code in each form so it can be verified.':'')
+    +(caOn()&&idx.length?' Fees below already include your <b>'+fmtTk(caOff(C[idx[0]]))+' CA discount per competition</b> — enter your CA code in each form so it can be verified.':'')
     +'</p>'
     +idx.map(function(i){
       var c=C[i],url=FORM_URLS[i];
@@ -3523,7 +3590,7 @@ function showFormPanel(){
       buzz(10);
     });
   });
-  panel.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+  scrollBelowNav(panel);
 }
 $('#formRegister').addEventListener('click',function(e){
   if(regState()!=='open'){
@@ -3719,11 +3786,11 @@ $$('.rb').forEach(function(b){
     $('#c'+b.dataset.c).checked=true;
     $('#groupNote').hidden=true;
     $('#e0').textContent='';buzz(12);syncSelectionUI();
-    $('#register').scrollIntoView({behavior:RM?'auto':'smooth'});
+    scrollBelowNav($('#register'));
   });
 });
 $$('[data-go]').forEach(function(b){
-  b.addEventListener('click',function(){$('#register').scrollIntoView({behavior:RM?'auto':'smooth'})});
+  b.addEventListener('click',function(){scrollBelowNav($('#register'))});
 });
 syncSelectionUI();
 
@@ -3887,9 +3954,69 @@ addEventListener('keydown',function(e){
   if(inDD){ddNoFocusOpen=true;ddb.focus();setTimeout(function(){ddNoFocusOpen=false},0)}
   else if(inMDD)mddb.focus();
 });
+/* Every in-page scroll goes through here. It measures the floating
+   nav as it actually is (safe-area included) instead of trusting a
+   fixed number, then corrects itself after the smooth scroll if lazy
+   images or a reveal shifted the layout on the way — that shift is
+   what used to leave some headings tucked under the nav. Any real
+   user gesture cancels the correction. */
+var btmScrollToken=0;
 function scrollBelowNav(el){
-  if(el)el.scrollIntoView({behavior:RM?'instant':'smooth',block:'start'});
+  if(!el)return;
+  var token=++btmScrollToken,stopped=false;
+  function stop(){stopped=true}
+  ['wheel','touchstart','keydown'].forEach(function(ev){
+    addEventListener(ev,stop,{passive:true,once:true});
+  });
+  function targetY(){
+    if(el.id==='top')return 0;
+    var nav=$('#nav');
+    var clear=nav?Math.round(nav.getBoundingClientRect().bottom)+18:92;
+    return Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-clear));
+  }
+  function jump(y,smooth){
+    try{window.scrollTo({top:y,left:0,behavior:smooth?'smooth':'instant'})}
+    catch(e){window.scrollTo(0,y)}
+  }
+  jump(targetY(),!RM);
+  [700,1300].forEach(function(ms){
+    setTimeout(function(){
+      if(stopped||token!==btmScrollToken)return;
+      var y=targetY();
+      if(Math.abs(window.scrollY-y)>2)jump(y,false);
+    },RM?60:ms);
+  });
 }
+/* plain in-page links (nav, hero, footer) use the same measured
+   scroll, and keep the hash in the address bar so the link someone
+   copies is the section they are looking at */
+document.addEventListener('click',function(e){
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
+  var a=e.target.closest?e.target.closest('a[href^="#"]'):null;
+  if(!a)return;
+  var hash=a.getAttribute('href');
+  if(!hash||hash.length<2)return;
+  var el=document.getElementById(hash.slice(1));
+  if(!el||el.hidden)return;
+  e.preventDefault();
+  try{history.pushState(null,'',hash)}catch(err){}
+  scrollBelowNav(el);
+});
+/* a partner logo that fails once (a dropped lazy request on a weak
+   connection) retries itself instead of staying a broken tile */
+$$('.brandTile img').forEach(function(img){
+  function retry(){
+    if(img.dataset.retried)return;
+    img.dataset.retried='1';
+    setTimeout(function(){
+      var src=img.getAttribute('src').split('?')[0];
+      img.removeAttribute('loading');
+      img.src=src+'?retry=1';
+    },600);
+  }
+  img.addEventListener('error',retry);
+  if(img.complete&&!img.naturalWidth&&img.currentSrc)retry();
+});
 $$('#menu a,#mMenu [data-r]').forEach(function(a){
   a.addEventListener('click',function(e){
     e.preventDefault();ddPinned=false;setDD(false);setMDD(false);
