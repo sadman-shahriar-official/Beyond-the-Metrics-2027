@@ -2922,11 +2922,11 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
     <figure class="brandTile"><img src="assets/brands/rustic-lounge.webp" alt="Rustic Lounge" width="240" height="231" fetchpriority="low" decoding="async"></figure>
     <figure class="brandTile"><img src="assets/brands/fresh.webp" alt="Fresh Stationery" width="326" height="215" fetchpriority="low" decoding="async"></figure>
     <figure class="brandTile"><img src="assets/brands/sunquick.webp" alt="Sunquick" width="560" height="271" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marcio" width="540" height="466" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marico" width="540" height="466" fetchpriority="low" decoding="async"></figure>
     <figure class="brandTile"><img src="assets/brands/sus-studio.webp" alt="SUS Studio" width="440" height="420" loading="eager" decoding="sync"></figure>
     <figure class="brandTile"><img src="assets/brands/samakal.webp" alt="Samakal" width="540" height="78" fetchpriority="low" decoding="async"></figure>
     <figure class="brandTile"><img src="assets/brands/somoy-news.webp" alt="Somoy News" width="560" height="362" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/tbs.webp" alt="The Business Standard" width="660" height="235" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/tbs-business-standard.webp" alt="The Business Standard" width="748" height="267" fetchpriority="low" decoding="async"></figure>
     <figure class="brandTile"><img src="assets/brands/tbs-graduates.webp" alt="TBS Graduates" width="524" height="129" fetchpriority="low" decoding="async"></figure>
     <figure class="brandTile"><img src="assets/brands/velin.webp" alt="Velin" width="433" height="420" loading="eager" decoding="sync"></figure>
   </div>
@@ -3375,11 +3375,34 @@ lb.addEventListener('touchcancel',function(){lbDragReset()},{passive:true});
    Reads the official rulebook inside the page, page by page —
    tapping Rulebook never downloads anything. Pages load lazily
    as they near the viewport; the original PDF (with its clickable
-   registration / Facebook links) is one tap away in the top bar. */
+   registration / Facebook links) is one tap away in the top bar.
+
+   Back behaves like the cross here, the same way it already does
+   for the Season 3 champion photos above, and only in the phone
+   formats: normal mobile, and the phone "Desktop view" (~980px,
+   touch) alike. Opening a rulebook adds one history entry with
+   the very same address, so Back simply steps off that entry —
+   the viewer closes, the page underneath does not refresh, does
+   not jump, and keeps its scroll place (scroll restoration is
+   already manual, and focus returns with preventScroll). Closing
+   with the cross or Esc quietly consumes that same entry again,
+   so a later Back press behaves exactly as it would have before
+   the rulebook was ever opened: it never takes two presses to
+   leave, and it never reopens anything. A PC/laptop never gets
+   the extra entry at all, so nothing changes there. */
 var rbView=$('#rbView'),rbScroll=$('#rbScroll'),rbPages=$('#rbPages'),
     rbTitle=$('#rbTitle'),rbCount=$('#rbCount'),rbOpen=$('#rbOpen'),
     rbDl=$('#rbDl'),rbEnd=$('#rbEnd'),rbZoom=$('#rbZoom'),
-    rbReturn=null,rbTotal=0,rbTick=false;
+    rbReturn=null,rbTotal=0,rbTick=false,
+    rbHist=false,rbIgnorePop=0;
+function rbPhoneMode(){
+  /* the champion photos' own phone test, plus a touch check for
+     "Desktop view": some phone browsers report hover/pointer as
+     if they were a desktop in that mode, but the touchscreen and
+     the ~980px width still give the phone away. A PC/laptop at
+     its normal width matches neither half. */
+  return lbPhoneMode()||((navigator.maxTouchPoints||0)>0&&innerWidth<=1024);
+}
 function rbPad(n){return (n<10?'0':'')+n}
 function rbSetCount(){
   if(!rbTotal)return;
@@ -3415,19 +3438,38 @@ function rbOpenFn(i,btn){
   rbCount.textContent='1 / '+rbTotal;
   document.documentElement.classList.add('lbLock');
   document.body.classList.add('lbLock');
+  if(rbPhoneMode()&&!rbHist){
+    try{history.pushState({btmRulebook:true},'');rbHist=true}catch(e){}
+  }
   $('#rbClose').focus();buzz(8);
 }
-function rbCloseFn(){
+function rbCloseFn(fromBack){
+  if(rbView.hidden)return;
   rbView.hidden=true;
   rbPages.innerHTML='';rbEnd.innerHTML='';rbTotal=0;
   document.documentElement.classList.remove('lbLock');
   document.body.classList.remove('lbLock');
-  if(rbReturn)rbReturn.focus();
+  if(rbReturn)rbReturn.focus({preventScroll:true});
+  if(rbHist){
+    rbHist=false;
+    /* Back already stepped off our entry; the cross has to do it
+       itself, and that step must not be read as another Back */
+    if(fromBack!==true){
+      rbIgnorePop++;
+      try{history.back()}catch(e){rbIgnorePop--}
+    }
+  }
 }
+addEventListener('popstate',function(){
+  if(rbIgnorePop>0){rbIgnorePop--;return}
+  if(!rbView.hidden&&rbHist)rbCloseFn(true);
+});
 $$('[data-rule]').forEach(function(b){
   b.addEventListener('click',function(){rbOpenFn(+b.getAttribute('data-rule'),b)});
 });
-$('#rbClose').addEventListener('click',rbCloseFn);
+/* wrapped, not passed straight in: the click event would arrive
+   as fromBack and leave the history entry behind */
+$('#rbClose').addEventListener('click',function(){rbCloseFn()});
 rbZoom.addEventListener('click',function(){
   var on=rbView.classList.toggle('zoomed');
   rbZoom.setAttribute('aria-pressed',on);
