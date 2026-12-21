@@ -1523,9 +1523,6 @@ h1.logo{margin-inline:auto}
 .fpRow .fpFee{color:rgba(66,10,110,.75);font-size:.92rem}
 .fpRow .fpBtn{margin-left:auto;min-height:48px;padding:0 22px;font-size:.95rem;white-space:nowrap}
 .fpRow .fpSoon{margin-left:auto;color:#6908A9;font-weight:600;font-size:.94rem;border:1.5px dashed rgba(105,8,169,.5);border-radius:999px;padding:11px 18px;background:#fff;white-space:nowrap}
-.fpRow.done .fpTick{display:inline-flex}
-.fpTick{display:none;align-items:center;gap:6px;color:#1d7a3a;font-weight:700;font-size:.92rem}
-.fpRow.done .fpBtn{background:linear-gradient(120deg,#2e9e57,#1d7a3a);border-color:#1d7a3a}
 @media(max-width:480px){.fpRow .fpBtn,.fpRow .fpSoon{margin-left:0;width:100%;justify-content:center;text-align:center}}
 /* Campus Ambassador Reference tick box + discounted total breakdown */
 /* separation line above the CA box: two detached lines with a
@@ -3780,24 +3777,19 @@ function syncSelectionUI(){
 function showFormPanel(){
   var panel=$('#formPanel'),idx=selIdx();
   panel.innerHTML='<h4 tabindex="-1">Complete your registrations</h4>'
-    +'<p class="fpHint">Each competition has its own registration form. Open and complete one form for every competition below — a row ticks Done once you open its form.'
+    +'<p class="fpHint">Each competition has its own registration form. Open and complete one form for every competition below.'
     +(caOn()&&idx.length?' Fees below already include your <b>'+fmtTk(caOff(C[idx[0]]))+' CA discount per competition</b> — enter your CA code in each form so it can be verified.':'')
     +'</p>'
     +idx.map(function(i){
       var c=C[i],url=FORM_URLS[i];
       return '<div class="fpRow"><span><span class="fpName">'+c.n+'</span> <span class="fpFee">· Fee '+(caOn()?'<s>'+fmtTk(c.fee)+'</s> <span class="fpCa">'+fmtTk(feeOf(c))+' with CA reference</span>':fmtTk(c.fee))+'</span></span>'
-        +'<span class="fpTick" aria-hidden="true">✓ Done</span>'
         +(url?'<a class="btn fpBtn" href="'+url+'" target="_blank" rel="noopener">Open form<span class="arr" aria-hidden="true">→</span></a>'
              :'<span class="fpSoon">Form link coming soon</span>')
         +'</div>';
     }).join('');
   panel.hidden=false;
   $$('.fpBtn',panel).forEach(function(a){
-    a.addEventListener('click',function(){
-      a.closest('.fpRow').classList.add('done');
-      a.innerHTML='Open form again<span class="arr" aria-hidden="true">→</span>';
-      buzz(10);
-    });
+    a.addEventListener('click',function(){buzz(10)});
   });
   scrollBelowNav(panel);
 }
