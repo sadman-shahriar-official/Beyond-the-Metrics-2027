@@ -108,6 +108,21 @@
 :root{--ch:#130227;--ch2:#130227;--gr:#2A0750;--deep:#6908A9;--vi:#AA0BE2;--vi2:#AE0DF7;--ac:#C30FFE;--la:#E3CFFF;--mi:#F6EFFF;--m:rgba(243,232,255,.78);--line:rgba(227,207,255,.20);--er:#B3261E;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html{background:var(--ch2);scroll-behavior:smooth;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* While a nav tap is carrying the page somewhere (logo -> top,
+   Register, menu links), the script moves the scroll itself frame
+   by frame, so the browser's own smooth scrolling must not smooth
+   every frame a second time. The decorative loops that never stop
+   (aurora, bars, orbit dial, ticker, Register edge-light) also
+   hold still for the trip: on a low-end phone they were
+   competing with the scroll for the same frames, which is a large
+   part of why a long jump felt like it stuttered. They pick up
+   exactly where they left off the moment the page lands. */
+html.navScrolling{scroll-behavior:auto}
+html.navScrolling .aurora i,html.navScrolling #bars i,html.navScrolling #dataOrbit i,
+html.navScrolling #dataOrbit .ring,html.navScrolling #glow i,html.navScrolling #glow::before,
+html.navScrolling #glow::after,html.navScrolling .tk .track,html.navScrolling .regFx i,
+html.navScrolling .regFx b,html.navScrolling nav.regGlow a.go::after,
+html.navScrolling .scrollcue i,html.navScrolling .regSide .loopSm{animation-play-state:paused!important}
 body{font:400 17px/1.6 Poppins,'Noto Sans Bengali',Helvetica,Arial,sans-serif;color:#fff;overflow-x:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 ::selection{background:var(--vi);color:#fff}
 .d{font-family:Montserrat,'Noto Sans Bengali',Helvetica,Arial,sans-serif;font-weight:600;letter-spacing:0;line-height:1.25}
@@ -325,8 +340,6 @@ h2.big .hl{background:linear-gradient(100deg,var(--la),var(--vi2) 60%,var(--ac))
 .stp li i{width:28px;height:28px;border-radius:50%;border:2px solid var(--ch);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:Montserrat,sans-serif;font-size:.75rem;font-weight:600;flex:none;transition:all .3s}
 .stp li.on{opacity:1}
 .stp li.on i{background:var(--vi);border-color:var(--vi);color:#fff;box-shadow:0 0 0 6px rgba(170,11,226,.18)}
-.stp li.done{opacity:.85}
-.stp li.done i{background:var(--ch);color:#fff}
 fieldset{border:0;padding:0;min-width:0}
 fieldset:disabled{opacity:.55}
 .st[hidden]{display:none}
@@ -3788,6 +3801,13 @@ function showFormPanel(){
         +'</div>';
     }).join('');
   panel.hidden=false;
+  /* An Open form button never changes after it's tapped — no Done,
+     no tick, no colour change, nothing remembered. The site can't
+     see inside a Google Form, so it has no way of knowing whether
+     someone finished it, abandoned it halfway or never got past
+     the first question; claiming otherwise would tell a participant
+     who came back to finish that they were already done. Every
+     button stays exactly as it started, ready to open again. */
   $$('.fpBtn',panel).forEach(function(a){
     a.addEventListener('click',function(){buzz(10)});
   });
@@ -4155,38 +4175,123 @@ addEventListener('keydown',function(e){
   if(inDD){ddNoFocusOpen=true;ddb.focus();setTimeout(function(){ddNoFocusOpen=false},0)}
   else if(inMDD)mddb.focus();
 });
-/* Every in-page scroll goes through here. It measures the floating
-   nav as it actually is (safe-area included) instead of trusting a
-   fixed number, then corrects itself after the smooth scroll if lazy
-   images or a reveal shifted the layout on the way — that shift is
-   what used to leave some headings tucked under the nav. Any real
-   user gesture cancels the correction. */
-var btmScrollToken=0;
-function scrollBelowNav(el){
+/* Every in-page scroll goes through here, and the script carries
+   the page itself instead of handing the trip to the browser.
+
+   Why not behavior:'smooth'? On a page this tall the browser
+   stretches a long jump out well past a second (Safari especially),
+   the old landing correction then fired at 700ms while that scroll
+   was still mid-flight and snapped the page the rest of the way in
+   one instant jump, and meanwhile every section the page flew past
+   fired its reveal animation, its count-up and the scrollspy's
+   layout reads. Together that is exactly the lag and lurch a tap
+   on the logo or the top Register button used to have.
+
+   Now a trip is one eased animation whose length follows how many
+   screens it has to cross — about 700ms for a nearby section,
+   rising to roughly 1.1s for a full-page run like the logo carrying
+   you back to the top, and never past 1.2s. An earlier cut capped
+   every trip at 760ms with a hard cubic curve; on a page this tall
+   that put the middle of the journey at several screens a second,
+   so the content between here and there never registered and the
+   move read as a teleport. The longer run and the gentler curve
+   below keep the page visibly travelling the whole way: it eases
+   in, glides at a speed the eye can follow, then settles onto the
+   heading without a snap. While it runs, reveals and count-ups it passes land in
+   their finished state instead of animating, the scroll handler
+   only moves the progress bar, and the always-on decorative loops
+   hold still (html.navScrolling in the CSS); all of that resumes
+   the moment the page arrives. The target is still measured from
+   the floating nav as it actually is, and if lazy media shifted
+   the layout on the way the last few pixels are glided too, never
+   jumped. Any real gesture — wheel, touch, scrollbar drag, key —
+   cancels the trip on the spot and gives the page back. */
+var btmScrollToken=0,navScrolling=false;
+function scrollBelowNav(el,onArrive){
   if(!el)return;
-  var token=++btmScrollToken,stopped=false;
-  function stop(){stopped=true}
-  ['wheel','touchstart','keydown'].forEach(function(ev){
-    addEventListener(ev,stop,{passive:true,once:true});
+  var token=++btmScrollToken,stopped=false,raf=0,lateT=0;
+  function cleanup(){
+    ['wheel','touchstart','pointerdown','keydown'].forEach(function(ev){
+      removeEventListener(ev,stop,{passive:true});
+    });
+    clearTimeout(lateT);
+    if(token===btmScrollToken){
+      navScrolling=false;
+      document.documentElement.classList.remove('navScrolling');
+      if(typeof onScroll==='function')onScroll();
+    }
+  }
+  function stop(e){
+    /* only keys that move the page cancel the trip: a held Enter
+       repeating after keyboard activation must not strand it */
+    if(e&&e.type==='keydown'&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' ','Spacebar'].indexOf(e.key)<0)return;
+    if(stopped)return;
+    stopped=true;cancelAnimationFrame(raf);cleanup();
+  }
+  ['wheel','touchstart','pointerdown','keydown'].forEach(function(ev){
+    addEventListener(ev,stop,{passive:true});
   });
   function targetY(){
     if(el.id==='top')return 0;
     var nav=$('#nav');
     var clear=nav?Math.round(nav.getBoundingClientRect().bottom)+18:92;
-    return Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-clear));
+    var max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+    return Math.min(max,Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-clear)));
   }
-  function jump(y,smooth){
-    try{window.scrollTo({top:y,left:0,behavior:smooth?'smooth':'instant'})}
-    catch(e){window.scrollTo(0,y)}
-  }
-  jump(targetY(),!RM);
-  [700,1300].forEach(function(ms){
-    setTimeout(function(){
+  /* a sine curve, not a cubic. Cubic in-out peaks at three times
+     the trip's average speed in the middle, which is what made a
+     long jump blur past like a teleport however long it ran; sine
+     peaks at about one and a half times, so the page keeps a
+     readable, even pace through the middle while still easing in
+     gently and landing softly instead of stopping dead */
+  function ease(p){return .5-Math.cos(p*Math.PI)/2}
+  function glide(to,dur,then){
+    var from=window.scrollY,dist=to-from;
+    if(Math.abs(dist)<2||dur<=0){window.scrollTo(0,to);then();return}
+    var t0=null;
+    function fr(t){
       if(stopped||token!==btmScrollToken)return;
-      var y=targetY();
-      if(Math.abs(window.scrollY-y)>2)jump(y,false);
-    },RM?60:ms);
-  });
+      if(t0===null)t0=t;
+      var p=Math.min(1,(t-t0)/dur);
+      window.scrollTo(0,Math.round(from+dist*ease(p)));
+      if(p<1)raf=requestAnimationFrame(fr);
+      else then();
+    }
+    raf=requestAnimationFrame(fr);
+  }
+  function settle(tries){
+    if(stopped||token!==btmScrollToken)return;
+    var y=targetY();
+    if(Math.abs(window.scrollY-y)>2&&tries>0){
+      glide(y,280,function(){settle(tries-1)});return;
+    }
+    /* arrived: hand the page back straight away, then look once
+       more after lazy media has had a moment to land. A late shift
+       gets the same short glide, and only if the visitor hasn't
+       touched anything in the meantime. */
+    navScrolling=false;
+    document.documentElement.classList.remove('navScrolling');
+    if(typeof onScroll==='function')onScroll();
+    if(onArrive){var cb=onArrive;onArrive=null;cb()}
+    lateT=setTimeout(function(){
+      if(stopped||token!==btmScrollToken)return;
+      var y2=targetY();
+      if(Math.abs(window.scrollY-y2)<=4){cleanup();return}
+      navScrolling=true;
+      document.documentElement.classList.add('navScrolling');
+      glide(y2,300,cleanup);
+    },420);
+  }
+  var end=targetY(),dist=Math.abs(end-window.scrollY);
+  if(RM||dist<4){window.scrollTo(0,end);settle(0);return}
+  navScrolling=true;
+  document.documentElement.classList.add('navScrolling');
+  /* distance counted in screens, so the same tap feels the same on
+     a phone, a tablet and a desktop whatever their pixel heights:
+     one screen about 750ms, four screens about a second, the whole
+     page about 1.1s, with a 1.2s ceiling so it never drags */
+  var screens=dist/Math.max(320,innerHeight);
+  glide(end,Math.round(Math.min(1200,620+560*(1-Math.exp(-screens/3.2)))),function(){settle(2)});
 }
 /* plain in-page links (nav, hero, footer) use the same measured
    scroll, and keep the hash in the address bar so the link someone
@@ -4222,23 +4327,24 @@ $$('#menu a,#mMenu [data-r]').forEach(function(a){
   a.addEventListener('click',function(e){
     e.preventDefault();ddPinned=false;setDD(false);setMDD(false);
     var card=$('#card'+a.dataset.r);
-    scrollBelowNav(card);
-    if(!card.classList.contains('o')){
-      setTimeout(function(){
-        var rb=$('.roundsBtn',card);rb.click();
-        /* the scripted click focuses the button; after a tap that
-           would leave it looking pressed, while a keyboard visitor
-           should land on it */
-        if(e.detail&&document.activeElement===rb)rb.blur();
-      },RM?0:450);
-    }
+    /* the rounds open once the page has landed on the card: a fixed
+       timer used to expand it mid-flight, which moved everything
+       under the scroll and made the landing lurch */
+    scrollBelowNav(card,function(){
+      if(card.classList.contains('o'))return;
+      var rb=$('.roundsBtn',card);rb.click();
+      /* the scripted click focuses the button; after a tap that
+         would leave it looking pressed, while a keyboard visitor
+         should land on it */
+      if(e.detail&&document.activeElement===rb)rb.blur();
+    });
   });
 });
 
 /* ================= reveal + count-up ================= */
 function fmtIN(n){return '৳'+Math.round(n).toLocaleString('en-IN')}
 function countUp(el,target,dur){
-  if(RM){el.textContent=fmtIN(target);return}
+  if(RM||navScrolling){el.textContent=fmtIN(target);return}
   var t0=null;
   function fr(t){
     if(!t0)t0=t;
@@ -4252,7 +4358,7 @@ var io=new IntersectionObserver(function(es){
   es.forEach(function(e){
     if(!e.isIntersecting)return;
     io.unobserve(e.target);
-    if(!RM&&e.target.animate){
+    if(!RM&&!navScrolling&&e.target.animate){
       e.target.animate(
         [{transform:'translateY(28px)',opacity:0},{transform:'none',opacity:1}],
         {duration:750,easing:'cubic-bezier(.16,1,.3,1)',delay:+(e.target.dataset.dl||0),fill:'backwards'});
@@ -4367,6 +4473,14 @@ new IntersectionObserver(function(es){if(es[0].isIntersecting)refreshTl()}).obse
 var regGlowOn=false;
 function onScroll(){
   var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
+  /* mid-trip the scrollspy's layout reads and the timeline writes
+     would run on every frame the page flies past; the progress bar
+     is the only thing worth moving until the page lands, and
+     scrollBelowNav calls this again in full on arrival */
+  if(navScrolling){
+    $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
+    ticking=false;return;
+  }
   updateSpy(y);
   $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
   $('#nav').classList.toggle('s',y>40);
