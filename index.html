@@ -40,26 +40,6 @@
    A user gesture before load finishes cancels any late correction, so
    the page never yanks itself away from someone already scrolling. */
 (function(){
-  /* Capability tier, decided here in <head> before the stylesheet
-     paints, so a weak device never renders the full-effects hero
-     first and then visibly downgrades. Facebook / Instagram /
-     Messenger in-app webviews, data-saver or a 2G/3G connection,
-     <=4GB reported memory or <=4 cores all get the calmer "lite"
-     tier (same design, cheaper motion — see the performance block
-     at the end of the stylesheet). A many-core PC with a weak GPU
-     passes these checks, so the main script also watches real
-     frame times and downgrades live if the page actually janks. */
-  try{
-    var ua=navigator.userAgent||'';
-    var inApp=/FBAN|FBAV|FBIOS|FB_IAB|FB4A|FBDV|Instagram|Messenger|MicroMessenger|Line\/|Snapchat|TikTok|musical_ly/i.test(ua);
-    var conn=navigator.connection||{};
-    var slowNet=!!conn.saveData||/^(slow-2g|2g|3g)$/.test(conn.effectiveType||'');
-    var mem=navigator.deviceMemory||0,cores=navigator.hardwareConcurrency||0;
-    if(inApp)document.documentElement.classList.add('inapp');
-    if(inApp||slowNet||(mem&&mem<=4)||(cores&&cores<=4)
-      ||matchMedia('(prefers-reduced-motion: reduce)').matches)
-      document.documentElement.classList.add('lite');
-  }catch(e){}
   try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
   var type='navigate';
   try{
@@ -2947,62 +2927,6 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   }
 }
 
-/* ===== performance pass: low-end phones/laptops/PCs, phone
-   Desktop view and Facebook/Instagram in-app browsers =====
-   Reports came from exactly the devices the old lite tier missed:
-   it only triggered at <=1GB RAM / <=2 cores, and only once the
-   end-of-body script ran, so a 4-core phone, a weak-GPU laptop
-   or the Facebook webview got every effect at full cost. The
-   tier is now decided in <head> (in-app UA, save-data/slow
-   network, <=4GB, <=4 cores) and a frame-time watchdog in the
-   script downgrades live if a stronger-looking device still
-   janks. The design does not change: same colours, layout and
-   motion language, with the expensive paint removed —
-   full-screen backdrop blur (the hero dock blurred the animated
-   aurora/bars behind it every frame; the photo/rulebook viewers
-   blurred the whole page under a 96%-opaque backdrop), oversized
-   always-on layers, drop-shadow filters and heavy shadows in
-   lite, and every infinite loop pausing while off-screen. */
-.hero .cta{backdrop-filter:none;-webkit-backdrop-filter:none}
-@media(max-width:640px) and (orientation:portrait){
-  .hero .cta{background:rgba(19,2,39,.84)}
-}
-.lightbox,.rbView{backdrop-filter:none;-webkit-backdrop-filter:none}
-html.lite .lbBtn,html.lite .rbBtn,html.lite .lbDots{
-  backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(42,10,78,.92)}
-#prog{will-change:transform}
-.aurora i,#bars i,.tk .track,#dataOrbit,#dataOrbit .ring,
-#dataOrbit .orbSweep,.rfRing{will-change:auto}
-/* infinite loops hold still while their section is off-screen
-   (JS toggles .animOff); the hero already pauses via .paused */
-.animOff .track,.animOff .loopSm{animation-play-state:paused!important}
-.hero.paused .scrollcue i,.hero.paused .eyebrow i,
-.hero.paused .chDot{animation-play-state:paused}
-/* lite: calmer, smaller ambient layers; no cursor furniture */
-html.lite #glow,html.lite #curR{display:none!important}
-html.lite .aurora .a3{display:none}
-html.lite .aurora i{animation-duration:12s}
-html.lite #bars{opacity:.34}
-html.lite #dataOrbit{width:min(820px,94vw,92svh)}
-@media(max-width:900px){html.lite #dataOrbit{width:min(560px,96vw,68svh)}}
-@media(max-width:640px) and (orientation:portrait){
-  html.lite #dataOrbit{width:min(92vw,420px,54svh)}}
-@media(min-width:901px) and (min-height:501px) and (hover:hover) and (pointer:fine){
-  html.lite #dataOrbit{width:min(980px,88vw,108svh)}}
-html.lite .tk .track{animation-duration:72s}
-/* lite: no per-card spotlight repaint, slash shine, logo
-   drop-shadows or deep shadows to composite while scrolling */
-html.lite .card::before{display:none}
-html.lite .card.slash::after,html.lite .tl li.lit .tlCard::before{animation:none}
-html.lite .card .logoSlot img{filter:none}
-html.lite .card,html.lite .champBtn,html.lite .brandTile,
-html.lite .topTile,html.lite .formCard{
-  box-shadow:0 10px 24px -18px rgba(0,0,0,.65)}
-html.lite h1.logo .glSl,html.lite h1.logo .glDash,
-html.lite h1.logo .glBlock{display:none}
-html.lite .count.chSweep{animation:none}
-html.lite .count .chSheen{display:none}
-
 </style>
 </head>
 <body>
@@ -3011,7 +2935,7 @@ html.lite .count .chSheen{display:none}
 <div id="prog" aria-hidden="true"></div>
 <div id="curR" aria-hidden="true"></div>
 <nav id="nav" aria-label="Main">
-  <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="assets/icon.webp" alt="" width="128" height="127" decoding="async"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
+  <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="assets/icon.webp" alt="" width="128" height="127"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
   <div class="dd" id="dd"><button type="button" class="ddb" id="ddb" data-s="comp" aria-haspopup="menu" aria-expanded="false">Segments<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="menu" role="menu"></div></div>
   <div class="dd mdd" id="mdd"><button type="button" class="ddb" id="mddb" aria-haspopup="menu" aria-expanded="false" aria-controls="mMenu"><span class="mBars" aria-hidden="true"><i></i><i></i><i></i></span>Menu<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="mMenu" role="menu">
     <button type="button" class="mSegBtn" id="mSegBtn" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mSegList" data-s="comp"><span>Segments</span><span class="chev" aria-hidden="true">▼</span></button>
@@ -3086,7 +3010,7 @@ html.lite .count .chSheen{display:none}
   <div class="champWall">
     <figure class="champ champHero rv">
       <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: Season 3 champions together at the grand finale">
-        <img src="assets/champions/season3-champions-group.webp" alt="Season 3 champions together on stage at the grand finale, confetti falling" width="1600" height="1046" loading="lazy" fetchpriority="low" decoding="async">
+        <img src="assets/champions/season3-champions-group.webp" alt="Season 3 champions together on stage at the grand finale, confetti falling" width="1600" height="1046" loading="lazy" decoding="async">
       </button>
     </figure>
     <div class="champRow champSquares">
@@ -3143,38 +3067,38 @@ html.lite .count .chSheen{display:none}
 
   <div class="topBrands rv">
     <figure class="brandTile topTile topErza">
-      <img src="assets/brands/erza.webp" alt="Erza Plastic" width="288" height="154" loading="lazy" fetchpriority="low" decoding="async">
+      <img src="assets/brands/erza.webp" alt="Erza Plastic" width="288" height="154" fetchpriority="low" decoding="async">
     </figure>
     <div class="topPair">
       <figure class="brandTile topTile topLogi">
-        <img src="assets/brands/logitech.webp" alt="Logitech" width="429" height="128" loading="lazy" fetchpriority="low" decoding="async">
+        <img src="assets/brands/logitech.webp" alt="Logitech" width="429" height="128" fetchpriority="low" decoding="async">
       </figure>
       <figure class="brandTile topTile topAbec">
-        <img src="assets/brands/abec.webp" alt="ABEC — Australia Bangladesh Education Consultants" width="403" height="440" loading="lazy" fetchpriority="low" decoding="async">
+        <img src="assets/brands/abec.webp" alt="ABEC — Australia Bangladesh Education Consultants" width="403" height="440" loading="eager" decoding="sync">
       </figure>
     </div>
     <figure class="brandTile topTile topInter">
-      <img src="assets/brands/intercloud.webp" alt="Intercloud" width="391" height="560" loading="lazy" fetchpriority="low" decoding="async">
+      <img src="assets/brands/intercloud.webp" alt="Intercloud" width="391" height="560" fetchpriority="low" decoding="async">
     </figure>
   </div>
 
   <div class="brandGrid rv">
-    <figure class="brandTile"><img src="assets/brands/all-time-bun.webp" alt="All Time Bun" width="560" height="428" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/yeamazing.webp" alt="Yeamazing" width="560" height="281" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/aci.webp" alt="ACI Foods Limited" width="426" height="211" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/detos.webp" alt="Detos" width="356" height="113" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/ama-coffee.webp" alt="AMA Coffee" width="560" height="212" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/crowne-plaza.webp" alt="Crowne Plaza by IHG" width="232" height="48" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/rustic-lounge.webp" alt="Rustic Lounge" width="240" height="231" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/fresh.webp" alt="Fresh Stationery" width="326" height="215" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/sunquick.webp" alt="Sunquick" width="560" height="271" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marico" width="540" height="466" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/sus-studio.webp" alt="SUS Studio" width="440" height="420" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/samakal.webp" alt="Samakal" width="540" height="78" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/somoy-news.webp" alt="Somoy News" width="560" height="362" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/tbs-business-standard.webp" alt="The Business Standard" width="748" height="267" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/tbs-graduates.webp" alt="TBS Graduates" width="524" height="129" loading="lazy" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/velin.webp" alt="Velin" width="433" height="420" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/all-time-bun.webp" alt="All Time Bun" width="560" height="428" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/yeamazing.webp" alt="Yeamazing" width="560" height="281" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/aci.webp" alt="ACI Foods Limited" width="426" height="211" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/detos.webp" alt="Detos" width="356" height="113" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/ama-coffee.webp" alt="AMA Coffee" width="560" height="212" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/crowne-plaza.webp" alt="Crowne Plaza by IHG" width="232" height="48" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/rustic-lounge.webp" alt="Rustic Lounge" width="240" height="231" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/fresh.webp" alt="Fresh Stationery" width="326" height="215" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/sunquick.webp" alt="Sunquick" width="560" height="271" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marico" width="540" height="466" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/sus-studio.webp" alt="SUS Studio" width="440" height="420" loading="eager" decoding="sync"></figure>
+    <figure class="brandTile"><img src="assets/brands/samakal.webp" alt="Samakal" width="540" height="78" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/somoy-news.webp" alt="Somoy News" width="560" height="362" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/tbs-business-standard.webp" alt="The Business Standard" width="748" height="267" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/tbs-graduates.webp" alt="TBS Graduates" width="524" height="129" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/velin.webp" alt="Velin" width="433" height="420" loading="eager" decoding="sync"></figure>
   </div>
 </div></section>
 
@@ -3302,6 +3226,7 @@ html.lite .count .chSheen{display:none}
     <p class="rbEnd" id="rbEnd"></p>
   </div>
 </div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
 (function(){
@@ -3311,69 +3236,17 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
-/* Capability tier: decided in <head> before first paint (in-app
-   webview, data saver / slow network, <=4GB RAM, <=4 cores,
-   reduced motion) so weak devices never pay for the full hero.
-   Lite keeps the same design and visible ambient motion —
-   breathing aurora, slow orbit, moving ticker — with the costly
-   paint (blur, spotlight, glitch extras, deep shadows) removed.
-   The watchdog below catches devices whose specs look fine but
-   whose frames do not. */
-var LITE=document.documentElement.classList.contains('lite')||RM
-  ||!!(navigator.connection&&navigator.connection.saveData)
-  ||(navigator.deviceMemory&&navigator.deviceMemory<=4)
-  ||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+/* capability tier: only genuinely weak signals get the lite hero
+   (opacity-breathing aurora, fewer bars, no glow) — data saver,
+   reduced motion, ~1GB RAM or a dual-core CPU. Touch input, a
+   mobile UA, 4 cores or 2GB RAM alone must NOT switch animations
+   off: in phone "Desktop view" mode that left a wide desktop
+   layout with dead ambient animation. Even lite keeps visible
+   breathing/float/bar animation. */
+var LITE=RM||!!(navigator.connection&&navigator.connection.saveData)
+  ||(navigator.deviceMemory&&navigator.deviceMemory<=1)
+  ||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
 if(LITE)document.documentElement.classList.add('lite');
-function setLite(){
-  if(LITE)return;LITE=true;
-  document.documentElement.classList.add('lite');
-}
-/* Frame-time watchdog: spec checks miss weak-GPU laptops/PCs and
-   some in-app webviews, so measure the real thing. After the
-   entrance settles, sample ~2.5s of frames; if the median frame
-   is slow or a third of frames miss 30fps, drop to lite live
-   (CSS hides the spotlight/cursor/glitch extras, JS guards stop
-   the pointer loops). If the hero passes, sample once more
-   during the visitor's first scroll, where image decode and
-   section paint actually bite. Sampling stops for good after
-   that — no permanent rAF loop. */
-(function(){
-  if(LITE||RM)return;
-  function sample(done){
-    var deltas=[],last=0,frames=0;
-    function fr(t){
-      if(document.hidden){last=0;requestAnimationFrame(fr);return}
-      if(last){
-        var d=t-last;
-        if(d<250)deltas.push(d); /* tab-switch gaps are not jank */
-      }
-      last=t;frames++;
-      if(frames<150&&deltas.length<140)requestAnimationFrame(fr);
-      else{
-        if(deltas.length<60){done(false);return}
-        var sorted=deltas.slice().sort(function(a,b){return a-b});
-        var median=sorted[Math.floor(sorted.length/2)];
-        var slow=deltas.filter(function(d){return d>34}).length/deltas.length;
-        done(median>21||slow>.34);
-      }
-    }
-    requestAnimationFrame(fr);
-  }
-  setTimeout(function(){
-    if(LITE)return;
-    sample(function(bad){
-      if(bad){setLite();return}
-      var armed=true;
-      addEventListener('scroll',function onFirstScroll(){
-        if(!armed)return;armed=false;
-        removeEventListener('scroll',onFirstScroll);
-        setTimeout(function(){
-          if(!LITE)sample(function(bad2){if(bad2)setLite()});
-        },120);
-      },{passive:true});
-    });
-  },1700);
-})();
 function buzz(p){if(!RM&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 
 /* ================= data (from source document) ================= */
@@ -3439,10 +3312,7 @@ $('#menu').innerHTML=segMenuHtml;
 $('#mSegInner').innerHTML=segMenuHtml;
 var K=['Five competitions','৳6,00,000 estimated prize pool','Biz · Ad · Pitch — University Based','Quiz · Poster — School/College Based','Grand finale at IUT · 22 January 2027','Registration 17–31 December 2026','Season 4'];
 var kHtml=K.map(function(x){return '<span>'+x+'</span>'}).join('');
-/* two copies loop seamlessly on phones/lite (one copy is far
-   wider than the screen); wide desktops keep four so the -50%
-   loop never shows a gap. Fewer copies = a smaller moving layer. */
-$('#tk').innerHTML=(LITE||innerWidth<900)?kHtml+kHtml:kHtml+kHtml+kHtml+kHtml;
+$('#tk').innerHTML=kHtml+kHtml+kHtml+kHtml;
 
 /* ================= render: competition cards ================= */
 function roundHtml(r){
@@ -3468,7 +3338,7 @@ var BOOK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function cardHtml(c,i){
   var slug=['biz','ad','pitch','quiz','poster'][i]||'';
   var logo=c.img
-    ? '<img class="segLogo seg-'+slug+'" src="'+c.img+'" width="'+c.w+'" height="'+c.h+'" alt="" loading="lazy" fetchpriority="low" decoding="async">'
+    ? '<img class="segLogo seg-'+slug+'" src="'+c.img+'" width="'+c.w+'" height="'+c.h+'" alt="" loading="lazy" decoding="async">'
     : '<span class="todo">TODO: '+c.n+' logo</span>';
   return '<article class="card rv'+(i===0?' feat':'')+'" id="card'+i+'">'
     +'<span class="num" aria-hidden="true">0'+(i+1)+'</span>'
@@ -3502,7 +3372,6 @@ $$('.roundsBtn').forEach(function(b){
     var card=b.closest('.card'),open=card.classList.toggle('o');
     b.setAttribute('aria-expanded',open);
     b.firstChild.textContent=open?'Hide the rounds':'See the rounds';
-    refreshSpySoon();
     buzz(8);
   });
 });
@@ -3735,7 +3604,7 @@ function rbOpenFn(i,btn){
   for(var n=1;n<=book.pages;n++){
     html+='<img class="rbPage" src="assets/rulebooks/pages/'+book.slug+'-'+rbPad(n)+'.webp"'
       +' width="1241" height="1754" alt="'+C[i].n+' rulebook, page '+n+' of '+book.pages+'"'
-      +(n===1?' fetchpriority="high"':' loading="lazy" fetchpriority="low"')+' decoding="async">';
+      +(n<=2?' fetchpriority="high"':' loading="lazy"')+' decoding="async">';
   }
   rbPages.innerHTML=html;
   rbEnd.innerHTML='End of the '+C[i].n+' rulebook.<br>'
@@ -3935,7 +3804,6 @@ function showFormPanel(){
         +'</div>';
     }).join('');
   panel.hidden=false;
-  refreshSpySoon();
   /* An Open form button never changes after it's tapped — no Done,
      no tick, no colour change, nothing remembered. The site can't
      see inside a Google Form, so it has no way of knowing whether
@@ -4034,7 +3902,7 @@ function flipBuild(parts){
 function flipDigit(tile,ch,fast){
   if(tile.val===ch&&!fast)return;
   var old=tile.val;tile.val=ch;clearTimeout(tile.timer);
-  if(old===null||RM||LITE){
+  if(old===null||RM){
     tile.el.classList.remove('flipping');
     tile.top.textContent=ch;tile.bot.textContent=ch;return;
   }
@@ -4064,14 +3932,14 @@ function flipDigit(tile,ch,fast){
    reduced-motion or a hidden tab skips them entirely. */
 var chBusy=false,chLastMin=null,chChars=null,chParts=null,chSweepAt=0;
 function chSweep(){
-  var box=$('#count');if(RM||LITE||!box)return;
+  var box=$('#count');if(RM||!box)return;
   var now=Date.now();if(now-chSweepAt<1400)return;chSweepAt=now;
   box.classList.remove('chSweep');void box.offsetWidth;
   box.classList.add('chSweep');
   setTimeout(function(){box.classList.remove('chSweep')},1250);
 }
 function chShuffle(){
-  if(RM||LITE||chBusy||document.hidden||!flipTiles.length||!chChars)return;
+  if(RM||chBusy||document.hidden||!flipTiles.length||!chChars)return;
   chBusy=true;
   var truth=chChars.slice();
   flipTiles.forEach(function(t,i){
@@ -4113,7 +3981,7 @@ function tick(){
      snaps back empty as the minute turns instead of rewinding */
   var rail=$('#chRailFill');
   if(rail){
-    rail.style.transition=(sec===59||RM||LITE)?'none':'width .95s linear';
+    rail.style.transition=(sec===59||RM)?'none':'width .95s linear';
     rail.style.width=(((60000-(ms%60000))/60000)*100).toFixed(2)+'%';
   }
   if(chLastMin!==null&&m!==chLastMin)chSweep();
@@ -4194,10 +4062,11 @@ function syncMThumb(){
 /* the Segments accordion animates the panel height for ~.34s:
    keep the thumb glued to it through the transition */
 function syncMThumbSoon(){
-  /* a few timed syncs across the .34s accordion transition
-     instead of a per-frame loop reading layout every frame */
-  syncMThumb();
-  [90,190,300,430].forEach(function(ms){setTimeout(syncMThumb,ms)});
+  var t0=performance.now();
+  requestAnimationFrame(function fr(t){
+    syncMThumb();
+    if(t-t0<460)requestAnimationFrame(fr);
+  });
 }
 mMenu.addEventListener('scroll',syncMThumb,{passive:true});
 addEventListener('resize',syncMThumb);
@@ -4478,13 +4347,12 @@ $$('#menu a,#mMenu [data-r]').forEach(function(a){
 /* ================= reveal + count-up ================= */
 function fmtIN(n){return '৳'+Math.round(n).toLocaleString('en-IN')}
 function countUp(el,target,dur){
-  if(RM||LITE||navScrolling){el.textContent=fmtIN(target);return}
-  var t0=null,lastTxt='';
+  if(RM||navScrolling){el.textContent=fmtIN(target);return}
+  var t0=null;
   function fr(t){
     if(!t0)t0=t;
     var p=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-p,4);
-    var txt=fmtIN(target*ease);
-    if(txt!==lastTxt){lastTxt=txt;el.textContent=txt}
+    el.textContent=fmtIN(target*ease);
     if(p<1)requestAnimationFrame(fr);
   }
   requestAnimationFrame(fr);
@@ -4495,8 +4363,8 @@ var io=new IntersectionObserver(function(es){
     io.unobserve(e.target);
     if(!RM&&!navScrolling&&e.target.animate){
       e.target.animate(
-        [{transform:'translateY('+(LITE?12:28)+'px)',opacity:0},{transform:'none',opacity:1}],
-        {duration:LITE?380:750,easing:'cubic-bezier(.16,1,.3,1)',delay:LITE?0:+(e.target.dataset.dl||0),fill:'backwards'});
+        [{transform:'translateY(28px)',opacity:0},{transform:'none',opacity:1}],
+        {duration:750,easing:'cubic-bezier(.16,1,.3,1)',delay:+(e.target.dataset.dl||0),fill:'backwards'});
     }
     $$('[data-count]',e.target).forEach(function(el){countUp(el,+el.dataset.count,1500)});
     if(e.target.id==='poolAmt'||e.target.querySelector&&e.target.querySelector('#poolAmt')){
@@ -4521,7 +4389,6 @@ if(!RM){
   var slashIO=new IntersectionObserver(function(es){
     es.forEach(function(e){
       var el=e.target;
-      if(LITE)return;
       if(e.intersectionRatio>=.25){
         if(el.dataset.slashed)return;
         el.dataset.slashed='1';
@@ -4548,24 +4415,7 @@ setTimeout(function(){countUp($('#statPool'),600000,1600)},550);
    leaving Timeline (or any section) stuck on. Segments lights only
    inside the competitions section. DOM is touched only on change. */
 var spySections=['comp','time','seasons','register','faq'].map(function(id){return $('#'+id)});
-var spyActive=undefined,spyCache=[],docH=0,spyRefreshT=0;
-/* Section offsets are measured once and cached: reading five
-   getBoundingClientRect()s on every scroll frame (after the
-   previous frame's writes) forced layout work on exactly the
-   weak devices that reported lag. The cache refreshes on
-   resize/load/fonts and after anything that changes page height
-   (rounds expanding, the multi-form panel opening). */
-function refreshSpy(){
-  spyCache=spySections.map(function(el){
-    var r=el.getBoundingClientRect();
-    return {id:el.id,top:r.top+scrollY,h:r.height};
-  });
-  docH=document.documentElement.scrollHeight;
-}
-function refreshSpySoon(){
-  clearTimeout(spyRefreshT);
-  spyRefreshT=setTimeout(refreshSpy,560);
-}
+var spyActive=undefined;
 function setSpy(id){
   if(id===spyActive)return;
   spyActive=id;
@@ -4586,20 +4436,17 @@ function setSpy(id){
 function updateSpy(y){
   /* cap the probe depth: phone Desktop view reports a ~2000px-tall
      viewport, which put the probe a full section ahead of the eye */
-  if(!spyCache.length)refreshSpy();
   var probe=y+Math.min(innerHeight,1100)*.40,active=null;
-  if(y+innerHeight<docH-2){
-    for(var i=0;i<spyCache.length;i++){
-      var c=spyCache[i];
-      if(probe>=c.top&&probe<c.top+c.h){active=c.id;break}
+  if(y+innerHeight<document.documentElement.scrollHeight-2){
+    for(var i=0;i<spySections.length;i++){
+      var r=spySections[i].getBoundingClientRect(),top=r.top+y;
+      if(probe>=top&&probe<top+r.height){active=spySections[i].id;break}
     }
   }
   setSpy(active);
 }
-addEventListener('resize',function(){refreshSpy();updateSpy(scrollY)},{passive:true});
-addEventListener('load',function(){refreshSpy();updateSpy(scrollY)});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){refreshSpy()});
-setTimeout(refreshSpy,900);
+addEventListener('resize',function(){updateSpy(scrollY)},{passive:true});
+addEventListener('load',function(){updateSpy(scrollY)});
 
 /* ================= scroll: progress, nav, timeline ================= */
 var ticking=false;
@@ -4626,28 +4473,20 @@ addEventListener('resize',refreshTl,{passive:true});
 setTimeout(refreshTl,700);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refreshTl);
 new IntersectionObserver(function(es){if(es[0].isIntersecting)refreshTl()}).observe(tlEl);
-var regGlowOn=false,tlNear=false,lastProg=-1,lastP=-1,lastLit=-1,lastNavS=null;
-new IntersectionObserver(function(es){
-  tlNear=es[0].isIntersecting;
-  if(tlNear)onScroll();
-},{rootMargin:'700px 0px'}).observe(tlEl);
+var regGlowOn=false;
 function onScroll(){
-  var y=scrollY;
-  if(!docH)refreshSpy();
-  var h=docH-innerHeight;
+  var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   /* mid-trip the scrollspy's layout reads and the timeline writes
      would run on every frame the page flies past; the progress bar
      is the only thing worth moving until the page lands, and
      scrollBelowNav calls this again in full on arrival */
-  var prog=h>0?Math.max(0,Math.min(1,y/h)):0;
-  if(Math.abs(prog-lastProg)>.0004){
-    lastProg=prog;
-    $('#prog').style.transform='scaleX('+prog+')';
+  if(navScrolling){
+    $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
+    ticking=false;return;
   }
-  if(navScrolling){ticking=false;return}
   updateSpy(y);
-  var navS=y>40;
-  if(navS!==lastNavS){lastNavS=navS;navEl.classList.toggle('s',navS)}
+  $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
+  $('#nav').classList.toggle('s',y>40);
   /* Register box (all platforms): hidden at the top, fades in
      glowing once scrolled down ~60% of the viewport, fades back
      out near the top (hysteresis so it never flickers) */
@@ -4655,43 +4494,21 @@ function onScroll(){
   if(!regGlowOn&&y>regAt)regGlowOn=true;
   else if(regGlowOn&&y<regAt-70)regGlowOn=false;
   navEl.classList.toggle('regGlow',regGlowOn);
-  /* timeline fill/dot/lit only while the timeline is near the
-     viewport, and only written when the value actually moves */
-  if(tlNear){
-    var p=(y+Math.min(innerHeight,1100)*.72-tlTop)/tlH; /* capped like the scrollspy probe, so timeline lighting isn't spent below the fold in Desktop view */
-    p=Math.max(0,Math.min(1,p));
-    if(Math.abs(p-lastP)>.0015){
-      lastP=p;
-      $('#tlFill').style.setProperty('--tp',p);
-      /* the dot's resting top is the first node centre (CSS
-         --tlTop), so it only travels the measured range */
-      if(!RM)$('#tlDot').style.transform='translateY('+(p*tlRange)+'px)';
-    }
-    var lit=0;
-    while(lit<T.length&&p>=(lit+.35)/T.length)lit++;
-    if(lit!==lastLit){
-      lastLit=lit;
-      tlItems.forEach(function(li,i){li.classList.toggle('lit',i<lit)});
-    }
-  }
+  var p=(y+Math.min(innerHeight,1100)*.72-tlTop)/tlH; /* capped like the scrollspy probe, so timeline lighting isn't spent below the fold in Desktop view */
+  p=Math.max(0,Math.min(1,p));
+  $('#tlFill').style.setProperty('--tp',p);
+  tlItems.forEach(function(li,i){
+    li.classList.toggle('lit',p>=(i+.35)/T.length);
+  });
+  /* the dot's resting top is the first node centre (CSS --tlTop),
+     so it only travels the measured node-to-node range */
+  if(!RM)$('#tlDot').style.transform='translateY('+(p*tlRange)+'px)';
   ticking=false;
 }
 addEventListener('scroll',function(){
   if(!ticking){ticking=true;requestAnimationFrame(onScroll)}
 },{passive:true});
 onScroll();
-/* pause the ticker and the register loop-mark while off-screen:
-   infinite animations nobody can see still cost weak GPUs */
-(function(){
-  var ioOff=new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      e.target.classList.toggle('animOff',!e.isIntersecting);
-    });
-  },{rootMargin:'80px 0px'});
-  var tkWrap=$('.tkWrap'),regSec=$('#register');
-  if(tkWrap)ioOff.observe(tkWrap);
-  if(regSec)ioOff.observe(regSec);
-})();
 
 /* ================= hero: cheap wow =================
    Layered radial-gradient aurora + pixel grid + data bars, animated
@@ -4701,7 +4518,7 @@ onScroll();
    pauses while the hero is off-screen or the tab is hidden. */
 (function(){
   var hero=$('#top'),bars=$('#bars');
-  var n=LITE?8:innerWidth>=900?20:innerWidth<700?10:16,html='';
+  var n=innerWidth>=900?(LITE?16:30):LITE?10:innerWidth<700?12:30,html='';
   for(var i=0;i<n;i++){
     var h=22+Math.round(68*Math.abs(Math.sin(i*.55))*(0.55+Math.random()*.45));
     html+='<i style="height:'+h+'%;animation-duration:'+(2.8+Math.random()*2.2).toFixed(2)+'s;animation-delay:-'+(Math.random()*3).toFixed(2)+'s"></i>';
@@ -4725,7 +4542,6 @@ onScroll();
     var orbit=$('#dataOrbit'),ex=0,ey=0,etx=0,ety=0,orb=1,orbT=1;
     var spx=3,spxT=3,spv=.25,spvT=.25,lastT=0,lastX=0,lastY=0;
     function frame(){
-      if(LITE){running=false;glow.style.opacity='0';return}
       gx+=(tx-gx)*.08;gy+=(ty-gy)*.08;
       ex+=(etx-ex)*.055;ey+=(ety-ey)*.055;orb+=(orbT-orb)*.055;
       spxT+=(3-spxT)*.045;spvT+=(.25-spvT)*.045; /* heal toward rest */
@@ -4746,9 +4562,7 @@ onScroll();
       else running=false;
     }
     function kick(){if(!running){running=true;requestAnimationFrame(frame)}}
-    var heroRect=null,heroRectY=-1;
     hero.addEventListener('pointermove',function(e){
-      if(LITE)return;
       tx=e.clientX;ty=e.clientY+scrollY; /* hero starts at document top */
       glow.style.opacity='1';
       var now=performance.now();
@@ -4760,10 +4574,7 @@ onScroll();
         spvT=Math.min(.7,.25+speed/90);
       }
       lastT=now;lastX=tx;lastY=ty;
-      if(!heroRect||heroRectY!==scrollY){
-        heroRect=hero.getBoundingClientRect();heroRectY=scrollY;
-      }
-      var r=heroRect;
+      var r=hero.getBoundingClientRect();
       etx=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));
       ety=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));
       /* distance from the lockup centre (50%, 40% of the hero) */
@@ -4801,12 +4612,10 @@ onScroll();
     logo.appendChild(c);
   }
   clone('glPu');clone('glCy');
-  if(!LITE){
-    clone('glSl glS1');clone('glSl glS2');clone('glSl glS3');
-    clone('glSl glS4');clone('glSl glS5');
-  }
+  clone('glSl glS1');clone('glSl glS2');clone('glSl glS3');
+  clone('glSl glS4');clone('glSl glS5');
   var dashCols=['#00E5FF','#ffffff','#C30FFE','#AA0BE2'];
-  var nDash=LITE?0:10;
+  var nDash=LITE?8:18;
   for(var i=0;i<nDash;i++){
     var d=document.createElement('span');
     d.className='glDash';d.setAttribute('aria-hidden','true');
@@ -4819,7 +4628,7 @@ onScroll();
     logo.appendChild(d);
   }
   var blockCols=['#C30FFE','#AA0BE2','#00E5FF','#ffffff','#6908A9'];
-  var nBlock=LITE?0:24;
+  var nBlock=LITE?22:46;
   for(var j=0;j<nBlock;j++){
     var b=document.createElement('span');
     b.className='glBlock';b.setAttribute('aria-hidden','true');
@@ -4833,17 +4642,14 @@ onScroll();
     b.style.setProperty('--bc',blockCols[j%blockCols.length]);
     logo.appendChild(b);
   }
-  var DUR=LITE?700:1180,visible=true,bursting=false,last=0,timer=0,endTimer=0;
+  var DUR=LITE?880:1180,visible=true,bursting=false,last=0,timer=0,endTimer=0;
   function schedule(delay){
     clearTimeout(timer);
     timer=setTimeout(burst,delay);
   }
-  function nextDelay(){return 7200+Math.random()*4200}
-  function burst(manual){
-    /* lite/in-app: no periodic bursts at all — the split still
-       answers a tap on the lockup, it just never fires on its own */
-    if(LITE&&!manual)return;
-    if(bursting||!visible||document.hidden){if(!LITE)schedule(nextDelay());return}
+  function nextDelay(){return LITE?7000+Math.random()*3500:5200+Math.random()*3000}
+  function burst(){
+    if(bursting||!visible||document.hidden){schedule(nextDelay());return}
     bursting=true;last=Date.now();
     logo.classList.remove('glitching');
     void logo.offsetWidth; /* restart the burst animations cleanly */
@@ -4853,24 +4659,24 @@ onScroll();
       logo.classList.remove('glitching');
         bursting=false;
     },DUR+30);
-    if(!LITE)schedule(nextDelay());
+    schedule(nextDelay());
   }
   function poke(){
     if(Date.now()-last<1600)return;
-    clearTimeout(timer);burst(true);
+    clearTimeout(timer);burst();
   }
   if(FINE)logo.addEventListener('pointerenter',poke);
   logo.addEventListener('pointerdown',poke,{passive:true});
   new IntersectionObserver(function(es){
     visible=es[0].isIntersecting;
-    if(visible&&!LITE)schedule(1400);
+    if(visible)schedule(1400);
     else{clearTimeout(timer);logo.classList.remove('glitching');bursting=false}
   },{threshold:.12}).observe(hero);
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){clearTimeout(timer);logo.classList.remove('glitching');bursting=false}
-    else if(visible&&!LITE)schedule(1600);
+    else if(visible)schedule(1600);
   });
-  if(!LITE)schedule(1700);
+  schedule(1700);
 })();
 
 /* ================= cursor, magnetic, tilt ================= */
@@ -4884,53 +4690,33 @@ if(FINE&&!RM){
     else curRunning=false;
   }
   addEventListener('pointermove',function(e){
-    if(LITE)return;
     cx=e.clientX;cy=e.clientY;
     if(!curRunning){curRunning=true;requestAnimationFrame(curLoop)}
   },{passive:true});
   document.addEventListener('pointerover',function(e){
-    if(LITE)return;
     ring.classList.toggle('big',!!e.target.closest('a,button,.ck,summary,.card,.winner,.brandGrid div,input,textarea,label'));
   });
   $$('.magnetic').forEach(function(el){
-    var rect=null,rafM=0,lastE=null;
-    el.addEventListener('pointerenter',function(){rect=el.getBoundingClientRect()});
     el.addEventListener('pointermove',function(e){
-      if(LITE)return;
-      lastE=e;
-      if(rafM)return;
-      rafM=requestAnimationFrame(function(){
-        rafM=0;
-        if(!rect)rect=el.getBoundingClientRect();
-        var x=lastE.clientX-rect.left-rect.width/2,y=lastE.clientY-rect.top-rect.height/2;
-        el.style.transform='translate('+(x*.22)+'px,'+(y*.32)+'px)';
-      });
+      var r=el.getBoundingClientRect();
+      var x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      el.style.transform='translate('+(x*.22)+'px,'+(y*.32)+'px)';
     });
     el.addEventListener('pointerleave',function(){
-      rect=null;
       el.style.transition='transform .45s cubic-bezier(.2,.9,.3,1.4)';
       el.style.transform='';
       setTimeout(function(){el.style.transition=''},460);
     });
   });
   $$('.card').forEach(function(card){
-    var rect=null,rafC=0,lastE=null;
-    card.addEventListener('pointerenter',function(){rect=card.getBoundingClientRect()});
     card.addEventListener('pointermove',function(e){
-      if(LITE)return;
-      lastE=e;
-      if(rafC)return;
-      rafC=requestAnimationFrame(function(){
-        rafC=0;
-        if(!rect)rect=card.getBoundingClientRect();
-        var px=(lastE.clientX-rect.left)/rect.width,py=(lastE.clientY-rect.top)/rect.height;
-        card.style.setProperty('--px',(px*100)+'%');
-        card.style.setProperty('--py',(py*100)+'%');
-        card.style.transform='perspective(1100px) rotateX('+((.5-py)*4.5)+'deg) rotateY('+((px-.5)*5.5)+'deg) translateY(-4px)';
-      });
+      var r=card.getBoundingClientRect();
+      var px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+      card.style.setProperty('--px',(px*100)+'%');
+      card.style.setProperty('--py',(py*100)+'%');
+      card.style.transform='perspective(1100px) rotateX('+((.5-py)*4.5)+'deg) rotateY('+((px-.5)*5.5)+'deg) translateY(-4px)';
     });
     card.addEventListener('pointerleave',function(){
-      rect=null;
       card.style.transition='transform .55s cubic-bezier(.16,1,.3,1),border-color .3s';
       card.style.transform='';
       setTimeout(function(){card.style.transition='border-color .3s'},560);
@@ -4962,27 +4748,13 @@ if(!RM){
   function touchExcluded(t){
     return !t||!t.closest||!!t.closest('input,textarea,select,[contenteditable]');
   }
-  var pendingFx=null;
   function spotStart(id,x,y,target){
-    if(activeId!==null||navScrolling)return;
+    if(activeId!==null)return;
     activeId=id;
     if(touchExcluded(target))return;
-    /* lite/in-app: wait a beat and cancel if the finger starts
-       scrolling, so a scroll never pays for a ripple layer at
-       the exact moment it needs to move. A real tap still gets
-       its ripple, a fraction later. */
-    if(LITE){
-      pendingFx={id:id,x:x,y:y,timer:setTimeout(function(){
-        pendingFx=null;makeFx(x,y,true);
-      },90)};
-      return;
-    }
-    makeFx(x,y,false);
-  }
-  function makeFx(x,y,liteFx){
-    /* lite/in-app gets the smaller ripple at every width,
-       phone Desktop view included */
-    var liteFx=LITE;
+    /* full-size ripple at desktop widths (incl. phone Desktop
+       view); the smaller lite version is only for narrow screens */
+    var liteFx=LITE&&innerWidth<900;
     var fx=document.createElement('div');
     fx.className='tapFx'+(liteFx?' liteFx':'');
     fx.setAttribute('aria-hidden','true');
@@ -4996,18 +4768,8 @@ if(!RM){
     setTimeout(function(){fx.remove()},liteFx?880:1040);
   }
   function spotEnd(id){
-    if(pendingFx&&pendingFx.id===id){
-      clearTimeout(pendingFx.timer);pendingFx=null;
-    }
     if(id===activeId)activeId=null;
   }
-  addEventListener('touchmove',function(e){
-    if(!pendingFx)return;
-    var t=e.changedTouches&&e.changedTouches[0];
-    if(t&&Math.hypot(t.clientX-pendingFx.x,t.clientY-pendingFx.y)>12){
-      clearTimeout(pendingFx.timer);pendingFx=null;
-    }
-  },{passive:true});
   addEventListener('touchstart',function(e){
     var t=e.changedTouches&&e.changedTouches[0];
     if(t)spotStart('t'+t.identifier,t.clientX,t.clientY,e.target);
@@ -5061,6 +4823,42 @@ if(FINE&&!RM){
   },{passive:true});
 }
 
+/* ================= pixel confetti ================= */
+function confettiBurst(){
+  if(RM)return;
+  var cv=$('#confetti'),ctx=cv.getContext('2d');
+  cv.width=innerWidth;cv.height=innerHeight;
+  var colors=['#AA0BE2','#E3CFFF','#C30FFE','#ffffff','#AE0DF7','#6908A9'];
+  var parts=[],i;
+  for(i=0;i<(innerWidth<700?90:170);i++){
+    parts.push({
+      x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,
+      y:innerHeight*.42,
+      vx:(Math.random()-.5)*15,vy:-(6+Math.random()*11),
+      s:5+Math.random()*8,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,
+      c:colors[i%colors.length],life:1
+    });
+  }
+  var t0=performance.now();
+  (function fr(now){
+    var dt=Math.min(32,now-(fr.last||now));fr.last=now;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    var alive=false;
+    parts.forEach(function(p){
+      p.vy+=.32*(dt/16);p.x+=p.vx*(dt/16);p.y+=p.vy*(dt/16);p.r+=p.vr;
+      p.life-=.006*(dt/16);
+      if(p.life>0&&p.y<cv.height+30){
+        alive=true;
+        ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+        ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;
+        ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);
+        ctx.restore();
+      }
+    });
+    if(alive&&now-t0<4200)requestAnimationFrame(fr);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
 })();
 </script>
 </body>
