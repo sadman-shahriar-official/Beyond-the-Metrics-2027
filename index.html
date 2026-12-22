@@ -95,6 +95,8 @@
 </script>
 <link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-500.woff2" crossorigin>
 <style>
 /* Fonts: Montserrat SemiBold (display), Poppins (body), Noto Sans Bengali (\u09f3).
    Self-hosted copies in assets/fonts so headings never fall back to a
@@ -2927,6 +2929,33 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   }
 }
 
+
+/* ===== invisible speed pass (no design/animation change) =====
+   Same look, same motion, less work underneath:
+   - touch-action:manipulation kills the double-tap-zoom wait and
+     its stray zoom/glitch in in-app browsers (Facebook etc.);
+     pinch zoom is untouched.
+   - the dropdown gets its own compositor layer so opening it
+     over the animated hero never repaints the hero in a webview.
+   - the mobile menu cap uses svh (stable) instead of dvh, whose
+     value jumps when an in-app browser's chrome shows/hides
+     mid-tap and made the panel lurch while Segments expanded.
+   - hero loops already paused off-screen; now every hero
+     animation pauses with them, the ticker pauses off-screen,
+     and nothing animates while the tab/app is hidden. All
+     resume exactly where they left off.
+   - the data bars no longer each hold a permanent will-change
+     layer (dozens of layers on low-end GPUs); their transform
+     animation is composited the same without it. */
+a,button,summary,label,input,select,textarea{touch-action:manipulation}
+.menu{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dd.o .menu{will-change:transform,opacity}
+@media(max-width:900px){#mMenu{max-height:calc(100svh - 104px)}}
+.aurora,#bars{contain:layout paint}
+#bars i{will-change:auto}
+.hero.paused *,.hero.paused *::before,.hero.paused *::after{animation-play-state:paused!important}
+.tkWrap.paused .track{animation-play-state:paused}
+html.docHidden * ,html.docHidden *::before,html.docHidden *::after{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -2935,7 +2964,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 <div id="prog" aria-hidden="true"></div>
 <div id="curR" aria-hidden="true"></div>
 <nav id="nav" aria-label="Main">
-  <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="assets/icon.webp" alt="" width="128" height="127"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
+  <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="assets/icon.webp" alt="" width="128" height="127" fetchpriority="high" decoding="async"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
   <div class="dd" id="dd"><button type="button" class="ddb" id="ddb" data-s="comp" aria-haspopup="menu" aria-expanded="false">Segments<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="menu" role="menu"></div></div>
   <div class="dd mdd" id="mdd"><button type="button" class="ddb" id="mddb" aria-haspopup="menu" aria-expanded="false" aria-controls="mMenu"><span class="mBars" aria-hidden="true"><i></i><i></i><i></i></span>Menu<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="mMenu" role="menu">
     <button type="button" class="mSegBtn" id="mSegBtn" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mSegList" data-s="comp"><span>Segments</span><span class="chev" aria-hidden="true">▼</span></button>
@@ -3057,7 +3086,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
     <article class="ws rv"><p class="tag">Online workshop</p><h3 class="d">Workshop Two</h3><p>Topic, speaker and date are still to be announced.</p><p style="margin-top:20px"><span class="todo">TODO: topic · speaker · date</span></p></article>
     <article class="ws rv"><p class="tag">Panel discussion</p><h3 class="d">The Panel</h3><p class="price">৳150 <small>· free for competitors</small></p><p>Speakers and date are still to be announced.</p><p style="margin-top:20px"><span class="todo">TODO: speakers · date</span></p></article>
   </div>
-  <div class="photoPh rv" data-media-slot="panel-photo"><!-- MEDIA SLOT: replace this placeholder with <img> or <video poster preload="none"> when the team supplies Season 3 media --><img src="assets/ico.webp" alt="" width="640" height="635" loading="lazy"><span class="todo">TODO: Season 3 photo from the team</span></div>
+  <div class="photoPh rv" data-media-slot="panel-photo"><!-- MEDIA SLOT: replace this placeholder with <img> or <video poster preload="none"> when the team supplies Season 3 media --><img src="assets/ico.webp" alt="" width="320" height="318" loading="lazy" decoding="async"><span class="todo">TODO: Season 3 photo from the team</span></div>
 </div></section>
 
 <section id="brands"><div class="w">
@@ -3067,45 +3096,45 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 
   <div class="topBrands rv">
     <figure class="brandTile topTile topErza">
-      <img src="assets/brands/erza.webp" alt="Erza Plastic" width="288" height="154" fetchpriority="low" decoding="async">
+      <img src="assets/brands/erza.webp" alt="Erza Plastic" width="288" height="154" loading="lazy" fetchpriority="low" decoding="async">
     </figure>
     <div class="topPair">
       <figure class="brandTile topTile topLogi">
-        <img src="assets/brands/logitech.webp" alt="Logitech" width="429" height="128" fetchpriority="low" decoding="async">
+        <img src="assets/brands/logitech.webp" alt="Logitech" width="429" height="128" loading="lazy" fetchpriority="low" decoding="async">
       </figure>
       <figure class="brandTile topTile topAbec">
-        <img src="assets/brands/abec.webp" alt="ABEC — Australia Bangladesh Education Consultants" width="403" height="440" loading="eager" decoding="sync">
+        <img src="assets/brands/abec.webp" alt="ABEC — Australia Bangladesh Education Consultants" width="403" height="440" loading="lazy" fetchpriority="low" decoding="async">
       </figure>
     </div>
     <figure class="brandTile topTile topInter">
-      <img src="assets/brands/intercloud.webp" alt="Intercloud" width="391" height="560" fetchpriority="low" decoding="async">
+      <img src="assets/brands/intercloud.webp" alt="Intercloud" width="391" height="560" loading="lazy" fetchpriority="low" decoding="async">
     </figure>
   </div>
 
   <div class="brandGrid rv">
-    <figure class="brandTile"><img src="assets/brands/all-time-bun.webp" alt="All Time Bun" width="560" height="428" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/yeamazing.webp" alt="Yeamazing" width="560" height="281" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/aci.webp" alt="ACI Foods Limited" width="426" height="211" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/detos.webp" alt="Detos" width="356" height="113" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/ama-coffee.webp" alt="AMA Coffee" width="560" height="212" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/crowne-plaza.webp" alt="Crowne Plaza by IHG" width="232" height="48" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/rustic-lounge.webp" alt="Rustic Lounge" width="240" height="231" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/fresh.webp" alt="Fresh Stationery" width="326" height="215" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/sunquick.webp" alt="Sunquick" width="560" height="271" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marico" width="540" height="466" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/sus-studio.webp" alt="SUS Studio" width="440" height="420" loading="eager" decoding="sync"></figure>
-    <figure class="brandTile"><img src="assets/brands/samakal.webp" alt="Samakal" width="540" height="78" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/somoy-news.webp" alt="Somoy News" width="560" height="362" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/tbs-business-standard.webp" alt="The Business Standard" width="748" height="267" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/tbs-graduates.webp" alt="TBS Graduates" width="524" height="129" fetchpriority="low" decoding="async"></figure>
-    <figure class="brandTile"><img src="assets/brands/velin.webp" alt="Velin" width="433" height="420" loading="eager" decoding="sync"></figure>
+    <figure class="brandTile"><img src="assets/brands/all-time-bun.webp" alt="All Time Bun" width="560" height="428" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/yeamazing.webp" alt="Yeamazing" width="560" height="281" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/aci.webp" alt="ACI Foods Limited" width="426" height="211" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/detos.webp" alt="Detos" width="356" height="113" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/ama-coffee.webp" alt="AMA Coffee" width="560" height="212" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/crowne-plaza.webp" alt="Crowne Plaza by IHG" width="232" height="48" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/rustic-lounge.webp" alt="Rustic Lounge" width="240" height="231" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/fresh.webp" alt="Fresh Stationery" width="326" height="215" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/sunquick.webp" alt="Sunquick" width="560" height="271" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/marcio.webp" alt="Marico" width="540" height="466" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/sus-studio.webp" alt="SUS Studio" width="440" height="420" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/samakal.webp" alt="Samakal" width="540" height="78" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/somoy-news.webp" alt="Somoy News" width="560" height="362" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/tbs-business-standard.webp" alt="The Business Standard" width="748" height="267" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/tbs-graduates.webp" alt="TBS Graduates" width="524" height="129" loading="lazy" fetchpriority="low" decoding="async"></figure>
+    <figure class="brandTile"><img src="assets/brands/velin.webp" alt="Velin" width="433" height="420" loading="lazy" fetchpriority="low" decoding="async"></figure>
   </div>
 </div></section>
 
 <section id="register" class="mist"><div class="w">
   <div class="regWrap">
     <div class="regSide">
-      <img class="loopSm" src="assets/ico.webp" alt="" width="640" height="635" aria-hidden="true" loading="lazy">
+      <img class="loopSm" src="assets/ico.webp" alt="" width="320" height="318" aria-hidden="true" loading="lazy" decoding="async">
       <p class="kick rv">Season 4 registration</p>
       <h2 class="d big rv">Claim your<br>place.</h2>
       <p class="lede rv">Registration is open and closes 31 December 2026. Pick your competition in the box, tap Register, and complete that competition’s own registration form — your team details and payment all happen there. Entering more than one competition with different teams? No problem: each competition has its own form, so complete one form per competition.</p>
@@ -3247,6 +3276,20 @@ var LITE=RM||!!(navigator.connection&&navigator.connection.saveData)
   ||(navigator.deviceMemory&&navigator.deviceMemory<=1)
   ||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
 if(LITE)document.documentElement.classList.add('lite');
+/* invisible speed: no CSS animation runs while the tab/app is
+   hidden (in-app browsers keep compositing otherwise); every
+   loop resumes in place on return. The ticker likewise pauses
+   while it is off-screen instead of travelling unseen. */
+function syncDocHidden(){document.documentElement.classList.toggle('docHidden',document.hidden)}
+document.addEventListener('visibilitychange',syncDocHidden);syncDocHidden();
+(function(){
+  var tk=document.querySelector('.tkWrap');
+  if(tk&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      tk.classList.toggle('paused',!es[0].isIntersecting);
+    }).observe(tk);
+  }
+})();
 function buzz(p){if(!RM&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 
 /* ================= data (from source document) ================= */
@@ -3604,7 +3647,7 @@ function rbOpenFn(i,btn){
   for(var n=1;n<=book.pages;n++){
     html+='<img class="rbPage" src="assets/rulebooks/pages/'+book.slug+'-'+rbPad(n)+'.webp"'
       +' width="1241" height="1754" alt="'+C[i].n+' rulebook, page '+n+' of '+book.pages+'"'
-      +(n<=2?' fetchpriority="high"':' loading="lazy"')+' decoding="async">';
+      +(n===1?' fetchpriority="high"':' loading="lazy" fetchpriority="low"')+' decoding="async">';
   }
   rbPages.innerHTML=html;
   rbEnd.innerHTML='End of the '+C[i].n+' rulebook.<br>'
@@ -4042,10 +4085,18 @@ function setSeg(o){mSegList.classList.toggle('o',o);mSegBtn.setAttribute('aria-e
    reserved space is small enough that the menu stays even.
    Shown only while the
    open menu actually scrolls */
+var mThumbX=null,mThumbKey='';
 function syncMThumb(){
-  if(!mdd.classList.contains('o')){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');return}
+  if(!mdd.classList.contains('o')){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');mThumbX=null;mThumbKey='';return}
   var sh=mMenu.scrollHeight,ch=mMenu.clientHeight;
-  if(sh<=ch+1){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');return}
+  if(sh<=ch+1){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');mThumbKey='';return}
+  /* x geometry cannot change while the panel expands, so it is
+     measured once per opening instead of on every animation
+     frame (each offset read forced a layout in webviews) */
+  if(mThumbX===null)mThumbX=mMenu.offsetLeft+mMenu.offsetWidth-9.5;
+  var key=sh+'/'+ch+'/'+Math.round(mMenu.scrollTop);
+  if(key===mThumbKey)return;
+  mThumbKey=key;
   mMenu.classList.add('mScroll');
   var inset=Math.min(30,Math.max(18,ch*.12));
   var th=Math.min(54,Math.max(30,ch-inset*2-8));
@@ -4055,7 +4106,7 @@ function syncMThumb(){
   mThumb.style.height=th+'px';
   /* 4px-wide thumb centred in the 15px gutter: 5.5px free on
      each side (content edge at 15px, panel edge at 0) */
-  mThumb.style.left=(mMenu.offsetLeft+mMenu.offsetWidth-9.5)+'px';
+  mThumb.style.left=mThumbX+'px';
   mThumb.style.top=(mMenu.offsetTop+inset+track*p)+'px';
   mThumb.classList.add('on');
 }
@@ -4069,7 +4120,7 @@ function syncMThumbSoon(){
   });
 }
 mMenu.addEventListener('scroll',syncMThumb,{passive:true});
-addEventListener('resize',syncMThumb);
+addEventListener('resize',function(){mThumbX=null;mThumbKey='';syncMThumb()});
 /* the mobile menu never shows a "selected" item: clear any active
    marking (and the tapped item's lingering focus) whenever it
    closes or reopens, so it always comes back clean */
@@ -4433,20 +4484,45 @@ function setSpy(id){
      selected — only its chevron shows open/closed */
   $('#mddb').classList.remove('on');
 }
+/* section offsets are measured once and cached (refreshed on
+   resize/load/font arrival and whenever the page height changes
+   — rounds expanding, FAQ opening, lazy media landing), instead
+   of five getBoundingClientRect reads on every scroll frame.
+   Same probe, same highlight, no layout work while scrolling. */
+var spyCache=[],docH=0;
+function refreshSpy(){
+  var y=scrollY;
+  spyCache=spySections.map(function(el){
+    if(!el)return null;
+    var r=el.getBoundingClientRect();
+    return {id:el.id,top:r.top+y,height:r.height};
+  });
+  docH=document.documentElement.scrollHeight;
+}
 function updateSpy(y){
   /* cap the probe depth: phone Desktop view reports a ~2000px-tall
      viewport, which put the probe a full section ahead of the eye */
   var probe=y+Math.min(innerHeight,1100)*.40,active=null;
-  if(y+innerHeight<document.documentElement.scrollHeight-2){
-    for(var i=0;i<spySections.length;i++){
-      var r=spySections[i].getBoundingClientRect(),top=r.top+y;
-      if(probe>=top&&probe<top+r.height){active=spySections[i].id;break}
+  if(!spyCache.length)refreshSpy();
+  if(y+innerHeight<(docH||document.documentElement.scrollHeight)-2){
+    for(var i=0;i<spyCache.length;i++){
+      var r=spyCache[i];
+      if(r&&probe>=r.top&&probe<r.top+r.height){active=r.id;break}
     }
   }
   setSpy(active);
 }
-addEventListener('resize',function(){updateSpy(scrollY)},{passive:true});
-addEventListener('load',function(){updateSpy(scrollY)});
+addEventListener('resize',function(){refreshSpy();updateSpy(scrollY)},{passive:true});
+addEventListener('load',function(){refreshSpy();updateSpy(scrollY)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){refreshSpy()});
+setTimeout(refreshSpy,700);setTimeout(refreshSpy,2500);
+if('ResizeObserver' in window){
+  var spyRoT=0;
+  new ResizeObserver(function(){
+    cancelAnimationFrame(spyRoT);
+    spyRoT=requestAnimationFrame(function(){refreshSpy();refreshTl()});
+  }).observe(document.body);
+}
 
 /* ================= scroll: progress, nav, timeline ================= */
 var ticking=false;
@@ -4473,36 +4549,44 @@ addEventListener('resize',refreshTl,{passive:true});
 setTimeout(refreshTl,700);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refreshTl);
 new IntersectionObserver(function(es){if(es[0].isIntersecting)refreshTl()}).observe(tlEl);
-var regGlowOn=false;
+var regGlowOn=false,lastProg=-1,lastNavS=null,lastRegGlow=null,lastTlP=-1,lastLit=-1;
 function onScroll(){
-  var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
+  var y=scrollY,h=(docH||document.documentElement.scrollHeight)-innerHeight;
   /* mid-trip the scrollspy's layout reads and the timeline writes
      would run on every frame the page flies past; the progress bar
      is the only thing worth moving until the page lands, and
      scrollBelowNav calls this again in full on arrival */
-  if(navScrolling){
-    $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
-    ticking=false;return;
+  var prog=h>0?Math.max(0,Math.min(1,y/h)):0;
+  if(Math.abs(prog-lastProg)>.0004){
+    lastProg=prog;
+    $('#prog').style.transform='scaleX('+prog+')';
   }
+  if(navScrolling){ticking=false;return}
   updateSpy(y);
-  $('#prog').style.transform='scaleX('+(h>0?y/h:0)+')';
-  $('#nav').classList.toggle('s',y>40);
+  var navS=y>40;
+  if(navS!==lastNavS){lastNavS=navS;$('#nav').classList.toggle('s',navS)}
   /* Register box (all platforms): hidden at the top, fades in
      glowing once scrolled down ~60% of the viewport, fades back
      out near the top (hysteresis so it never flickers) */
   var regAt=Math.max(380,innerHeight*.6);
   if(!regGlowOn&&y>regAt)regGlowOn=true;
   else if(regGlowOn&&y<regAt-70)regGlowOn=false;
-  navEl.classList.toggle('regGlow',regGlowOn);
+  if(regGlowOn!==lastRegGlow){lastRegGlow=regGlowOn;navEl.classList.toggle('regGlow',regGlowOn)}
   var p=(y+Math.min(innerHeight,1100)*.72-tlTop)/tlH; /* capped like the scrollspy probe, so timeline lighting isn't spent below the fold in Desktop view */
   p=Math.max(0,Math.min(1,p));
-  $('#tlFill').style.setProperty('--tp',p);
-  tlItems.forEach(function(li,i){
-    li.classList.toggle('lit',p>=(i+.35)/T.length);
-  });
-  /* the dot's resting top is the first node centre (CSS --tlTop),
-     so it only travels the measured node-to-node range */
-  if(!RM)$('#tlDot').style.transform='translateY('+(p*tlRange)+'px)';
+  if(Math.abs(p-lastTlP)>.0004){
+    lastTlP=p;
+    $('#tlFill').style.setProperty('--tp',p);
+    /* the dot's resting top is the first node centre (CSS --tlTop),
+       so it only travels the measured node-to-node range */
+    if(!RM)$('#tlDot').style.transform='translateY('+(p*tlRange)+'px)';
+  }
+  var lit=0;
+  tlItems.forEach(function(li,i){if(p>=(i+.35)/T.length)lit=i+1});
+  if(lit!==lastLit){
+    lastLit=lit;
+    tlItems.forEach(function(li,i){li.classList.toggle('lit',i<lit)});
+  }
   ticking=false;
 }
 addEventListener('scroll',function(){
@@ -4650,6 +4734,7 @@ onScroll();
   function nextDelay(){return LITE?7000+Math.random()*3500:5200+Math.random()*3000}
   function burst(){
     if(bursting||!visible||document.hidden){schedule(nextDelay());return}
+    if(document.querySelector('.dd.o')||(typeof navScrolling!=='undefined'&&navScrolling)){schedule(900);return}
     bursting=true;last=Date.now();
     logo.classList.remove('glitching');
     void logo.offsetWidth; /* restart the burst animations cleanly */
@@ -4746,7 +4831,7 @@ if(FINE&&!RM){
 if(!RM){
   var activeId=null;
   function touchExcluded(t){
-    return !t||!t.closest||!!t.closest('input,textarea,select,[contenteditable]');
+    return !t||!t.closest||!!t.closest('input,textarea,select,[contenteditable],nav,#lightbox,#rbView');
   }
   function spotStart(id,x,y,target){
     if(activeId!==null)return;
