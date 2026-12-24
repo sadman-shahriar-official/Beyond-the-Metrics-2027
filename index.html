@@ -28,6 +28,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96x96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-P9K2HFMJ');</script>
+<!-- End Google Tag Manager -->
 <script>
 /* Where a visit starts:
    - A shared deep link (…/#faq, #register, #comp, #card2, …) lands on
@@ -2315,8 +2322,9 @@ footer .footContact .footMail:hover{color:#fff}
    an embedded PDF frame does the same there). So each official
    rulebook is also rendered page-by-page as images under
    assets/rulebooks/pages/ and shown in this full-screen viewer;
-   the original PDF stays one tap away inside ("Open PDF" /
-   download) for its clickable links. No blue tap box: the global
+   the links printed on the pages work here too (transparent
+   hotspots, below), and the original PDF stays one tap away
+   inside ("Open PDF" / download). No blue tap box: the global
    tap-highlight rule above covers every control here. */
 .rbView{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
   background:radial-gradient(ellipse 70% 46% at 50% 0%,rgba(105,8,169,.42),transparent 64%),
@@ -2356,6 +2364,19 @@ footer .footContact .footMail:hover{color:#fff}
   font-size:.88rem;line-height:1.7}
 .rbEnd a{color:var(--la);font-weight:600}
 .rbEnd a:hover{color:#fff}
+/* clickable links printed on the pages: each PDF link annotation is
+   mapped as a transparent hotspot over its page image (percentages
+   of the A4 page, so it tracks zoom and every screen width). No
+   visible box, no tap highlight — only a keyboard focus ring. The
+   ::after quietly widens the tap target a few px around the printed
+   words without painting anything. */
+.rbPageWrap{position:relative;margin:0 auto 16px}
+.rbPageWrap .rbPage{margin:0}
+.rbHot{position:absolute;display:block;background:transparent;border:0;
+  outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rbHot::after{content:"";position:absolute;inset:-5px -6px}
+.rbHot:focus-visible{outline:2px solid rgba(227,207,255,.9);outline-offset:2px;border-radius:3px}
+@media(max-width:640px){.rbPageWrap{margin-bottom:12px}}
 @media(max-width:640px){
   .rbTop{padding-inline:12px;gap:8px}
   .rbTitle{font-size:.94rem}
@@ -2956,13 +2977,100 @@ a,button,summary,label,input,select,textarea{touch-action:manipulation}
 .hero.paused *,.hero.paused *::before,.hero.paused *::after{animation-play-state:paused!important}
 .tkWrap.paused .track{animation-play-state:paused}
 html.docHidden * ,html.docHidden *::before,html.docHidden *::after{animation-play-state:paused!important}
+
+/* ===== mobile menu positioning fix (invisible only) =====
+   Same look, same sizes, same motion as before — only the
+   geometry underneath changes, because the old geometry broke
+   in Facebook's in-app browser on small/old phones: the panel
+   hung off the Menu button with negative left offsets (-22px /
+   -42px) and a 100vw-based width, so it sat shifted left and
+   clipped at the screen edge with the hero showing on the
+   right, and the Segments list expanded with a
+   grid-template-rows 0fr->1fr transition old webviews do not
+   lay out reliably, painting over the Timeline / Season 3 /
+   FAQ rows instead of pushing them down.
+   Now, on mobile only:
+   - the panel is position:fixed at the exact spot it was always
+     designed to occupy (same left edge, same width cap, same
+     top, same height cap at every breakpoint below), anchored
+     to the viewport instead of the button, so no button
+     position, font size or 100vw quirk can push it off-screen;
+     JS re-derives its top/height cap from the real nav bar and
+     the visible viewport when it opens and on resize, landing
+     on those same values in a normal browser;
+   - an invisible tap layer under the nav bar plus a scroll lock
+     keep the page behind from scrolling or taking taps while
+     the menu is open (no dim, nothing new is painted);
+   - the Segments list expands by an explicit pixel height set
+     in JS (then back to auto) with the same .34s curve, which
+     every webview lays out the same way: the rows below are
+     pushed down, never covered.
+   Desktop is untouched. */
+#mBackdrop{display:none}
+@media(max-width:900px){
+  #mBackdrop{display:block;position:fixed;inset:0;z-index:49;
+    background:transparent;visibility:hidden;pointer-events:none}
+  #mBackdrop.on{visibility:visible;pointer-events:auto}
+  html.mMenuOpen,html.mMenuOpen body{overflow:hidden;overscroll-behavior:none}
+  /* 461-900px: designed spot was left:0 under the Menu button
+     (80px from the edge), 284px wide, top 80px, cap 100svh-104px */
+  #mMenu{position:fixed;z-index:51;
+    left:calc(66px + max(14px,env(safe-area-inset-left,0px)));
+    right:calc(12px + env(safe-area-inset-right,0px));
+    width:auto;min-width:0;max-width:284px;
+    top:calc(80px + env(safe-area-inset-top,0px));
+    max-height:calc(100vh - 104px);
+    max-height:calc(100svh - 104px);
+    overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #mMenu::before{display:none}
+  /* Segments expansion: explicit height (JS), never the grid trick */
+  .mSegList{display:block;height:0;overflow:hidden;visibility:hidden;
+    grid-template-rows:none;
+    transition:height .34s cubic-bezier(.16,1,.3,1),visibility 0s linear .34s}
+  .mSegList.o{visibility:visible;
+    transition:height .34s cubic-bezier(.16,1,.3,1),visibility 0s}
+  /* the inset panel keeps its final margin/padding/background at
+     all times (the collapsed height clips it), so its height is
+     stable and measurable before the expansion starts */
+  .mSegInner{margin:10px 0 14px;padding:8px 10px 14px;
+    border:1px solid rgba(227,207,255,.18);border-radius:14px;
+    background:linear-gradient(180deg,rgba(170,11,226,.16),rgba(105,8,169,.10));
+    box-shadow:inset 0 1px 0 rgba(227,207,255,.08)}
+  /* rows can never spill past the panel on a 320px screen or a
+     large system font: the name may shrink, the prize stays put */
+  #mMenu a,#mMenu .mSegBtn{min-width:0}
+  #mMenu a>span{min-width:0}
+  #mMenu .mSegInner a{gap:10px}
+  #mMenu .mSegInner a small{flex:none}
+}
+/* <=460px: designed spot was 28px from the left edge, up to
+   300px wide and never closer than 20px to the right edge */
+@media(max-width:460px){
+  #mMenu{left:calc(20px + max(8px,env(safe-area-inset-left,0px)));
+    right:calc(12px + max(8px,env(safe-area-inset-right,0px)));
+    max-width:300px}
+}
+/* <=400px: the smaller brand mark put that spot at 23px */
+@media(max-width:400px){
+  #mMenu{left:calc(15px + max(8px,env(safe-area-inset-left,0px)));
+    right:calc(17px + max(8px,env(safe-area-inset-right,0px)))}
+}
+@media(max-width:900px) and (prefers-reduced-motion:reduce){
+  .mSegList,.mSegList.o{transition:none}
+}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P9K2HFMJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="glCyan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  .29 .63 .23 0 0  .29 .63 .23 0 0  0 0 0 1 0"/></filter><filter id="glPurple" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".19 .42 .15 0 0  .015 .03 .01 0 0  .25 .54 .2 0 0  0 0 0 1 0"/></filter></defs></svg>
 
 <div id="prog" aria-hidden="true"></div>
 <div id="curR" aria-hidden="true"></div>
+<div id="mBackdrop" aria-hidden="true"></div>
 <nav id="nav" aria-label="Main">
   <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="assets/icon.webp" alt="" width="128" height="127" fetchpriority="high" decoding="async"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
   <div class="dd" id="dd"><button type="button" class="ddb" id="ddb" data-s="comp" aria-haspopup="menu" aria-expanded="false">Segments<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="menu" role="menu"></div></div>
@@ -3371,11 +3479,36 @@ function roundHtml(r){
    (1241x1754, rendered from the official PDFs); the PDF itself is
    only offered inside the viewer. Nothing is preloaded, so the
    rulebooks cost the page nothing until tapped. If a rulebook is
-   ever replaced, re-render its pages and update the page count. */
+   ever replaced, re-render its pages and update the page count.
+
+   links: every link annotation in the PDF, mapped onto the page
+   screenshots so the printed links work right in the viewer —
+   p = page it sits on, x/y/w/h = its rectangle as % of the A4
+   page, go = rulebook page it jumps to, href = external address.
+   (Biz contents number+title pairs are merged into one hotspot.
+   The PitchMetrics PDF carries no link annotations at all, so it
+   has none here; its pages print no link text either.) */
 var RULEBOOKS=[
- {pdf:'assets/rulebooks/bizmetrics-rulebook.pdf',slug:'biz',pages:9},
- {pdf:'assets/rulebooks/admetrics-rulebook.pdf',slug:'ad',pages:9},
- {pdf:'assets/rulebooks/pitchmetrics-rulebook.pdf',slug:'pitch',pages:11},
+ {pdf:'assets/rulebooks/bizmetrics-rulebook.pdf',slug:'biz',pages:9,links:[
+  {p:2,go:3,x:6.388,y:17.328,w:20.422,h:1.811,label:'Event Overview'},
+  {p:2,go:3,x:6.388,y:21.01,w:14.501,h:1.811,label:'Eligibility'},
+  {p:2,go:3,x:6.388,y:24.692,w:17.525,h:1.811,label:'Registration'},
+  {p:2,go:4,x:6.388,y:28.374,w:26.974,h:1.811,label:'Competition Structure'},
+  {p:2,go:5,x:6.388,y:32.056,w:27.352,h:1.811,label:'Submission Guidelines'},
+  {p:2,go:5,x:6.388,y:35.738,w:28.36,h:1.811,label:'Presentation Guidelines'},
+  {p:2,go:6,x:6.388,y:39.42,w:24.958,h:1.811,label:'Assessment Criteria'},
+  {p:2,go:6,x:6.388,y:43.102,w:22.06,h:1.811,label:'Code of Conduct'},
+  {p:2,go:7,x:6.388,y:46.784,w:35.037,h:1.811,label:'Plagiarism and AI Usage Policy'},
+  {p:2,go:7,x:6.388,y:50.466,w:26.722,h:1.811,label:'Disqualification Policy'},
+  {p:2,go:8,x:6.388,y:54.148,w:14.249,h:1.811,label:'Timeline'},
+  {p:2,go:8,x:6.388,y:57.83,w:16.139,h:1.811,label:'Disclaimer'},
+  {p:2,go:9,x:6.388,y:61.512,w:25.21,h:1.811,label:'Contact Information'},
+  {p:9,href:'https://www.facebook.com/beyond.the.metrics',x:25.732,y:46.01,w:16.922,h:1.894,label:'Beyond the Metrics on Facebook'},
+  {p:9,href:'https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform',x:26.437,y:47.904,w:15.23,h:1.894,label:'BizMetrics registration form'}]},
+ {pdf:'assets/rulebooks/admetrics-rulebook.pdf',slug:'ad',pages:9,links:[
+  {p:5,href:'https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform',x:38.232,y:43.655,w:8.063,h:2.138,label:'AdMetrics registration form'},
+  {p:5,href:'https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform',x:39.849,y:84.786,w:6.426,h:2.227,label:'AdMetrics registration form'}]},
+ {pdf:'assets/rulebooks/pitchmetrics-rulebook.pdf',slug:'pitch',pages:11,links:[]},
  null,null];
 var BOOK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>';
 function cardHtml(c,i){
@@ -3597,8 +3730,10 @@ lb.addEventListener('touchcancel',function(){lbDragReset()},{passive:true});
 /* ================= rulebook viewer =================
    Reads the official rulebook inside the page, page by page —
    tapping Rulebook never downloads anything. Pages load lazily
-   as they near the viewport; the original PDF (with its clickable
-   registration / Facebook links) is one tap away in the top bar.
+   as they near the viewport; links printed on the pages are
+   transparent hotspots (RULEBOOKS links) — external ones open in
+   a new tab, Biz contents jumps glide to that page — and the
+   original PDF is one tap away in the top bar.
 
    Back behaves like the cross here, the same way it already does
    for the Season 3 champion photos above, and only in the phone
@@ -3645,14 +3780,22 @@ function rbOpenFn(i,btn){
   rbDl.setAttribute('aria-label','Download the '+C[i].n+' rulebook PDF');
   var html='';
   for(var n=1;n<=book.pages;n++){
-    html+='<img class="rbPage" src="assets/rulebooks/pages/'+book.slug+'-'+rbPad(n)+'.webp"'
+    html+='<div class="rbPageWrap"><img class="rbPage" src="assets/rulebooks/pages/'+book.slug+'-'+rbPad(n)+'.webp"'
       +' width="1241" height="1754" alt="'+C[i].n+' rulebook, page '+n+' of '+book.pages+'"'
       +(n===1?' fetchpriority="high"':' loading="lazy" fetchpriority="low"')+' decoding="async">';
+    (book.links||[]).forEach(function(l){
+      if(l.p!==n)return;
+      var style='left:'+l.x+'%;top:'+l.y+'%;width:'+l.w+'%;height:'+l.h+'%';
+      html+=l.href
+        ? '<a class="rbHot" style="'+style+'" href="'+l.href+'" target="_blank" rel="noopener" aria-label="'+l.label+' (opens in a new tab)"></a>'
+        : '<a class="rbHot" style="'+style+'" href="#" data-rbgo="'+l.go+'" aria-label="Go to '+l.label+', page '+l.go+'"></a>';
+    });
+    html+='</div>';
   }
   rbPages.innerHTML=html;
   rbEnd.innerHTML='End of the '+C[i].n+' rulebook.<br>'
     +'<a href="'+book.pdf+'" target="_blank" rel="noopener">Open the PDF</a>'
-    +' for its clickable links, or <a href="'+book.pdf+'" download>download it</a>.';
+    +' or <a href="'+book.pdf+'" download>download it</a>.';
   rbView.classList.remove('zoomed');
   rbZoom.setAttribute('aria-pressed','false');
   rbZoom.setAttribute('aria-label','Zoom in');
@@ -3703,11 +3846,23 @@ rbScroll.addEventListener('scroll',function(){
   if(rbTick)return;rbTick=true;
   requestAnimationFrame(function(){rbTick=false;rbSetCount()});
 },{passive:true});
+/* internal hotspots (Biz contents): glide to that page inside the
+   viewer — no history entry, so Back still closes the rulebook */
+rbPages.addEventListener('click',function(e){
+  var a=e.target.closest?e.target.closest('[data-rbgo]'):null;
+  if(!a)return;
+  e.preventDefault();
+  var page=rbPages.children[+a.getAttribute('data-rbgo')-1];
+  if(page)rbScroll.scrollTo({top:rbScroll.scrollTop
+    +page.getBoundingClientRect().top-rbScroll.getBoundingClientRect().top-6,
+    behavior:RM?'auto':'smooth'});
+  buzz(6);
+});
 document.addEventListener('keydown',function(e){
   if(rbView.hidden)return;
   if(e.key==='Escape')rbCloseFn();
   else if(e.key==='Tab'){
-    var f=[$('#rbClose'),rbZoom,rbOpen,rbDl,rbScroll],cur=f.indexOf(document.activeElement);
+    var f=[$('#rbClose'),rbZoom,rbOpen,rbDl,rbScroll].concat($$('.rbHot',rbPages)),cur=f.indexOf(document.activeElement);
     e.preventDefault();
     f[(cur+(e.shiftKey?-1:1)+f.length)%f.length].focus();
   }
@@ -4071,10 +4226,57 @@ syncSelectionUI();
    the inline links. Only one of the two is ever rendered. */
 var dd=$('#dd'),ddb=$('#ddb'),navEl=$('#nav'),
     mdd=$('#mdd'),mddb=$('#mddb'),mSegBtn=$('#mSegBtn'),mSegList=$('#mSegList'),
-    mMenu=$('#mMenu'),mThumb=$('#mScrollThumb');
+    mMenu=$('#mMenu'),mThumb=$('#mScrollThumb'),mBackdrop=$('#mBackdrop');
 var ddPinned=false,ddCloseT=null,ddNoFocusOpen=false;
 function setDD(o){dd.classList.toggle('o',o);ddb.setAttribute('aria-expanded',o)}
-function setSeg(o){mSegList.classList.toggle('o',o);mSegBtn.setAttribute('aria-expanded',o);syncMThumbSoon()}
+/* Segments expansion by explicit pixel height, then back to auto:
+   the old grid-template-rows 0fr->1fr transition is not laid out
+   reliably by older in-app webviews (Facebook on small phones),
+   where the segment list painted over the rows below it instead
+   of pushing them down. A measured height pushes them in every
+   browser, mid-animation taps included. */
+var segAnimT=null;
+function setSeg(o,instant){
+  mSegBtn.setAttribute('aria-expanded',o);
+  clearTimeout(segAnimT);
+  if(instant||RM){
+    mSegList.classList.toggle('o',o);
+    mSegList.style.height=o?'auto':'0px';
+    syncMThumbSoon();return;
+  }
+  if(o){
+    mSegList.classList.add('o');
+    mSegList.style.height='auto';
+    var h=mSegList.scrollHeight;
+    mSegList.style.height='0px';
+    void mSegList.offsetHeight; /* commit the start height */
+    mSegList.style.height=h+'px';
+    segAnimT=setTimeout(function(){
+      if(mSegList.classList.contains('o'))mSegList.style.height='auto';
+      syncMThumb();
+    },370);
+  }else{
+    var cur=mSegList.getBoundingClientRect().height;
+    mSegList.style.height=cur+'px';
+    void mSegList.offsetHeight;
+    mSegList.classList.remove('o');
+    mSegList.style.height='0px';
+  }
+  syncMThumbSoon();
+}
+/* the mobile panel is fixed to the viewport (CSS anchors both
+   side edges); its top and height cap come from the real nav bar
+   and the visible viewport, so in-app browser chrome showing or
+   hiding can never clip it or leave it floating over the hero */
+function placeMMenu(){
+  if(!mqMobile.matches)return;
+  /* +6 / -24 land exactly on the designed top (80px) and height
+     cap (100svh - 104px) in a normal browser */
+  var top=Math.round(navEl.getBoundingClientRect().bottom)+6;
+  var vh=(window.visualViewport&&visualViewport.height)||window.innerHeight;
+  mMenu.style.top=top+'px';
+  mMenu.style.maxHeight=Math.max(180,Math.round(vh-top-24))+'px';
+}
 /* custom mobile-menu scrollbar thumb (native bar hidden in CSS):
    short fixed height, inset 30px from the panel's top/bottom so
    it stays clear of the rounded corners, and centred in the
@@ -4085,16 +4287,17 @@ function setSeg(o){mSegList.classList.toggle('o',o);mSegBtn.setAttribute('aria-e
    reserved space is small enough that the menu stays even.
    Shown only while the
    open menu actually scrolls */
-var mThumbX=null,mThumbKey='';
+var mThumbKey='';
 function syncMThumb(){
-  if(!mdd.classList.contains('o')){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');mThumbX=null;mThumbKey='';return}
+  if(!mdd.classList.contains('o')){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');mThumbKey='';return}
   var sh=mMenu.scrollHeight,ch=mMenu.clientHeight;
   if(sh<=ch+1){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');mThumbKey='';return}
-  /* x geometry cannot change while the panel expands, so it is
-     measured once per opening instead of on every animation
-     frame (each offset read forced a layout in webviews) */
-  if(mThumbX===null)mThumbX=mMenu.offsetLeft+mMenu.offsetWidth-9.5;
-  var key=sh+'/'+ch+'/'+Math.round(mMenu.scrollTop);
+  /* the panel is fixed to the viewport while the thumb is
+     positioned inside the Menu button's box, so its spot is
+     derived from both rectangles — same final position as
+     before, whatever the panel's anchoring */
+  var mr=mMenu.getBoundingClientRect(),dr=mdd.getBoundingClientRect();
+  var key=sh+'/'+ch+'/'+Math.round(mMenu.scrollTop)+'/'+Math.round(mr.top)+'/'+Math.round(mr.right);
   if(key===mThumbKey)return;
   mThumbKey=key;
   mMenu.classList.add('mScroll');
@@ -4106,8 +4309,8 @@ function syncMThumb(){
   mThumb.style.height=th+'px';
   /* 4px-wide thumb centred in the 15px gutter: 5.5px free on
      each side (content edge at 15px, panel edge at 0) */
-  mThumb.style.left=mThumbX+'px';
-  mThumb.style.top=(mMenu.offsetTop+inset+track*p)+'px';
+  mThumb.style.left=(mr.right-dr.left-9.5)+'px';
+  mThumb.style.top=(mr.top-dr.top+inset+track*p)+'px';
   mThumb.classList.add('on');
 }
 /* the Segments accordion animates the panel height for ~.34s:
@@ -4120,7 +4323,14 @@ function syncMThumbSoon(){
   });
 }
 mMenu.addEventListener('scroll',syncMThumb,{passive:true});
-addEventListener('resize',function(){mThumbX=null;mThumbKey='';syncMThumb()});
+addEventListener('resize',function(){
+  mThumbKey='';
+  if(mdd.classList.contains('o'))placeMMenu();
+  syncMThumb();
+});
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){
+  if(mdd.classList.contains('o')){placeMMenu();syncMThumb()}
+});
 /* the mobile menu never shows a "selected" item: clear any active
    marking (and the tapped item's lingering focus) whenever it
    closes or reopens, so it always comes back clean */
@@ -4134,9 +4344,25 @@ function clearMMenuSel(){
 function setMDD(o){
   clearMMenuSel();
   mdd.classList.toggle('o',o);mddb.setAttribute('aria-expanded',o);
-  if(!o)setSeg(false); /* reopening starts at the top level again */
+  /* invisible tap layer + scroll lock while open: the page
+     behind can neither scroll nor take the tap that was meant
+     to close the menu, in any webview */
+  document.documentElement.classList.toggle('mMenuOpen',o);
+  if(mBackdrop)mBackdrop.classList.toggle('on',o);
+  if(o)placeMMenu();
+  else setSeg(false,true); /* reopening starts at the top level again */
   syncMThumbSoon();
 }
+if(mBackdrop){
+  mBackdrop.addEventListener('click',function(){setMDD(false)});
+  /* a finger drag on the layer must not scroll the page behind */
+  mBackdrop.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+}
+/* tapping the logo or Register with the menu open closes it
+   first, so the scroll lock never fights the trip */
+$$('#nav .brand,#nav a.go').forEach(function(a){
+  a.addEventListener('click',function(){if(mdd.classList.contains('o'))setMDD(false)});
+});
 function openDD(){clearTimeout(ddCloseT);setDD(true)}
 function scheduleDDClose(){
   if(ddPinned)return;
