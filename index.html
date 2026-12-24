@@ -180,7 +180,7 @@ nav a.nl.on{background:rgba(170,11,226,.32)}
 .dd.o>.ddb .chev{transform:rotate(180deg)}
 .menu{display:none;position:absolute;top:calc(100% + 14px);left:0;min-width:238px;padding:8px;background:rgba(26,4,51,.97);border:1px solid var(--line);border-radius:18px;transform-origin:top left;box-shadow:0 30px 60px -20px rgba(0,0,0,.85)}
 .dd.o .menu{display:block;animation:menuIn .32s cubic-bezier(.2,.9,.3,1.3)}
-@keyframes menuIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes menuIn{from{opacity:0;transform:translate3d(0,10px,0) scale(.96)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 .menu a{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 14px;border-radius:12px;color:#fff;text-decoration:none;font-weight:500;min-height:44px;transition:background .18s,transform .18s}
 .menu a small{color:var(--la);font-family:Montserrat,sans-serif;font-weight:600;font-size:.72rem}
 .menu a:hover{background:rgba(170,11,226,.25);transform:translateX(4px)}
@@ -3059,6 +3059,61 @@ html.docHidden * ,html.docHidden *::before,html.docHidden *::after{animation-pla
 @media(max-width:900px) and (prefers-reduced-motion:reduce){
   .mSegList,.mSegList.o{transition:none}
 }
+
+/* ===== Facebook in-app stutter fix (invisible only) =====
+   Same look, same sizes, same motion timing — only the work
+   underneath changes. Tapping Menu / Segments repeatedly in
+   Facebook's webview made the whole screen stutter and shift
+   left-right, with menu text clipping and the hero moving.
+   Four things were feeding that, and each is removed here:
+   1. Opening the menu toggled overflow:hidden on <html> and
+      <body>. That replaced overflow-x:clip, turned the root
+      into a scroll box and, in the webview, changed the
+      layout viewport / scrollbar width on every tap — so the
+      fixed nav, the fixed panel and every 100vw-sized hero
+      piece jumped sideways together, then jumped back on
+      close. The root overflow now never changes: the page
+      behind is held by the invisible tap layer (touchmove /
+      wheel are prevented there), overscroll-behavior, and
+      touch-action on the nav bar while the menu is open.
+   2. When the open menu became scrollable, a gutter for the
+      custom scrollbar thumb was animated in as padding-right
+      (8px -> 14px over .34s), so every menu row and prize
+      slid left while Segments expanded, then slid back on
+      the next open. The padding is now constant; the thumb
+      sits over the rows' right edge padding, clear of text.
+   3. The decorative loops behind the panel (aurora, bars,
+      orbit dial, ticker, Register edge-light, scroll cue)
+      kept repainting — including through the hero dock's
+      backdrop blur — while the panel animated its height.
+      They now hold still only while the menu is open, the
+      same pause already used during a nav scroll trip, and
+      resume exactly where they left off on close. The logo
+      glitch already never starts while a dropdown is open.
+   4. Double-tap zoom: touch-action:manipulation only sat on
+      links/buttons, so rapid taps landing on the panel or
+      hero between rows could still zoom/pan the webview.
+      It now covers the root, nav, panel and hero (pinch
+      zoom and scrolling are untouched), and the panel
+      itself only ever pans vertically. */
+html{touch-action:manipulation}
+nav,.hero,#mBackdrop{touch-action:manipulation}
+html.mMenuOpen,html.mMenuOpen body{overscroll-behavior:none}
+html.mMenuOpen nav{touch-action:none}
+html.mMenuOpen .aurora i,html.mMenuOpen #bars i,html.mMenuOpen #dataOrbit i,
+html.mMenuOpen #dataOrbit .ring,html.mMenuOpen #glow i,html.mMenuOpen #glow::before,
+html.mMenuOpen #glow::after,html.mMenuOpen .tk .track,html.mMenuOpen .regFx i,
+html.mMenuOpen .regFx b,html.mMenuOpen nav.regGlow a.go::after,
+html.mMenuOpen .scrollcue i,html.mMenuOpen .regSide .loopSm,
+html.mMenuOpen .eyebrow i{animation-play-state:paused!important}
+@media(max-width:900px){
+  /* the scroll lock above replaces the old root-overflow
+     toggle in the positioning fix; geometry is untouched */
+  html.mMenuOpen,html.mMenuOpen body{overflow:visible;overflow-x:clip}
+  #mMenu{isolation:isolate;overflow-anchor:none;touch-action:pan-y;
+    transition:none}
+  #mMenu.mScroll{padding-right:8px}
+}
 </style>
 </head>
 <body>
@@ -4226,6 +4281,7 @@ syncSelectionUI();
    the inline links. Only one of the two is ever rendered. */
 var dd=$('#dd'),ddb=$('#ddb'),navEl=$('#nav'),
     mdd=$('#mdd'),mddb=$('#mddb'),mSegBtn=$('#mSegBtn'),mSegList=$('#mSegList'),
+    mSegInner=$('#mSegInner'),
     mMenu=$('#mMenu'),mThumb=$('#mScrollThumb'),mBackdrop=$('#mBackdrop');
 var ddPinned=false,ddCloseT=null,ddNoFocusOpen=false;
 function setDD(o){dd.classList.toggle('o',o);ddb.setAttribute('aria-expanded',o)}
@@ -4239,17 +4295,24 @@ var segAnimT=null;
 function setSeg(o,instant){
   mSegBtn.setAttribute('aria-expanded',o);
   clearTimeout(segAnimT);
+  mThumb.classList.remove('on');
   if(instant||RM){
     mSegList.classList.toggle('o',o);
     mSegList.style.height=o?'auto':'0px';
     syncMThumbSoon();return;
   }
+  /* the thumb (hidden above) returns, correctly placed,
+     once the height settles (syncMThumbSoon) — it is
+     positioned outside the panel, so a stale spot would
+     poke past the panel's edge mid-collapse */
   if(o){
+    /* measure the inset panel directly (its layout height is
+       the same clipped or not, plus its 10px/14px margins):
+       the old auto -> 0 -> px dance forced two full layouts
+       and briefly made the panel full-height in the same
+       tap, which the webview could paint as a lurch */
+    var h=mSegInner.offsetHeight+24;
     mSegList.classList.add('o');
-    mSegList.style.height='auto';
-    var h=mSegList.scrollHeight;
-    mSegList.style.height='0px';
-    void mSegList.offsetHeight; /* commit the start height */
     mSegList.style.height=h+'px';
     segAnimT=setTimeout(function(){
       if(mSegList.classList.contains('o'))mSegList.style.height='auto';
@@ -4265,72 +4328,85 @@ function setSeg(o,instant){
   syncMThumbSoon();
 }
 /* the mobile panel is fixed to the viewport (CSS anchors both
-   side edges); its top and height cap come from the real nav bar
-   and the visible viewport, so in-app browser chrome showing or
-   hiding can never clip it or leave it floating over the hero */
+   side edges and caps its height at 100svh - 104px, the small
+   viewport, so in-app chrome can never clip it). Only its top
+   is derived here, from the real nav bar. The height cap is
+   deliberately NOT re-derived from visualViewport.height any
+   more: that value jumps as Facebook's chrome shows/hides
+   around a tap, and writing it back as max-height made the
+   open panel grow/shrink mid-animation — the lurch. svh is
+   stable through all of that, so the panel geometry now
+   cannot move while it is open. */
 function placeMMenu(){
   if(!mqMobile.matches)return;
-  /* +6 / -24 land exactly on the designed top (80px) and height
-     cap (100svh - 104px) in a normal browser */
+  /* +6 lands exactly on the designed top (80px) in a normal
+     browser */
   var top=Math.round(navEl.getBoundingClientRect().bottom)+6;
-  var vh=(window.visualViewport&&visualViewport.height)||window.innerHeight;
-  mMenu.style.top=top+'px';
-  mMenu.style.maxHeight=Math.max(180,Math.round(vh-top-24))+'px';
+  if(mMenu.style.top!==top+'px')mMenu.style.top=top+'px';
+  if(mMenu.style.maxHeight)mMenu.style.maxHeight='';
 }
 /* custom mobile-menu scrollbar thumb (native bar hidden in CSS):
    short fixed height, inset 30px from the panel's top/bottom so
-   it stays clear of the rounded corners, and centred in the
-   slim free gutter between the menu content and the panel's
-   right edge (.mScroll reserves that gutter in CSS): equal
-   5.5px of free space on the thumb's left and right, so it
-   never looks stuck to the content or to the edge, and the
-   reserved space is small enough that the menu stays even.
-   Shown only while the
-   open menu actually scrolls */
-var mThumbKey='';
+   it stays clear of the rounded corners, sitting in the panel's
+   right edge padding, clear of the row text. Shown only while
+   the open menu actually scrolls.
+
+   Geometry is measured once, when the panel height has
+   settled, and cached: scrolling the panel then only moves
+   the thumb from the cache. The old code re-measured
+   (scrollHeight + two bounding rects, forcing layout) on
+   every animation frame for 460ms after every Menu/Segments
+   tap — and rapid taps stacked several of those loops at
+   once — which is exactly the frame-by-frame stutter seen
+   in Facebook's webview. */
+var mThumbGeo=null,mThumbT=null;
+function moveMThumb(){
+  if(!mThumbGeo||!mdd.classList.contains('o'))return;
+  var g=mThumbGeo,p=g.max?mMenu.scrollTop/g.max:0;
+  p=Math.max(0,Math.min(1,p));
+  mThumb.style.top=(g.top+g.inset+g.track*p)+'px';
+}
 function syncMThumb(){
-  if(!mdd.classList.contains('o')){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');mThumbKey='';return}
+  mThumbGeo=null;
+  if(!mdd.classList.contains('o')){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');return}
   var sh=mMenu.scrollHeight,ch=mMenu.clientHeight;
-  if(sh<=ch+1){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');mThumbKey='';return}
+  if(sh<=ch+1){mThumb.classList.remove('on');mMenu.classList.remove('mScroll');return}
   /* the panel is fixed to the viewport while the thumb is
      positioned inside the Menu button's box, so its spot is
      derived from both rectangles — same final position as
      before, whatever the panel's anchoring */
   var mr=mMenu.getBoundingClientRect(),dr=mdd.getBoundingClientRect();
-  var key=sh+'/'+ch+'/'+Math.round(mMenu.scrollTop)+'/'+Math.round(mr.top)+'/'+Math.round(mr.right);
-  if(key===mThumbKey)return;
-  mThumbKey=key;
   mMenu.classList.add('mScroll');
   var inset=Math.min(30,Math.max(18,ch*.12));
   var th=Math.min(54,Math.max(30,ch-inset*2-8));
-  var track=Math.max(0,ch-inset*2-th);
-  var max=sh-ch,p=max?mMenu.scrollTop/max:0;
-  p=Math.max(0,Math.min(1,p));
+  mThumbGeo={max:sh-ch,inset:inset,
+    track:Math.max(0,ch-inset*2-th),top:mr.top-dr.top};
   mThumb.style.height=th+'px';
-  /* 4px-wide thumb centred in the 15px gutter: 5.5px free on
-     each side (content edge at 15px, panel edge at 0) */
+  /* 4px-wide thumb with 5.5px of free space to the panel's
+     right edge, over the rows' edge padding */
   mThumb.style.left=(mr.right-dr.left-9.5)+'px';
-  mThumb.style.top=(mr.top-dr.top+inset+track*p)+'px';
+  moveMThumb();
   mThumb.classList.add('on');
 }
-/* the Segments accordion animates the panel height for ~.34s:
-   keep the thumb glued to it through the transition */
+/* one settled sync after the .34s height animation (or the
+   .32s menu entrance), never a per-frame polling loop;
+   rapid taps simply re-arm the same single timer */
 function syncMThumbSoon(){
-  var t0=performance.now();
-  requestAnimationFrame(function fr(t){
-    syncMThumb();
-    if(t-t0<460)requestAnimationFrame(fr);
-  });
+  clearTimeout(mThumbT);
+  mThumbT=setTimeout(syncMThumb,RM?0:380);
 }
-mMenu.addEventListener('scroll',syncMThumb,{passive:true});
-addEventListener('resize',function(){
-  mThumbKey='';
-  if(mdd.classList.contains('o'))placeMMenu();
-  syncMThumb();
-});
-if(window.visualViewport)visualViewport.addEventListener('resize',function(){
-  if(mdd.classList.contains('o')){placeMMenu();syncMThumb()}
-});
+mMenu.addEventListener('scroll',moveMThumb,{passive:true});
+/* only a width change (rotation, breakpoint crossing) can
+   move the fixed panel; height-only resizes are the in-app
+   chrome showing/hiding and must not touch its geometry */
+var mMenuW=innerWidth;
+function mMenuResize(){
+  if(innerWidth===mMenuW)return;
+  mMenuW=innerWidth;
+  if(mdd.classList.contains('o')){placeMMenu();syncMThumbSoon()}
+}
+addEventListener('resize',mMenuResize);
+if(window.visualViewport)visualViewport.addEventListener('resize',mMenuResize);
 /* the mobile menu never shows a "selected" item: clear any active
    marking (and the tapped item's lingering focus) whenever it
    closes or reopens, so it always comes back clean */
@@ -4344,19 +4420,29 @@ function clearMMenuSel(){
 function setMDD(o){
   clearMMenuSel();
   mdd.classList.toggle('o',o);mddb.setAttribute('aria-expanded',o);
-  /* invisible tap layer + scroll lock while open: the page
-     behind can neither scroll nor take the tap that was meant
-     to close the menu, in any webview */
+  /* invisible tap layer while open: the page behind can
+     neither scroll nor take the tap that was meant to close
+     the menu, in any webview — without toggling the root
+     overflow, which shifted the whole screen (see the
+     stutter fix at the end of the stylesheet) */
   document.documentElement.classList.toggle('mMenuOpen',o);
   if(mBackdrop)mBackdrop.classList.toggle('on',o);
   if(o)placeMMenu();
-  else setSeg(false,true); /* reopening starts at the top level again */
+  else{
+    /* thumb and its gutter class go immediately, not after
+       the settled sync; reopening starts at the top level */
+    mThumb.classList.remove('on');mMenu.classList.remove('mScroll');
+    mThumbGeo=null;
+    setSeg(false,true);
+  }
   syncMThumbSoon();
 }
 if(mBackdrop){
   mBackdrop.addEventListener('click',function(){setMDD(false)});
-  /* a finger drag on the layer must not scroll the page behind */
+  /* a finger drag or wheel on the layer must not scroll the
+     page behind */
   mBackdrop.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+  mBackdrop.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});
 }
 /* tapping the logo or Register with the menu open closes it
    first, so the scroll lock never fights the trip */
