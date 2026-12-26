@@ -28,11 +28,32 @@
 <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96x96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192x192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-<!-- Google Tag Manager -->
+<!-- Critical resources first: the hero lockup is the LCP element, and
+     these four font files are the only ones the first screen uses.
+     Everything below the fold stays lazy/low priority. -->
+<link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-500.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-600.woff2" crossorigin>
+<link rel="dns-prefetch" href="https://www.googletagmanager.com">
+<link rel="dns-prefetch" href="https://docs.google.com">
+<!-- Google Tag Manager: the dataLayer start event is stamped now, but
+     the third-party script itself loads only after the page has
+     loaded and the browser is idle, on first tap/keypress,
+     or after 3s at the latest, so it never
+     competes with the hero image, fonts or first interaction. -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+new Date().getTime(),event:'gtm.js'});var done=false;
+function load(){if(done)return;done=true;var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f)}
+function idle(){if('requestIdleCallback' in w)w.requestIdleCallback(load,{timeout:2000});else setTimeout(load,200)}
+if(d.readyState==='complete')idle();else w.addEventListener('load',idle);
+['pointerdown','keydown','touchstart'].forEach(function(ev){
+  w.addEventListener(ev,load,{once:true,passive:true});
+});
+setTimeout(load,3000);
 })(window,document,'script','dataLayer','GTM-P9K2HFMJ');</script>
 <!-- End Google Tag Manager -->
 <script>
@@ -100,10 +121,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   });
 })();
 </script>
-<link rel="preload" as="image" href="assets/logo.webp" fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-600.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-500.woff2" crossorigin>
 <style>
 /* Fonts: Montserrat SemiBold (display), Poppins (body), Noto Sans Bengali (\u09f3).
    Self-hosted copies in assets/fonts so headings never fall back to a
@@ -133,7 +150,7 @@ html.navScrolling{scroll-behavior:auto}
 html.navScrolling .aurora i,html.navScrolling #bars i,html.navScrolling #dataOrbit i,
 html.navScrolling #dataOrbit .ring,html.navScrolling #glow i,html.navScrolling #glow::before,
 html.navScrolling #glow::after,html.navScrolling .tk .track,html.navScrolling .regFx i,
-html.navScrolling .regFx b,html.navScrolling nav.regGlow a.go::after,
+html.navScrolling .regFx b,html.navScrolling nav.regGlow a.go::after,html.navScrolling .heroReg::after,
 html.navScrolling .scrollcue i,html.navScrolling .regSide .loopSm{animation-play-state:paused!important}
 body{font:400 17px/1.6 Poppins,'Noto Sans Bengali',Helvetica,Arial,sans-serif;color:#fff;overflow-x:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 ::selection{background:var(--vi);color:#fff}
@@ -2169,6 +2186,61 @@ html.lite nav.regGlow a.go::after{animation:none;opacity:.65}
   nav a.go:active{transform:none}
 }
 @media print{.regFx{display:none!important}}
+/* Hero Register: the same spotlight as the scrolled header
+   Register, always on, all platforms/formats. The wrapper holds
+   the fx layers (the button's own overflow:hidden would clip the
+   halo/echoes/sparkles) and carries the magnetic move, so glow
+   and pill travel together. Pill fill moves to ::before so the
+   sheen crosses the pill face exactly like the header. */
+.heroReg{position:relative;display:inline-flex;isolation:isolate;border-radius:999px}
+.heroReg .btn{position:relative;z-index:0;background:transparent;isolation:isolate;
+  box-shadow:0 0 0 1px rgba(255,255,255,.30),
+    0 0 10px rgba(195,15,254,.20),
+    0 5px 14px -6px rgba(170,11,226,.50),
+    inset 0 1px 0 rgba(255,255,255,.28)}
+.heroReg .btn::before{content:"";position:absolute;inset:0;z-index:-1;
+  border-radius:999px;background:linear-gradient(120deg,var(--vi),#6908A9)}
+.heroReg .btn:disabled{background:var(--gr)}
+.heroReg .btn:disabled::before{opacity:0}
+.heroReg .regLbl{text-shadow:0 0 6px rgba(255,255,255,.35)}
+.heroReg .regFx{opacity:1;z-index:1}
+.heroReg::after{content:"";display:block;position:absolute;inset:0;
+  z-index:2;border-radius:999px;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--rfA),
+    transparent 0deg,rgba(195,15,254,.85) 38deg,
+    rgba(255,255,255,.95) 58deg,rgba(0,229,255,.80) 78deg,
+    transparent 118deg,transparent 180deg,
+    rgba(0,229,255,.50) 218deg,rgba(255,255,255,.65) 238deg,
+    rgba(195,15,254,.55) 258deg,transparent 298deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;opacity:.9;animation:rfEdge 3.8s linear infinite}
+.heroReg .rfHalo{animation:rfHaloPulse 2.6s ease-in-out infinite}
+.heroReg .rfW{animation:rfEchoW 2.3s cubic-bezier(.16,1,.3,1) infinite}
+.heroReg .rfP{animation:rfEchoP 2.3s cubic-bezier(.16,1,.3,1) .07s infinite}
+.heroReg .rfC{animation:rfEchoC 2.3s cubic-bezier(.16,1,.3,1) .14s infinite}
+.heroReg .rfSheen b{animation:rfSheenSweep 2.9s ease-in-out infinite}
+.heroReg .rfSpark{animation:rfTwinkle 1.9s ease-in-out infinite}
+.heroReg .rfSpark.s2{animation-delay:.45s}
+.heroReg .rfSpark.s3{animation-delay:.9s}
+.heroReg .rfSpark.s4{animation-delay:1.35s}
+@media(hover:hover) and (pointer:fine){
+  .heroReg:hover .btn{box-shadow:0 0 0 1px rgba(255,255,255,.45),
+    0 0 14px rgba(195,15,254,.28),
+    0 6px 16px -6px rgba(170,11,226,.55),
+    inset 0 1px 0 rgba(255,255,255,.36)}
+}
+html.lite .heroReg .rfSpark,html.lite .heroReg .rfP,
+html.lite .heroReg .rfC,html.lite .heroReg .rfSheen{display:none}
+html.lite .heroReg .rfHalo,html.lite .heroReg .rfW{animation-duration:3.4s}
+html.lite .heroReg::after{animation:none;opacity:.65}
+@media(prefers-reduced-motion:reduce){
+  .heroReg .regFx i{animation:none!important}
+  .heroReg .rfHalo{opacity:.55}
+  .heroReg::after{animation:none;opacity:.60}
+  .heroReg .rfRing,.heroReg .rfSpark,.heroReg .rfSheen{display:none}
+}
+@media print{.heroReg::after{display:none!important}}
 
 /* ===== go-live polish pass =====
    1. No blue/grey tap box anywhere, ever: tap highlight is
@@ -3109,7 +3181,7 @@ html.mMenuOpen nav{touch-action:none}
 html.mMenuOpen .aurora i,html.mMenuOpen #bars i,html.mMenuOpen #dataOrbit i,
 html.mMenuOpen #dataOrbit .ring,html.mMenuOpen #glow i,html.mMenuOpen #glow::before,
 html.mMenuOpen #glow::after,html.mMenuOpen .tk .track,html.mMenuOpen .regFx i,
-html.mMenuOpen .regFx b,html.mMenuOpen nav.regGlow a.go::after,
+html.mMenuOpen .regFx b,html.mMenuOpen nav.regGlow a.go::after,html.mMenuOpen .heroReg::after,
 html.mMenuOpen .scrollcue i,html.mMenuOpen .regSide .loopSm,
 html.mMenuOpen .eyebrow i{animation-play-state:paused!important}
 @media(max-width:900px){
@@ -3133,7 +3205,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="curR" aria-hidden="true"></div>
 <div id="mBackdrop" aria-hidden="true"></div>
 <nav id="nav" aria-label="Main">
-  <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="assets/icon.webp" alt="" width="128" height="127" fetchpriority="high" decoding="async"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
+  <a class="brand" href="#top" aria-label="Beyond the Metrics, back to top"><img src="assets/icon.webp" alt="" width="128" height="127" decoding="async"><span>BEYOND THE METRICS<small>SEASON 4 · 2027</small></span></a>
   <div class="dd" id="dd"><button type="button" class="ddb" id="ddb" data-s="comp" aria-haspopup="menu" aria-expanded="false">Segments<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="menu" role="menu"></div></div>
   <div class="dd mdd" id="mdd"><button type="button" class="ddb" id="mddb" aria-haspopup="menu" aria-expanded="false" aria-controls="mMenu"><span class="mBars" aria-hidden="true"><i></i><i></i><i></i></span>Menu<span class="chev" aria-hidden="true">▼</span></button><div class="menu" id="mMenu" role="menu">
     <button type="button" class="mSegBtn" id="mSegBtn" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mSegList" data-s="comp"><span>Segments</span><span class="chev" aria-hidden="true">▼</span></button>
@@ -3160,7 +3232,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1 class="logo rise" style="--dl:.16s"><img fetchpriority="high" decoding="async" src="assets/logo.webp" alt="Beyond the Metrics 2027, Season 4" width="1450" height="500"></h1>
     <p class="sub rise" style="--dl:.32s"><span class="subA">Five competitions. One grand finale at</span> <span class="subB"><b>IUT</b> on <b>22 January 2027</b>.</span></p>
     <div class="cta rise" style="--dl:.46s">
-      <button class="btn reg magnetic" data-go type="button"><span class="regLbl">Register</span></button>
+      <span class="heroReg magnetic"><span class="regFx" aria-hidden="true"><i class="rfHalo"></i><i class="rfRing rfP"></i><i class="rfRing rfC"></i><i class="rfRing rfW"></i><i class="rfSheen"><b></b></i><i class="rfSpark s1"></i><i class="rfSpark s2"></i><i class="rfSpark s3"></i><i class="rfSpark s4"></i></span><button class="btn reg" data-go type="button"><span class="regLbl">Register</span></button></span>
       <a class="btn g magnetic" href="#comp">See competitions</a>
       <p class="count" id="count" aria-live="off"><span class="chHead"><span class="chLbl"><span class="chR1"><i class="chDot" aria-hidden="true"></i><span id="countLblA">Registration</span></span><span class="chR2" id="countLblB">closes <em>in</em></span></span><span class="chDate" id="countDate" aria-hidden="true">31 DEC</span></span><i class="chDiv" aria-hidden="true"></i><b id="countVal">—</b><i class="chGlass" aria-hidden="true"><i class="chSheen"></i></i><i class="chRail" aria-hidden="true"><i id="chRailFill"></i></i></p>
     </div>
@@ -3208,36 +3280,36 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="champWall">
     <figure class="champ champHero rv">
       <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: Season 3 champions together at the grand finale">
-        <img src="assets/champions/season3-champions-group.webp" alt="Season 3 champions together on stage at the grand finale, confetti falling" width="1600" height="1046" loading="lazy" decoding="async">
+        <img src="assets/champions/season3-champions-group.webp" alt="Season 3 champions together on stage at the grand finale, confetti falling" width="1600" height="1046" loading="lazy" fetchpriority="low" decoding="async">
       </button>
     </figure>
     <div class="champRow champSquares">
       <figure class="champ champBiz rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: BizMetrics Season 3 champion">
-          <img src="assets/champions/bizmetrics-s3-champion.webp" alt="BizMetrics Season 3 champion team holding their trophy and cheque on stage" width="880" height="880" loading="lazy" decoding="async">
+          <img src="assets/champions/bizmetrics-s3-champion.webp" alt="BizMetrics Season 3 champion team holding their trophy and cheque on stage" width="880" height="880" loading="lazy" fetchpriority="low" decoding="async">
         </button>
       </figure>
       <figure class="champ rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: AdMetrics Season 3 champion">
-          <img src="assets/champions/admetrics-s3-champion.webp" alt="AdMetrics Season 3 champion team holding their trophy and cheque on stage" width="880" height="880" loading="lazy" decoding="async">
+          <img src="assets/champions/admetrics-s3-champion.webp" alt="AdMetrics Season 3 champion team holding their trophy and cheque on stage" width="880" height="880" loading="lazy" fetchpriority="low" decoding="async">
         </button>
       </figure>
       <figure class="champ rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: PitchMetrics Season 3 champion">
-          <img src="assets/champions/pitchmetrics-s3-champion.webp" alt="PitchMetrics Season 3 champion holding the trophy and cheque on stage" width="880" height="880" loading="lazy" decoding="async">
+          <img src="assets/champions/pitchmetrics-s3-champion.webp" alt="PitchMetrics Season 3 champion holding the trophy and cheque on stage" width="880" height="880" loading="lazy" fetchpriority="low" decoding="async">
         </button>
       </figure>
     </div>
     <div class="champRow champWide">
       <figure class="champ champQuiz rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: QuizMetrics Season 3 champion">
-          <img src="assets/champions/quizmetrics-s3-champion.webp" alt="QuizMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="840" loading="lazy" decoding="async">
+          <img src="assets/champions/quizmetrics-s3-champion.webp" alt="QuizMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="840" loading="lazy" fetchpriority="low" decoding="async">
           <span class="champTag" aria-hidden="true"><span>QuizMetrics</span><span class="ctTitle">Champion</span></span>
         </button>
       </figure>
       <figure class="champ champPoster rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: PosterMetrics Season 3 champion">
-          <img src="assets/champions/postermetrics-s3-champion.webp" alt="PosterMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="746" loading="lazy" decoding="async">
+          <img src="assets/champions/postermetrics-s3-champion.webp" alt="PosterMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="746" loading="lazy" fetchpriority="low" decoding="async">
           <span class="champTag" aria-hidden="true"><span>PosterMetrics</span><span class="ctTitle">Champion</span></span>
         </button>
       </figure>
@@ -3255,7 +3327,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <article class="ws rv"><p class="tag">Online workshop</p><h3 class="d">Workshop Two</h3><p>Topic, speaker and date are still to be announced.</p><p style="margin-top:20px"><span class="todo">TODO: topic · speaker · date</span></p></article>
     <article class="ws rv"><p class="tag">Panel discussion</p><h3 class="d">The Panel</h3><p class="price">৳150 <small>· free for competitors</small></p><p>Speakers and date are still to be announced.</p><p style="margin-top:20px"><span class="todo">TODO: speakers · date</span></p></article>
   </div>
-  <div class="photoPh rv" data-media-slot="panel-photo"><!-- MEDIA SLOT: replace this placeholder with <img> or <video poster preload="none"> when the team supplies Season 3 media --><img src="assets/ico.webp" alt="" width="320" height="318" loading="lazy" decoding="async"><span class="todo">TODO: Season 3 photo from the team</span></div>
+  <div class="photoPh rv" data-media-slot="panel-photo"><!-- MEDIA SLOT: replace this placeholder with <img> or <video poster preload="none"> when the team supplies Season 3 media --><img src="assets/ico.webp" alt="" width="320" height="318" loading="lazy" fetchpriority="low" decoding="async"><span class="todo">TODO: Season 3 photo from the team</span></div>
 </div></section>
 
 <section id="brands"><div class="w">
@@ -3303,7 +3375,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section id="register" class="mist"><div class="w">
   <div class="regWrap">
     <div class="regSide">
-      <img class="loopSm" src="assets/ico.webp" alt="" width="320" height="318" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="loopSm" src="assets/ico.webp" alt="" width="320" height="318" aria-hidden="true" loading="lazy" fetchpriority="low" decoding="async">
       <p class="kick rv">Season 4 registration</p>
       <h2 class="d big rv">Claim your<br>place.</h2>
       <p class="lede rv">Registration is open and closes 31 December 2026. Pick your competition in the box, tap Register, and complete that competition’s own registration form — your team details and payment all happen there. Entering more than one competition with different teams? No problem: each competition has its own form, so complete one form per competition.</p>
@@ -3367,7 +3439,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </main>
 
 <footer><div class="w">
-  <img class="bigLogo rv" src="assets/logo.webp" alt="Beyond the Metrics 2027, Season 4" width="1450" height="500" decoding="async" loading="lazy">
+  <img class="bigLogo rv" src="assets/logo.webp" alt="Beyond the Metrics 2027, Season 4" width="1450" height="500" decoding="async" loading="lazy" fetchpriority="low">
   <div class="footGrid">
     <div>
       <h4>Contact</h4>
@@ -3378,7 +3450,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div>
       <h4>Organised by</h4>
       <div class="dept">
-        <img src="assets/dept.webp" alt="BTM Department, IUT" width="192" height="192" decoding="async" loading="lazy">
+        <img src="assets/dept.webp" alt="BTM Department, IUT" width="192" height="192" decoding="async" loading="lazy" fetchpriority="low">
         <p>Department of Business<br>and Technology Management<br><span class="m">Islamic University of Technology</span></p>
       </div>
     </div>
@@ -3406,7 +3478,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button type="button" class="lbBtn lbClose" id="lbClose" aria-label="Close photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <button type="button" class="lbBtn lbPrev" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-  <figure class="lbFig" id="lbFig"><img id="lbImg" alt=""></figure>
+  <figure class="lbFig" id="lbFig"><img id="lbImg" alt="" decoding="async"></figure>
   <button type="button" class="lbBtn lbNext" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
   <div class="lbDots" id="lbDots" aria-hidden="true"></div>
 </div>
@@ -3599,7 +3671,7 @@ var BOOK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function cardHtml(c,i){
   var slug=['biz','ad','pitch','quiz','poster'][i]||'';
   var logo=c.img
-    ? '<img class="segLogo seg-'+slug+'" src="'+c.img+'" width="'+c.w+'" height="'+c.h+'" alt="" loading="lazy" decoding="async">'
+    ? '<img class="segLogo seg-'+slug+'" src="'+c.img+'" width="'+c.w+'" height="'+c.h+'" alt="" loading="lazy" fetchpriority="low" decoding="async">'
     : '<span class="todo">TODO: '+c.n+' logo</span>';
   return '<article class="card rv'+(i===0?' feat':'')+'" id="card'+i+'">'
     +'<span class="num" aria-hidden="true">0'+(i+1)+'</span>'
@@ -3699,6 +3771,7 @@ var lbDotEls=champBtns.map(function(b,i){
 function lbShow(i,dir){
   lbIdx=(i+champBtns.length)%champBtns.length;
   var btn=champBtns[lbIdx],img=btn.querySelector('img');
+  if(img.getAttribute('width')){lbImg.width=+img.getAttribute('width');lbImg.height=+img.getAttribute('height')}
   lbImg.src=img.currentSrc||img.src;
   lbImg.alt=img.alt;
   lbCaption.textContent=(btn.getAttribute('aria-label')||'').replace(/^Enlarge photo:\s*/,'');
@@ -4171,7 +4244,7 @@ var lastRegPhase=regPhase();
    settle. The cards are built once and then only their text and
    one class ever change, so the clock costs a low-end phone
    nothing between seconds and one tiny transform during one. */
-var flipTiles=[],flipKey='';
+var flipTiles=[],flipKey='',railEl=null,srEl=null;
 function flipBuild(parts){
   var el=$('#countVal');
   el.innerHTML='<span class="sr" id="countSr"></span>'
@@ -4189,6 +4262,7 @@ function flipBuild(parts){
         +'</span><span class="flipUnit">'+p[1]+'</span></span>';
     }).join('')
     +'</span>';
+  srEl=$('#countSr',el);
   flipTiles=$$('.flipDigit',el).map(function(t){
     return {el:t,top:$('.fdTop span',t),bot:$('.fdBot span',t),
       fTop:$('.fdFlapTop span',t),fBot:$('.fdFlapBot span',t),
@@ -4254,6 +4328,7 @@ function chShuffle(){
      timers above, the clock is reading true time again by here */
   setTimeout(function(){if(chBusy){chBusy=false;tick()}},3200);
 }
+var countVisible=true;
 function tick(){
   var s=regState();
   /* the moment the close passes — even with the page left open
@@ -4261,6 +4336,10 @@ function tick(){
      registration immediately, no reload needed */
   var ph=regPhase();
   if(ph!==lastRegPhase){lastRegPhase=ph;applyState()}
+  /* off-screen or hidden: the close check above still ran, but no
+     digit/rail/screen-reader writes happen until it is seen again
+     (the observer below and visibilitychange tick immediately) */
+  if(document.hidden||!countVisible)return;
   var target=s==='open'?REGISTRATION_CLOSE:FINALE;
   var ms=Math.max(0,target-Date.now());
   var d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
@@ -4276,14 +4355,14 @@ function tick(){
   if(!chBusy)chars.forEach(function(ch,i){flipDigit(flipTiles[i],ch)});
   /* the violet hairline fills through the current minute; it
      snaps back empty as the minute turns instead of rewinding */
-  var rail=$('#chRailFill');
-  if(rail){
-    rail.style.transition=(sec===59||RM)?'none':'width .95s linear';
-    rail.style.width=(((60000-(ms%60000))/60000)*100).toFixed(2)+'%';
+  if(!railEl)railEl=$('#chRailFill');
+  if(railEl){
+    railEl.style.transition=(sec===59||RM)?'none':'width .95s linear';
+    railEl.style.width=(((60000-(ms%60000))/60000)*100).toFixed(2)+'%';
   }
   if(chLastMin!==null&&m!==chLastMin)chSweep();
   chLastMin=m;
-  var sr=$('#countSr');
+  var sr=srEl;
   var plain=d+(d===1?' day, ':' days, ')+h+(h===1?' hour, ':' hours, ')
     +m+(m===1?' minute, ':' minutes, ')+sec+(sec===1?' second':' seconds');
   if(sr&&sr.textContent!==plain)sr.textContent=plain;
@@ -4295,6 +4374,12 @@ function tick(){
   setTimeout(tickLoop,1025-(Date.now()%1000));
 })();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(es){
+    countVisible=es[0].isIntersecting;
+    if(countVisible)tick();
+  }).observe($('#count'));
+}
 /* let the hero finish rising, then the departure board shuffles
    itself into place and the sheen crosses the glass once */
 setTimeout(function(){chShuffle();chSweep()},650);
@@ -4906,6 +4991,7 @@ setTimeout(refreshTl,700);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refreshTl);
 new IntersectionObserver(function(es){if(es[0].isIntersecting)refreshTl()}).observe(tlEl);
 var regGlowOn=false,lastProg=-1,lastNavS=null,lastRegGlow=null,lastTlP=-1,lastLit=-1;
+var progEl=$('#prog'),tlFillEl=$('#tlFill'),tlDotEl=$('#tlDot');
 function onScroll(){
   var y=scrollY,h=(docH||document.documentElement.scrollHeight)-innerHeight;
   /* mid-trip the scrollspy's layout reads and the timeline writes
@@ -4915,12 +5001,12 @@ function onScroll(){
   var prog=h>0?Math.max(0,Math.min(1,y/h)):0;
   if(Math.abs(prog-lastProg)>.0004){
     lastProg=prog;
-    $('#prog').style.transform='scaleX('+prog+')';
+    progEl.style.transform='scaleX('+prog+')';
   }
   if(navScrolling){ticking=false;return}
   updateSpy(y);
   var navS=y>40;
-  if(navS!==lastNavS){lastNavS=navS;$('#nav').classList.toggle('s',navS)}
+  if(navS!==lastNavS){lastNavS=navS;navEl.classList.toggle('s',navS)}
   /* Register box (all platforms): hidden at the top, fades in
      glowing once scrolled down ~60% of the viewport, fades back
      out near the top (hysteresis so it never flickers) */
@@ -4932,10 +5018,10 @@ function onScroll(){
   p=Math.max(0,Math.min(1,p));
   if(Math.abs(p-lastTlP)>.0004){
     lastTlP=p;
-    $('#tlFill').style.setProperty('--tp',p);
+    tlFillEl.style.setProperty('--tp',p);
     /* the dot's resting top is the first node centre (CSS --tlTop),
        so it only travels the measured node-to-node range */
-    if(!RM)$('#tlDot').style.transform='translateY('+(p*tlRange)+'px)';
+    if(!RM)tlDotEl.style.transform='translateY('+(p*tlRange)+'px)';
   }
   var lit=0;
   tlItems.forEach(function(li,i){if(p>=(i+.35)/T.length)lit=i+1});
@@ -4980,6 +5066,8 @@ onScroll();
        to rest every frame, so it settles when the cursor slows. Everything lerps in one frame loop
        and settles to rest on pointer leave. */
     var orbit=$('#dataOrbit'),ex=0,ey=0,etx=0,ety=0,orb=1,orbT=1;
+    var heroW=hero.clientWidth,heroH=hero.clientHeight;
+    addEventListener('resize',function(){heroW=hero.clientWidth;heroH=hero.clientHeight},{passive:true});
     var spx=3,spxT=3,spv=.25,spvT=.25,lastT=0,lastX=0,lastY=0;
     function frame(){
       gx+=(tx-gx)*.08;gy+=(ty-gy)*.08;
@@ -5014,11 +5102,11 @@ onScroll();
         spvT=Math.min(.7,.25+speed/90);
       }
       lastT=now;lastX=tx;lastY=ty;
-      var r=hero.getBoundingClientRect();
-      etx=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));
-      ety=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));
+      var hw=heroW||innerWidth,hh=heroH||innerHeight,hy=e.clientY+scrollY;
+      etx=Math.max(-1,Math.min(1,e.clientX/hw*2-1));
+      ety=Math.max(-1,Math.min(1,hy/hh*2-1));
       /* distance from the lockup centre (50%, 40% of the hero) */
-      var dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.4;
+      var dx=e.clientX/hw-.5,dy=hy/hh-.4;
       orbT=1.14-Math.min(1,Math.sqrt(dx*dx+dy*dy)/.62)*.40;
       kick();
     },{passive:true});
@@ -5047,7 +5135,7 @@ onScroll();
   if(!img)return;
   function clone(cls){
     var c=img.cloneNode(false);
-    c.removeAttribute('id');c.alt='';c.setAttribute('aria-hidden','true');
+    c.removeAttribute('id');c.removeAttribute('fetchpriority');c.alt='';c.setAttribute('aria-hidden','true');
     c.className='gl '+cls;c.draggable=false;
     logo.appendChild(c);
   }
@@ -5138,26 +5226,32 @@ if(FINE&&!RM){
     ring.classList.toggle('big',!!e.target.closest('a,button,.ck,summary,.card,.winner,.brandGrid div,input,textarea,label'));
   });
   $$('.magnetic').forEach(function(el){
+    var mr=null;el._dropRect=function(){mr=null};
+    el.addEventListener('pointerenter',function(){mr=el.getBoundingClientRect()});
     el.addEventListener('pointermove',function(e){
-      var r=el.getBoundingClientRect();
-      var x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      if(!mr)mr=el.getBoundingClientRect();
+      var x=e.clientX-mr.left-mr.width/2,y=e.clientY-mr.top-mr.height/2;
       el.style.transform='translate('+(x*.22)+'px,'+(y*.32)+'px)';
     });
     el.addEventListener('pointerleave',function(){
+      mr=null;
       el.style.transition='transform .45s cubic-bezier(.2,.9,.3,1.4)';
       el.style.transform='';
       setTimeout(function(){el.style.transition=''},460);
     });
   });
   $$('.card').forEach(function(card){
+    var cr=null;card._dropRect=function(){cr=null};
+    card.addEventListener('pointerenter',function(){cr=card.getBoundingClientRect()});
     card.addEventListener('pointermove',function(e){
-      var r=card.getBoundingClientRect();
-      var px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+      if(!cr)cr=card.getBoundingClientRect();
+      var px=(e.clientX-cr.left)/cr.width,py=(e.clientY-cr.top)/cr.height;
       card.style.setProperty('--px',(px*100)+'%');
       card.style.setProperty('--py',(py*100)+'%');
       card.style.transform='perspective(1100px) rotateX('+((.5-py)*4.5)+'deg) rotateY('+((px-.5)*5.5)+'deg) translateY(-4px)';
     });
     card.addEventListener('pointerleave',function(){
+      cr=null;
       card.style.transition='transform .55s cubic-bezier(.16,1,.3,1),border-color .3s';
       card.style.transform='';
       setTimeout(function(){card.style.transition='border-color .3s'},560);
@@ -5259,6 +5353,7 @@ if(FINE&&!RM){
     settleT=setTimeout(function(){
       $$('.magnetic,.card').forEach(function(el){
         if(el.style.transform)el.style.transform='';
+        if(el._dropRect)el._dropRect(); /* cached rect is stale after scroll */
       });
     },120);
   },{passive:true});
