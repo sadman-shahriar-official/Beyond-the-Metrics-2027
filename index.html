@@ -2549,6 +2549,12 @@ fieldset:disabled .ck:has(input:checked):hover{border-color:var(--ch)}
 fieldset:disabled .caTick:hover{box-shadow:none;
   border-color:rgba(105,8,169,.55)}
 fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
+/* a segment whose registration has closed, while others remain
+   open: greyed and still, like the fully closed box */
+.ck.ckClosed{opacity:.5;cursor:not-allowed}
+.ck.ckClosed:hover{transform:none;box-shadow:none;
+  border-color:rgba(19,2,39,.28)}
+.ck.ckClosed:active{transform:none}
 @media(prefers-reduced-motion:reduce){
   .ck input[type="checkbox"],.caTick input[type="checkbox"],
   .ck input[type="checkbox"]::after,
@@ -3171,11 +3177,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <h2 class="d" style="font-size:1.5rem;margin-bottom:12px">Competitions and registration</h2>
   <p style="max-width:640px;color:var(--m)">Registration is open until 31 December 2026. Each competition has its own registration form — open the form for every competition you enter, add your details and team, pay the fee via bKash or Bank, and enter the Transaction ID as reference. A Campus Ambassador Reference gives ৳60 off per University Based competition and ৳50 off per School/College Based competition, with a valid CA code entered in the form.</p>
   <ul style="margin:20px 0 0 18px;line-height:2;color:var(--m)">
-    <li><b style="color:#fff">BizMetrics</b> (University Based, teams of 2–4) — fee ৳680, champion prize TBA · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/bizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">AdMetrics</b> (University Based, teams of 2–4) — fee ৳580, champion prize TBA · <a href="https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/admetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">PitchMetrics</b> (University Based, individuals) — fee ৳480, champion prize TBA · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/pitchmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, champion prize TBA · form link coming soon</li>
-    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳300, champion prize TBA · form link coming soon</li>
+    <li><b style="color:#fff">BizMetrics</b> (University Based, teams of 2–4) — fee ৳680, champion prize ৳2,00,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/bizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">AdMetrics</b> (University Based, teams of 2–4) — fee ৳580, champion prize ৳60,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/admetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">PitchMetrics</b> (University Based, individuals) — fee ৳480, champion prize ৳30,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/pitchmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, champion prize ৳8,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd8ztcQcKLEZCi1Q9WCHw8QpcURM3BOgzSZ9hGQDVAjRFNlCA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/quizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳310, champion prize ৳5,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSf1L1cDVl6CtuFo_PG_utgU_M1QJ3shdaiYIcI31lufkt50Ww/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a></li>
   </ul>
   <p style="margin-top:20px;color:var(--m)">Grand finale at IUT on 22 January 2027. Questions? Email <a href="mailto:beyondthemetrics@iut-dhaka.edu" style="color:var(--la)"><span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a>.</p>
 </div></section></noscript>
@@ -3319,7 +3325,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <p class="sideFeeRow"><span>PitchMetrics</span><b>৳480</b></p>
           <p class="feeGroup">School/College Based</p>
           <p class="sideFeeRow"><span>QuizMetrics</span><b>৳450</b></p>
-          <p class="sideFeeRow"><span>PosterMetrics</span><b>৳300</b></p>
+          <p class="sideFeeRow"><span>PosterMetrics</span><b>৳310</b></p>
           <p class="regInfoNote">Entering more than one competition? Each one has its own registration form and fee. Using a <b>Campus Ambassador Reference</b>? Tick the box in the registration box for <b>৳60 off per University Based competition</b> or <b>৳50 off per School/College Based competition</b>, and enter your CA code in the form — the discount applies only with a valid code, otherwise the full fee is due.</p>
         </div>
         <div class="regInfoBlock">
@@ -3470,21 +3476,36 @@ function buzz(p){if(!RM&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}
 var REGISTRATION_CLOSE=new Date('2027-01-01T00:00:00+06:00');
 var REGISTRATION_CLOSE_LABEL='31 December 2026';
 var REGISTRATION_CLOSE_SHORT='31 Dec 2026';
+/* School/College Based segments (QuizMetrics, PosterMetrics) keep
+   their own later close, as printed in their form/rulebook. It is
+   deliberately not announced anywhere on this page: every printed
+   date, the timeline, the countdown and the FAQ keep saying
+   31 December, and after that date the page reads as closed —
+   only the Quiz/Poster card buttons and their rows in the
+   registration box stay usable until this moment passes. */
+var SCHOOL_REGISTRATION_CLOSE=new Date('2027-01-18T00:00:00+06:00');
 var FINALE=new Date('2027-01-22T00:00:00+06:00');
-function regState(){return Date.now()<REGISTRATION_CLOSE.getTime()?'open':'closed'}
+function regPhase(){
+  var now=Date.now();
+  return now<REGISTRATION_CLOSE.getTime()?'open'
+    :now<SCHOOL_REGISTRATION_CLOSE.getTime()?'school':'closed';
+}
+/* the printed state: open until 31 Dec, closed from then on */
+function regState(){return regPhase()==='open'?'open':'closed'}
+function segOpen(i){
+  var ph=regPhase();
+  return ph==='open'||(ph==='school'&&C[i].cat==='School / College');
+}
 var LBL={open:'Register',closed:'Registration closed'};
 
-/* Champion prizes are TBA for now and appear only on the segment
-   cards below (not the menus or the registration box). When the
-   team announces them, put the amount back in p here and restore
-   pv + data-count on the card if the count-up is wanted again;
-   the old menu/registration prize CSS is still in the sheet. */
+/* Champion prizes appear only on the segment cards below (not
+   the menus or the registration box). */
 var C=[
- {n:'BizMetrics',cat:'University',fee:680,img:'assets/bizmetrics.webp',w:960,h:293,d:'Solve a real business case, build your strategy, and present your answer to the judges.',who:'Teams of\u00A02–4',p:'TBA',t:[2,4],r:['Round 1: Online case','Round 2: Online presentation','Final: Presentation at IUT']},
- {n:'AdMetrics',cat:'University',fee:580,img:'assets/admetrics.webp',w:960,h:303,d:'Make an advertisement that solves a case and share it on social media.',who:'Teams of\u00A02–4',p:'TBA',t:[2,4],r:['Round 1: Online case &amp; OVC','Final: Decided by live vote']},
- {n:'PitchMetrics',cat:'University',fee:480,img:'assets/pitchmetrics.webp',w:960,h:230,d:'Pitch alone, from a video to a corporate debate.',who:'Individuals',p:'TBA',t:[1,1],r:['Round 1: Video pitch','Round 2: Online group discussion','Final: Corporate debate']},
- {n:'QuizMetrics',cat:'School / College',fee:450,img:'assets/quizmetrics.webp',w:960,h:212,d:'Race to the buzzer in a team quiz.',who:'Teams of\u00A03',p:'TBA',t:[3,3],r:['Round 1: Written Olympiad','Final: Buzzer round']},
- {n:'PosterMetrics',cat:'School / College',fee:300,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'TBA',t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
+ {n:'BizMetrics',cat:'University',fee:680,img:'assets/bizmetrics.webp',w:960,h:293,d:'Solve a real business case, build your strategy, and present your answer to the judges.',who:'Teams of\u00A02–4',p:'৳2,00,000',t:[2,4],r:['Round 1: Online case','Round 2: Online presentation','Final: Presentation at IUT']},
+ {n:'AdMetrics',cat:'University',fee:580,img:'assets/admetrics.webp',w:960,h:303,d:'Make an advertisement that solves a case and share it on social media.',who:'Teams of\u00A02–4',p:'৳60,000',t:[2,4],r:['Round 1: Online case &amp; OVC','Final: Decided by live vote']},
+ {n:'PitchMetrics',cat:'University',fee:480,img:'assets/pitchmetrics.webp',w:960,h:230,d:'Pitch alone, from a video to a corporate debate.',who:'Individuals',p:'৳30,000',t:[1,1],r:['Round 1: Video pitch','Round 2: Online group discussion','Final: Corporate debate']},
+ {n:'QuizMetrics',cat:'School / College',fee:450,img:'assets/quizmetrics.webp',w:960,h:212,d:'Race to the buzzer in a team quiz.',who:'Teams of\u00A03',p:'৳8,000',t:[3,3],r:['Round 1: Written Olympiad','Final: Buzzer round']},
+ {n:'PosterMetrics',cat:'School / College',fee:310,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'৳5,000',t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
 ];
 var GROUPS=[{cat:'University',label:'University Based'},{cat:'School / College',label:'School/College Based'}];
 function groupLabel(cat){return cat==='University'?'University Based':cat==='School / College'?'School/College Based':''}
@@ -3500,7 +3521,7 @@ var Q=[
  ['When does registration close?','Registration closes on 31 December 2026. All dates are tentative.'],
  ['Where is the grand finale?','At IUT on 22 January 2027.'],
  /* ['What does the panel discussion cost?','The panel is free for competitors and ৳150 for everyone else.'], (hidden with the workshops section) */
- ['Is there a registration fee?','Yes. BizMetrics is 680 Tk, AdMetrics 580 Tk, PitchMetrics 480 Tk, QuizMetrics 450 Tk, and PosterMetrics 300 Tk. Using a Campus Ambassador Reference? Tick “I have a Campus Ambassador Reference” in the registration box for 60 Tk off per University Based competition or 50 Tk off per School/College Based competition, and enter your CA code in the form — the discount applies only with a valid code; registration and payment are verified, and with an invalid code the full fee is due. Each competition has its own registration form: tap Register, open the form for each competition you enter, pay that fee via bKash or Bank, and enter the Transaction ID from your payment confirmation as reference in the form — your registration is confirmed once the team verifies that Transaction ID.'],
+ ['Is there a registration fee?','Yes. BizMetrics is 680 Tk, AdMetrics 580 Tk, PitchMetrics 480 Tk, QuizMetrics 450 Tk, and PosterMetrics 310 Tk. Using a Campus Ambassador Reference? Tick “I have a Campus Ambassador Reference” in the registration box for 60 Tk off per University Based competition or 50 Tk off per School/College Based competition, and enter your CA code in the form — the discount applies only with a valid code; registration and payment are verified, and with an invalid code the full fee is due. Each competition has its own registration form: tap Register, open the form for each competition you enter, pay that fee via bKash or Bank, and enter the Transaction ID from your payment confirmation as reference in the form — your registration is confirmed once the team verifies that Transaction ID.'],
  ['Who can enter?','BizMetrics, AdMetrics and PitchMetrics are University Based segments. QuizMetrics and PosterMetrics are School/College Based segments. Pick competitions from one group in the registration box, then tap Register to open each competition’s registration form.'],
  ['How do I contact the team?','Email <span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span>.']
 ];
@@ -3528,7 +3549,7 @@ function roundHtml(r){
   }
   return r;
 }
-/* Official rulebooks (Biz/Ad/Pitch). Tapping Rulebook reads the
+/* Official rulebooks (Biz/Ad/Pitch/Quiz). Tapping Rulebook reads the
    pages inside this page (viewer below) — it must never download
    the PDF. Page images live in assets/rulebooks/pages/<slug>-NN.webp
    (1241x1754, rendered from the official PDFs); the PDF itself is
@@ -3564,7 +3585,16 @@ var RULEBOOKS=[
   {p:5,href:'https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform',x:38.232,y:43.655,w:8.063,h:2.138,label:'AdMetrics registration form'},
   {p:5,href:'https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform',x:39.849,y:84.786,w:6.426,h:2.227,label:'AdMetrics registration form'}]},
  {pdf:'assets/rulebooks/pitchmetrics-rulebook.pdf',slug:'pitch',pages:11,links:[]},
- null,null];
+ {pdf:'assets/rulebooks/quizmetrics-rulebook.pdf',slug:'quiz',pages:7,links:[
+  {p:2,go:3,x:12,y:33,w:67.8,h:6,label:'Event Description'},
+  {p:2,go:4,x:12,y:41,w:67.8,h:11.3,label:'Round Details'},
+  {p:2,go:5,x:12,y:54.3,w:67.8,h:9.5,label:'Eligibility and Registration'},
+  {p:2,go:6,x:12,y:66,w:67.8,h:8.7,label:'Team Specification and Disclaimer'},
+  {p:2,go:7,x:12,y:76.8,w:67.8,h:8.6,label:'Communication and Contact Information'},
+  {p:5,href:'https://docs.google.com/forms/d/e/1FAIpQLSd8ztcQcKLEZCi1Q9WCHw8QpcURM3BOgzSZ9hGQDVAjRFNlCA/viewform',x:17.8,y:83.8,w:45.4,h:3,label:'QuizMetrics registration form'},
+  {p:7,href:'mailto:tabassum22@iut-dhaka.edu',x:29.5,y:62.6,w:51,h:2.5,label:'Email Tabassum Chowdhury'},
+  {p:7,href:'mailto:anushkamim@iut-dhaka.edu',x:29.6,y:83.8,w:52,h:2.5,label:'Email Anushka Islam Mim'}]},
+ null];
 var BOOK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>';
 function cardHtml(c,i){
   var slug=['biz','ad','pitch','quiz','poster'][i]||'';
@@ -3938,15 +3968,14 @@ $$('#qa details').forEach(function(d){
    Registration completes in each competition's own Google Form.
    This box only collects the competition choice: one selection
    goes straight to that form, several open a list with one form
-   per competition. QuizMetrics / PosterMetrics form links are
-   not supplied yet — empty below, shown as "coming soon", never
-   sent to another competition's form. */
+   per competition, and each competition always routes to its
+   own form, never another competition's. */
 var FORM_URLS=[
   'https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform', /* BizMetrics */
   'https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform', /* AdMetrics */
   'https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform', /* PitchMetrics */
-  '', /* QuizMetrics — form link coming soon */
-  ''  /* PosterMetrics — form link coming soon */
+  'https://docs.google.com/forms/d/e/1FAIpQLSd8ztcQcKLEZCi1Q9WCHw8QpcURM3BOgzSZ9hGQDVAjRFNlCA/viewform', /* QuizMetrics */
+  'https://docs.google.com/forms/d/e/1FAIpQLSf1L1cDVl6CtuFo_PG_utgU_M1QJ3shdaiYIcI31lufkt50Ww/viewform'  /* PosterMetrics */
 ];
 function fmtTk(n){return '৳'+Number(n||0).toLocaleString('en-IN')}
 $('#ck').innerHTML=GROUPS.map(function(g){
@@ -4022,13 +4051,17 @@ function syncSelectionUI(){
     }
   }
   $$('#ck .ckFee').forEach(function(el){
-    var c=C[+el.dataset.i];
-    el.innerHTML=caOn()
+    var i=+el.dataset.i,c=C[i];
+    /* in the quiet School/College window the University rows say
+       why they cannot be picked; nothing else changes */
+    el.innerHTML=regPhase()==='school'&&!segOpen(i)
+      ? 'Registration closed'
+      : caOn()
       ? 'Registration fee <s>'+fmtTk(c.fee)+'</s> '+fmtTk(c.fee-caOff(c))+' with CA reference'
       : 'Registration fee '+fmtTk(c.fee);
   });
   var single=idx.length===1,url=single?FORM_URLS[idx[0]]:'';
-  var ready=chosen.length>0&&regState()==='open'&&!(single&&!url);
+  var ready=chosen.length>0&&idx.every(function(i){return segOpen(i)})&&!(single&&!url);
   btn.classList.toggle('isReady',ready);
   btn.setAttribute('aria-disabled',ready?'false':'true');
   btn.href=single&&url?url:'#register';
@@ -4070,7 +4103,7 @@ function showFormPanel(){
   scrollBelowNav(panel);
 }
 $('#formRegister').addEventListener('click',function(e){
-  if(regState()!=='open'){
+  if(regPhase()==='closed'||selIdx().some(function(i){return !segOpen(i)})){
     e.preventDefault();
     $('#e0').textContent='Registration closed on '+REGISTRATION_CLOSE_LABEL+'.';
     buzz([30,40,30]);return;
@@ -4082,7 +4115,7 @@ $('#formRegister').addEventListener('click',function(e){
     er.textContent='Choose at least one competition, then tap Register.';
     var st=er.closest('.st');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
     buzz([30,40,30]);
-    var first=$('#ck input');if(first)first.focus({preventScroll:true});
+    var first=$('#ck input:not(:disabled)');if(first)first.focus({preventScroll:true});
     return;
   }
   $('#e0').textContent='';buzz(12);
@@ -4094,17 +4127,27 @@ $('#formRegister').addEventListener('click',function(e){
 
 /* ================= registration state + countdown ================= */
 function applyState(){
-  var s=regState();
+  var s=regState(),ph=regPhase();
   $$('.reg').forEach(function(b){
     $('.regLbl',b).textContent=LBL[s];
     b.disabled=s!=='open';
   });
   $$('.rb').forEach(function(b){
-    var c=C[+b.dataset.c];
-    b.innerHTML=(s==='open'?'Register for '+c.n:LBL[s])+(s==='open'?'<span class="arr" aria-hidden="true">→</span>':'');
-    b.disabled=s!=='open';
+    var i=+b.dataset.c,c=C[i],open=segOpen(i);
+    b.innerHTML=(open?'Register for '+c.n:LBL.closed)+(open?'<span class="arr" aria-hidden="true">→</span>':'');
+    b.disabled=!open;
   });
-  $('#fs').disabled=s!=='open';
+  /* the box only locks completely once every segment has closed;
+     before that, closed segments disable one by one and any
+     selection of theirs is cleared, so a page left open across
+     the close can never submit a closed competition */
+  $('#fs').disabled=ph==='closed';
+  C.forEach(function(c,i){
+    var box=$('#c'+i),open=segOpen(i);
+    if(box){box.disabled=!open;if(!open)box.checked=false}
+    var row=$('#ck'+i);
+    if(row)row.classList.toggle('ckClosed',ph==='school'&&!open);
+  });
   syncSelectionUI();
   $('#note').textContent=s==='closed'?'Registration closed on '+REGISTRATION_CLOSE_LABEL+'.':'Registration is open until '+REGISTRATION_CLOSE_LABEL+'.';
   $('#statReg').textContent=s==='open'?REGISTRATION_CLOSE_SHORT:'Closed';
@@ -4119,7 +4162,7 @@ function applyState(){
     ?REGISTRATION_CLOSE_SHORT.replace(/\s*\d{4}$/,'').toUpperCase():'22 JAN';
 }
 applyState();
-var lastRegState=regState();
+var lastRegPhase=regPhase();
 /* split-flap countdown: every digit owns a card, and a card only
    turns over when its own digit changes. The top flap carries the
    old digit down over the hinge while the new digit is already
@@ -4216,7 +4259,8 @@ function tick(){
   /* the moment the close passes — even with the page left open
      across midnight, or woken from sleep after it — lock
      registration immediately, no reload needed */
-  if(s!==lastRegState){lastRegState=s;applyState()}
+  var ph=regPhase();
+  if(ph!==lastRegPhase){lastRegPhase=ph;applyState()}
   var target=s==='open'?REGISTRATION_CLOSE:FINALE;
   var ms=Math.max(0,target-Date.now());
   var d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
