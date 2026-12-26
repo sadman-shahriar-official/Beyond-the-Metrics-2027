@@ -3166,7 +3166,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="stats rise" style="--dl:.6s">
       <div><b>5</b><span>Competitions</span></div>
-      <div><b id="statPool">৳6,00,000</b><span>Estimated prize pool</span></div>
+      <div><b id="statPool">৳6,60,000</b><span>Prize pool</span></div>
       <div><b>22 Jan 2027</b><span>Grand finale at IUT</span></div>
       <div><b id="statReg">31 Dec 2026</b><span id="statRegLbl">Registration closes</span></div>
     </div>
@@ -3189,8 +3189,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <section id="comp"><div class="w">
   <p class="kick rv">The competitions</p>
-  <div class="pool rv"><span class="amt" id="poolAmt">৳6,00,000</span><h2 class="d big"><span class="poolA">in prizes across</span> <span class="hl poolB">five competitions</span></h2></div>
-  <p class="lede rv">Estimated total prize pool. BizMetrics, AdMetrics and PitchMetrics are University Based segments; QuizMetrics and PosterMetrics are School/College Based segments. Open a competition to see its rounds, then register for it in one tap.</p>
+  <div class="pool rv"><span class="amt" id="poolAmt">৳6,60,000</span><h2 class="d big"><span class="poolA">in prizes across</span> <span class="hl poolB">five competitions</span></h2></div>
+  <p class="lede rv">Total prize pool. BizMetrics, AdMetrics and PitchMetrics are University Based segments; QuizMetrics and PosterMetrics are School/College Based segments. Open a competition to see its rounds, then register for it in one tap.</p>
   <div id="cards"></div>
 </div></section>
 
@@ -3537,7 +3537,7 @@ var segMenuHtml=GROUPS.map(function(g){
 }).join('');
 $('#menu').innerHTML=segMenuHtml;
 $('#mSegInner').innerHTML=segMenuHtml;
-var K=['Five competitions','৳6,00,000 estimated prize pool','Biz · Ad · Pitch — University Based','Quiz · Poster — School/College Based','Grand finale at IUT · 22 January 2027','Registration 17–31 December 2026','Season 4'];
+var K=['Five competitions','৳6,60,000 prize pool','Biz · Ad · Pitch — University Based','Quiz · Poster — School/College Based','Grand finale at IUT · 22 January 2027','Registration 17–31 December 2026','Season 4'];
 var kHtml=K.map(function(x){return '<span>'+x+'</span>'}).join('');
 $('#tk').innerHTML=kHtml+kHtml+kHtml+kHtml;
 
@@ -4775,7 +4775,7 @@ var io=new IntersectionObserver(function(es){
     }
     $$('[data-count]',e.target).forEach(function(el){countUp(el,+el.dataset.count,1500)});
     if(e.target.id==='poolAmt'||e.target.querySelector&&e.target.querySelector('#poolAmt')){
-      countUp($('#poolAmt'),600000,1900);
+      countUp($('#poolAmt'),660000,1900);
     }
   });
 },{threshold:.08,rootMargin:'0px 0px 120px 0px'}); /* px, not %: in phone Desktop view the CSS viewport is ~2000px tall, so 16% fired reveals/count-ups far below the fold and they were spent before being seen */
@@ -4814,7 +4814,7 @@ if(!RM){
   },{threshold:[0,.25]});
   $$('.card').forEach(function(c){slashIO.observe(c)});
 }
-setTimeout(function(){countUp($('#statPool'),600000,1600)},550);
+setTimeout(function(){countUp($('#statPool'),660000,1600)},550);
 /* scrollspy: the active nav link is whichever mapped section contains
    a probe line 40% down the viewport, recomputed on every scroll in
    both directions. Hero, workshops/brands and footer map to nothing,
