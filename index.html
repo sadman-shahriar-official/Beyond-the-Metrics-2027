@@ -147,11 +147,22 @@ html{background:var(--ch2);scroll-behavior:smooth;overflow-x:clip;-webkit-text-s
    part of why a long jump felt like it stuttered. They pick up
    exactly where they left off the moment the page lands. */
 html.navScrolling{scroll-behavior:auto}
-html.navScrolling .aurora i,html.navScrolling #bars i,html.navScrolling #dataOrbit i,
-html.navScrolling #dataOrbit .ring,html.navScrolling #glow i,html.navScrolling #glow::before,
-html.navScrolling #glow::after,html.navScrolling .tk .track,html.navScrolling .regFx i,
-html.navScrolling .regFx b,html.navScrolling nav.regGlow a.go::after,html.navScrolling .heroReg::after,
-html.navScrolling .scrollcue i,html.navScrolling .regSide .loopSm{animation-play-state:paused!important}
+/* The same hold now also covers a finger/wheel scroll (the script
+   adds .fxHold on the first scroll frame and lifts it 180ms after
+   the page settles) and the full-screen photo/rulebook viewers
+   (.lbLock): while the page is moving under a finger, or covered
+   by a viewer, the ambient loops behind it were still being
+   composited every frame in in-app browsers (Facebook's webview
+   on low-end phones most of all), stealing the frames the scroll
+   itself needed. Frozen mid-scroll they are imperceptible — the
+   content is moving — and every loop resumes in place. */
+html:is(.navScrolling,.fxHold,.lbLock) .aurora i,html:is(.navScrolling,.fxHold,.lbLock) #bars i,
+html:is(.navScrolling,.fxHold,.lbLock) #dataOrbit i,html:is(.navScrolling,.fxHold,.lbLock) #dataOrbit .ring,
+html:is(.navScrolling,.fxHold,.lbLock) #glow i,html:is(.navScrolling,.fxHold,.lbLock) #glow::before,
+html:is(.navScrolling,.fxHold,.lbLock) #glow::after,html:is(.navScrolling,.fxHold,.lbLock) .tk .track,
+html:is(.navScrolling,.fxHold,.lbLock) .regFx i,html:is(.navScrolling,.fxHold,.lbLock) .regFx b,
+html:is(.navScrolling,.fxHold,.lbLock) .scrollcue i,html:is(.navScrolling,.fxHold,.lbLock) .regSide .loopSm,
+html:is(.navScrolling,.fxHold,.lbLock) .eyebrow i{animation-play-state:paused!important}
 body{font:400 17px/1.6 Poppins,'Noto Sans Bengali',Helvetica,Arial,sans-serif;color:#fff;overflow-x:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 ::selection{background:var(--vi);color:#fff}
 .d{font-family:Montserrat,'Noto Sans Bengali',Helvetica,Arial,sans-serif;font-weight:600;letter-spacing:0;line-height:1.25}
@@ -183,8 +194,13 @@ img{max-width:100%;height:auto}a{color:inherit}.m{color:var(--m)}
 .btn:disabled::after{display:none}
 .mist .btn.g{border-color:rgba(19,2,39,.4);color:var(--ch);background:transparent}
 .mist .btn:disabled{background:var(--ch);color:#fff}
-nav{position:fixed;z-index:50;top:calc(14px + env(safe-area-inset-top,0px));left:14px;right:14px;max-width:1180px;margin:auto;display:flex;align-items:center;gap:4px;min-height:60px;padding:6px 8px 6px 18px;background:rgba(19,2,39,.94);border:1px solid var(--line);border-radius:999px;transition:background .3s,box-shadow .3s}
-nav.s{background:rgba(19,2,39,.98);box-shadow:0 18px 44px -18px rgba(0,0,0,.8)}
+nav{position:fixed;z-index:50;isolation:isolate;top:calc(14px + env(safe-area-inset-top,0px));left:14px;right:14px;max-width:1180px;margin:auto;display:flex;align-items:center;gap:4px;min-height:60px;padding:6px 8px 6px 18px;background:rgba(19,2,39,.94);border:1px solid var(--line);border-radius:999px}
+/* the scrolled state's deeper fill + shadow live on a pseudo
+   layer and fade by opacity (composited); transitioning the
+   bar's own background/box-shadow repainted the fixed bar on
+   every frame of the fade, right as scrolling starts */
+nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(19,2,39,.98);box-shadow:0 18px 44px -18px rgba(0,0,0,.8);opacity:0;transition:opacity .3s;pointer-events:none}
+nav.s::before{opacity:1}
 nav .brand{flex:none;display:flex;align-items:center;gap:11px;text-decoration:none;padding-right:10px;min-height:44px}
 nav .brand img{height:34px;width:auto;display:block}
 nav .brand span{font-family:Montserrat,sans-serif;font-weight:600;font-size:.8rem;letter-spacing:.08em;line-height:1.25}
@@ -221,7 +237,7 @@ nav a.go{flex:none;margin-left:auto;background:linear-gradient(120deg,var(--vi),
 @keyframes bar{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 .hero.paused .aurora i,.hero.paused #bars i{animation-play-state:paused}
 /* lite tier (low-end / save-data / small screens): static gradients, gentle opacity breathing only */
-@media(max-width:899px){.aurora .a3{display:none}.aurora i{animation:breath 9s ease-in-out infinite alternate}}
+@media(max-width:899px){.aurora .a3{display:none}.aurora i{animation:breath 9s ease-in-out infinite alternate;will-change:opacity}}
 html.lite .aurora .a3{display:none}
 html.lite .aurora i{animation:breath 9s ease-in-out infinite alternate;will-change:opacity}
 @keyframes breath{from{opacity:.72}to{opacity:1}}
@@ -1742,8 +1758,11 @@ html.lite h1.logo.glitching .glBlock{animation-duration:.34s}
   .hero .cta{order:4;display:grid;grid-template-columns:1fr 1fr;gap:10px;
     margin-top:clamp(34px,4.6svh,46px);margin-bottom:clamp(32px,4.6svh,46px);
     padding:12px;border:1px solid rgba(227,207,255,.28);border-radius:28px;
-    background:rgba(19,2,39,.62);backdrop-filter:blur(16px) saturate(1.4);
-    -webkit-backdrop-filter:blur(16px) saturate(1.4);
+    /* no backdrop blur: it re-blurred the animated aurora/bars
+       behind the dock on every frame (the classic in-app-browser
+       stutter) and stopped the dock's own animations compositing;
+       a near-opaque gradient reads as the same dark glass */
+    background:linear-gradient(180deg,rgba(42,10,80,.88),rgba(19,2,39,.92));
     box-shadow:0 24px 48px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.14)}
   /* Dock rows sized exactly like the mobile moving headline
      (ticker): .72rem type, .05em tracking, 1.6 line-height, and
@@ -1821,7 +1840,8 @@ nav.regGlow a.go.on::before{
    Transform/opacity only; everything pauses off-screen. */
 #dataOrbit{display:block;position:absolute;left:50%;top:40%;
   width:min(920px,100svh,94vw);aspect-ratio:1;pointer-events:none;
-  transform:translate(-50%,-50%);will-change:transform}
+  transform:translate(-50%,-50%)}
+@media(hover:hover) and (pointer:fine){#dataOrbit{will-change:transform}}
 #dataOrbit i,#dataOrbit b,#dataOrbit em{position:absolute;display:block}
 /* soft core the dial is read against */
 #dataOrbit .orbCore{inset:24%;border-radius:50%;
@@ -2050,7 +2070,7 @@ html.lite #dataOrbit em{box-shadow:none}
    where the colours meet), over a very small, faint halo, with
    barely-there echo rings, a soft sheen and tiny sparkles.
    Everything is transform/opacity on small layers (the edge
-   angle animates via @property, static where unsupported),
+   edge disc rotates by transform, composited),
    pointer-events none, and only shows while .regGlow is on —
    scrolling back to the top fades it all out and leaves just
    the word again. In the register section itself (.on) the
@@ -2087,21 +2107,31 @@ nav.regGlow a.go{box-shadow:0 0 0 1px rgba(255,255,255,.30),
    they meet — travelling slowly around the pill. Invisible
    (opacity 0) at the top of the page, so Register stays a bare
    word until .regGlow fades the pill + edge in together. */
-@property --rfA{syntax:"<angle>";initial-value:0deg;inherits:false}
-nav a.go::after{content:"";display:block;position:absolute;inset:0;
-  z-index:2;border-radius:999px;padding:1.5px;pointer-events:none;
-  background:conic-gradient(from var(--rfA),
+/* The travelling light is a conic disc rotating by transform
+   inside the masked ring — same gradient, same centre, same
+   3.8s turn — instead of animating a registered custom
+   property in the gradient, which repainted on the main thread
+   every frame, forever, on both Register pills. A transform
+   rotation is composited by the GPU and costs the main thread
+   nothing; it also works in webviews without @property. */
+.rfEdge{inset:0;z-index:2;border-radius:999px;padding:1.5px;overflow:hidden;
+  pointer-events:none;opacity:0;transition:opacity .55s ease;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude}
+.rfEdge b{position:absolute;left:50%;top:50%;width:240%;aspect-ratio:1;
+  border-radius:50%;will-change:transform;
+  background:conic-gradient(from 0deg,
     transparent 0deg,rgba(195,15,254,.85) 38deg,
     rgba(255,255,255,.95) 58deg,rgba(0,229,255,.80) 78deg,
     transparent 118deg,transparent 180deg,
     rgba(0,229,255,.50) 218deg,rgba(255,255,255,.65) 238deg,
     rgba(195,15,254,.55) 258deg,transparent 298deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  mask-composite:exclude;opacity:0;transition:opacity .55s ease}
-nav.regGlow a.go::after{opacity:.9;animation:rfEdge 3.8s linear infinite}
-nav.regGlow a.go.on::after{animation-duration:2.6s}
-@keyframes rfEdge{to{--rfA:360deg}}
+  transform:translate(-50%,-50%);animation:rfSpin 3.8s linear infinite}
+@keyframes rfSpin{from{transform:translate(-50%,-50%) rotate(0deg)}
+  to{transform:translate(-50%,-50%) rotate(360deg)}}
+nav.regGlow .rfEdge{opacity:.9}
+nav.regGlow a.go.on .rfEdge b{animation-duration:2.6s}
 /* breathing halo: white core, theme-purple body, cyan rim */
 .rfHalo{inset:-13px -11px;border-radius:50%;
   background:radial-gradient(ellipse at center,
@@ -2176,12 +2206,14 @@ nav.regGlow .rfSpark.s4{animation-delay:1.35s}
 html.lite nav.regGlow .rfSpark,html.lite nav.regGlow .rfP,
 html.lite nav.regGlow .rfC,html.lite nav.regGlow .rfSheen{display:none}
 html.lite nav.regGlow .rfHalo,html.lite nav.regGlow .rfW{animation-duration:3.4s}
-html.lite nav.regGlow a.go::after{animation:none;opacity:.65}
+html.lite nav.regGlow .rfEdge{opacity:.65}
+html.lite .rfEdge b{animation:none}
 /* reduced motion: still spotlight glow, nothing moves */
 @media(prefers-reduced-motion:reduce){
   nav.regGlow .regFx i{animation:none!important}
   nav.regGlow .rfHalo{opacity:.55}
-  nav.regGlow a.go::after{animation:none;opacity:.60}
+  nav.regGlow .rfEdge{opacity:.60}
+  nav.regGlow .rfEdge b{animation:none!important}
   nav.regGlow .rfRing,nav.regGlow .rfSpark,nav.regGlow .rfSheen{display:none}
   nav a.go:active{transform:none}
 }
@@ -2204,17 +2236,7 @@ html.lite nav.regGlow a.go::after{animation:none;opacity:.65}
 .heroReg .btn:disabled::before{opacity:0}
 .heroReg .regLbl{text-shadow:0 0 6px rgba(255,255,255,.35)}
 .heroReg .regFx{opacity:1;z-index:1}
-.heroReg::after{content:"";display:block;position:absolute;inset:0;
-  z-index:2;border-radius:999px;padding:1.5px;pointer-events:none;
-  background:conic-gradient(from var(--rfA),
-    transparent 0deg,rgba(195,15,254,.85) 38deg,
-    rgba(255,255,255,.95) 58deg,rgba(0,229,255,.80) 78deg,
-    transparent 118deg,transparent 180deg,
-    rgba(0,229,255,.50) 218deg,rgba(255,255,255,.65) 238deg,
-    rgba(195,15,254,.55) 258deg,transparent 298deg);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  mask-composite:exclude;opacity:.9;animation:rfEdge 3.8s linear infinite}
+.heroReg .rfEdge{opacity:.9}
 .heroReg .rfHalo{animation:rfHaloPulse 2.6s ease-in-out infinite}
 .heroReg .rfW{animation:rfEchoW 2.3s cubic-bezier(.16,1,.3,1) infinite}
 .heroReg .rfP{animation:rfEchoP 2.3s cubic-bezier(.16,1,.3,1) .07s infinite}
@@ -2233,14 +2255,15 @@ html.lite nav.regGlow a.go::after{animation:none;opacity:.65}
 html.lite .heroReg .rfSpark,html.lite .heroReg .rfP,
 html.lite .heroReg .rfC,html.lite .heroReg .rfSheen{display:none}
 html.lite .heroReg .rfHalo,html.lite .heroReg .rfW{animation-duration:3.4s}
-html.lite .heroReg::after{animation:none;opacity:.65}
+html.lite .heroReg .rfEdge{opacity:.65}
 @media(prefers-reduced-motion:reduce){
   .heroReg .regFx i{animation:none!important}
   .heroReg .rfHalo{opacity:.55}
-  .heroReg::after{animation:none;opacity:.60}
+  .heroReg .rfEdge{opacity:.60}
+  .heroReg .rfEdge b{animation:none!important}
   .heroReg .rfRing,.heroReg .rfSpark,.heroReg .rfSheen{display:none}
 }
-@media print{.heroReg::after{display:none!important}}
+@media print{.heroReg .regFx{display:none!important}}
 
 /* ===== go-live polish pass =====
    1. No blue/grey tap box anywhere, ever: tap highlight is
@@ -2320,7 +2343,7 @@ button::-moz-focus-inner{border:0;padding:0}
   background:radial-gradient(ellipse 70% 46% at 50% 0%,rgba(105,8,169,.42),transparent 64%),
     radial-gradient(ellipse 55% 40% at 88% 100%,rgba(170,11,226,.22),transparent 62%),
     rgba(11,1,26,.96);
-  -webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25)}
+}
 .lbTop{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;
   align-items:center;gap:16px;padding:calc(18px + env(safe-area-inset-top,0px)) 22px 0}
 .lbHead{flex:1;min-width:0;line-height:1.35}
@@ -2340,7 +2363,6 @@ button::-moz-focus-inner{border:0;padding:0}
 @keyframes lbSwap{from{opacity:.25;transform:scale(.985) translateY(6px)}}
 .lbBtn{border:1px solid rgba(227,207,255,.36);color:#fff;
   background:rgba(42,10,78,.52);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   box-shadow:0 16px 36px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.16);
   transition:background .2s,border-color .2s,transform .2s}
 .lbBtn svg{width:22px;height:22px;display:block}
@@ -2358,7 +2380,7 @@ button::-moz-focus-inner{border:0;padding:0}
   display:flex;align-items:center;gap:8px;padding:10px 14px;
   border:1px solid rgba(227,207,255,.26);border-radius:999px;
   background:rgba(42,10,78,.48);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
 .lbDots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;
   background:rgba(227,207,255,.38);cursor:pointer;
   transition:width .3s cubic-bezier(.16,1,.3,1),background .3s}
@@ -2402,7 +2424,7 @@ footer .footContact .footMail:hover{color:#fff}
   background:radial-gradient(ellipse 70% 46% at 50% 0%,rgba(105,8,169,.42),transparent 64%),
     radial-gradient(ellipse 55% 40% at 88% 100%,rgba(170,11,226,.22),transparent 62%),
     rgba(11,1,26,.97);
-  -webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25)}
+}
 .rbView[hidden]{display:none}
 .rbTop{flex:none;display:flex;align-items:center;gap:12px;
   padding:calc(14px + env(safe-area-inset-top,0px)) 18px 12px}
@@ -2417,7 +2439,6 @@ footer .footContact .footMail:hover{color:#fff}
   min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;
   border:1px solid rgba(227,207,255,.36);color:#fff;text-decoration:none;
   background:rgba(42,10,78,.52);font:600 .84rem Poppins,sans-serif;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   box-shadow:0 16px 36px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.16);
   transition:background .2s,border-color .2s,transform .2s}
 .rbBtn svg{width:18px;height:18px;display:block;flex:none}
@@ -2715,14 +2736,20 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
     0 20px 38px -18px rgba(0,0,0,.9),0 8px 34px -10px rgba(195,15,254,.85)}
   100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(195,15,254,.28),
     0 20px 38px -18px rgba(0,0,0,.9),0 6px 26px -14px rgba(170,11,226,.55)}}
-/* the violet hairline filling through the current minute */
+/* the violet hairline filling through the current minute.
+   The fill is a full-width gradient scaled by transform (the
+   gradient compresses exactly as it did when the width grew),
+   and the tip dot travels by transform too: animating width
+   here forced style + layout + paint on every frame of every
+   second, for as long as the hero was on screen. */
 .count .chRail{position:absolute;left:18px;right:18px;bottom:0;height:2px;
   border-radius:2px;background:rgba(227,207,255,.08);z-index:7}
-.count .chRail i{display:block;height:100%;width:0;border-radius:2px;
+.count .chRail i{display:block;height:100%;width:100%;border-radius:2px;
   position:relative;background:linear-gradient(90deg,#6908A9,#C30FFE 70%,#E3CFFF);
-  box-shadow:0 0 8px rgba(195,15,254,.8)}
-.count .chRail i::after{content:"";position:absolute;right:-2px;top:50%;
-  width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#F6EFFF;
+  box-shadow:0 0 8px rgba(195,15,254,.8);
+  transform:scaleX(0);transform-origin:0 50%}
+.count .chRail b{position:absolute;left:0;top:50%;
+  width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#F6EFFF;
   box-shadow:0 0 9px 2px rgba(195,15,254,.95)}
 #countVal{display:inline-flex;align-items:center;flex:none}
 .flipClock{display:inline-flex;align-items:flex-start;gap:var(--fgap)}
@@ -2844,7 +2871,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 @media(prefers-reduced-motion:reduce){
   .fdFlap,.count .chSheen{display:none!important}
   .count .chDot{animation:none}
-  .count .chRail i{transition:none!important}
+  .count .chRail i,.count .chRail b{transition:none!important}
 }
 @media print{
   .count{background:none;box-shadow:none;border-color:#999}
@@ -3181,7 +3208,7 @@ html.mMenuOpen nav{touch-action:none}
 html.mMenuOpen .aurora i,html.mMenuOpen #bars i,html.mMenuOpen #dataOrbit i,
 html.mMenuOpen #dataOrbit .ring,html.mMenuOpen #glow i,html.mMenuOpen #glow::before,
 html.mMenuOpen #glow::after,html.mMenuOpen .tk .track,html.mMenuOpen .regFx i,
-html.mMenuOpen .regFx b,html.mMenuOpen nav.regGlow a.go::after,html.mMenuOpen .heroReg::after,
+html.mMenuOpen .regFx b,
 html.mMenuOpen .scrollcue i,html.mMenuOpen .regSide .loopSm,
 html.mMenuOpen .eyebrow i{animation-play-state:paused!important}
 @media(max-width:900px){
@@ -3217,7 +3244,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a class="nl hm" href="#time" data-s="time">Timeline</a>
   <a class="nl hm" href="#seasons" data-s="seasons">Season 3</a>
   <a class="nl hm" href="#faq" data-s="faq">FAQ</a>
-  <a class="nl go" href="#register" data-s="register"><span class="regFx" aria-hidden="true"><i class="rfHalo"></i><i class="rfRing rfP"></i><i class="rfRing rfC"></i><i class="rfRing rfW"></i><i class="rfSheen"><b></b></i><i class="rfSpark s1"></i><i class="rfSpark s2"></i><i class="rfSpark s3"></i><i class="rfSpark s4"></i></span><span class="regTxt">Register</span></a>
+  <a class="nl go" href="#register" data-s="register"><span class="regFx" aria-hidden="true"><i class="rfHalo"></i><i class="rfRing rfP"></i><i class="rfRing rfC"></i><i class="rfRing rfW"></i><i class="rfSheen"><b></b></i><i class="rfSpark s1"></i><i class="rfSpark s2"></i><i class="rfSpark s3"></i><i class="rfSpark s4"></i><i class="rfEdge"><b></b></i></span><span class="regTxt">Register</span></a>
 </nav>
 <main>
 <header class="hero" id="top">
@@ -3232,9 +3259,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1 class="logo rise" style="--dl:.16s"><img fetchpriority="high" decoding="async" src="assets/logo.webp" alt="Beyond the Metrics 2027, Season 4" width="1450" height="500"></h1>
     <p class="sub rise" style="--dl:.32s"><span class="subA">Five competitions. One grand finale at</span> <span class="subB"><b>IUT</b> on <b>22 January 2027</b>.</span></p>
     <div class="cta rise" style="--dl:.46s">
-      <span class="heroReg magnetic"><span class="regFx" aria-hidden="true"><i class="rfHalo"></i><i class="rfRing rfP"></i><i class="rfRing rfC"></i><i class="rfRing rfW"></i><i class="rfSheen"><b></b></i><i class="rfSpark s1"></i><i class="rfSpark s2"></i><i class="rfSpark s3"></i><i class="rfSpark s4"></i></span><button class="btn reg" data-go type="button"><span class="regLbl">Register</span></button></span>
+      <span class="heroReg magnetic"><span class="regFx" aria-hidden="true"><i class="rfHalo"></i><i class="rfRing rfP"></i><i class="rfRing rfC"></i><i class="rfRing rfW"></i><i class="rfSheen"><b></b></i><i class="rfSpark s1"></i><i class="rfSpark s2"></i><i class="rfSpark s3"></i><i class="rfSpark s4"></i><i class="rfEdge"><b></b></i></span><button class="btn reg" data-go type="button"><span class="regLbl">Register</span></button></span>
       <a class="btn g magnetic" href="#comp">See competitions</a>
-      <p class="count" id="count" aria-live="off"><span class="chHead"><span class="chLbl"><span class="chR1"><i class="chDot" aria-hidden="true"></i><span id="countLblA">Registration</span></span><span class="chR2" id="countLblB">closes <em>in</em></span></span><span class="chDate" id="countDate" aria-hidden="true">31 DEC</span></span><i class="chDiv" aria-hidden="true"></i><b id="countVal">—</b><i class="chGlass" aria-hidden="true"><i class="chSheen"></i></i><i class="chRail" aria-hidden="true"><i id="chRailFill"></i></i></p>
+      <p class="count" id="count" aria-live="off"><span class="chHead"><span class="chLbl"><span class="chR1"><i class="chDot" aria-hidden="true"></i><span id="countLblA">Registration</span></span><span class="chR2" id="countLblB">closes <em>in</em></span></span><span class="chDate" id="countDate" aria-hidden="true">31 DEC</span></span><i class="chDiv" aria-hidden="true"></i><b id="countVal">—</b><i class="chGlass" aria-hidden="true"><i class="chSheen"></i></i><i class="chRail" aria-hidden="true"><i id="chRailFill"></i><b id="chRailDot"></b></i></p>
     </div>
     <div class="stats rise" style="--dl:.6s">
       <div><b>5</b><span>Competitions</span></div>
@@ -3523,6 +3550,18 @@ if(LITE)document.documentElement.classList.add('lite');
    while it is off-screen instead of travelling unseen. */
 function syncDocHidden(){document.documentElement.classList.toggle('docHidden',document.hidden)}
 document.addEventListener('visibilitychange',syncDocHidden);syncDocHidden();
+/* ambient loops hold still while the page itself is moving (see
+   the .fxHold rule at the top of the stylesheet): the class goes
+   on with the first scroll frame and lifts 180ms after the last,
+   so a fling, a drag and a wheel scroll all get every frame for
+   the scroll, and the loops resume exactly where they froze */
+var fxHoldT=0;
+addEventListener('scroll',function(){
+  var de=document.documentElement;
+  if(!de.classList.contains('fxHold'))de.classList.add('fxHold');
+  clearTimeout(fxHoldT);
+  fxHoldT=setTimeout(function(){de.classList.remove('fxHold')},180);
+},{passive:true});
 (function(){
   var tk=document.querySelector('.tkWrap');
   if(tk&&'IntersectionObserver' in window){
@@ -4244,7 +4283,8 @@ var lastRegPhase=regPhase();
    settle. The cards are built once and then only their text and
    one class ever change, so the clock costs a low-end phone
    nothing between seconds and one tiny transform during one. */
-var flipTiles=[],flipKey='',railEl=null,srEl=null;
+var flipTiles=[],flipKey='',railEl=null,railDot=null,railW=0,srEl=null;
+addEventListener('resize',function(){railW=0},{passive:true});
 function flipBuild(parts){
   var el=$('#countVal');
   el.innerHTML='<span class="sr" id="countSr"></span>'
@@ -4355,10 +4395,17 @@ function tick(){
   if(!chBusy)chars.forEach(function(ch,i){flipDigit(flipTiles[i],ch)});
   /* the violet hairline fills through the current minute; it
      snaps back empty as the minute turns instead of rewinding */
-  if(!railEl)railEl=$('#chRailFill');
+  if(!railEl){railEl=$('#chRailFill');railDot=$('#chRailDot')}
   if(railEl){
-    railEl.style.transition=(sec===59||RM)?'none':'width .95s linear';
-    railEl.style.width=(((60000-(ms%60000))/60000)*100).toFixed(2)+'%';
+    var rp=(60000-(ms%60000))/60000;
+    var rtr=(sec===59||RM)?'none':'transform .95s linear';
+    railEl.style.transition=rtr;
+    railEl.style.transform='scaleX('+rp.toFixed(4)+')';
+    if(railDot){
+      if(!railW)railW=railEl.parentElement.clientWidth;
+      railDot.style.transition=rtr;
+      railDot.style.transform='translateX('+(rp*railW).toFixed(1)+'px)';
+    }
   }
   if(chLastMin!==null&&m!==chLastMin)chSweep();
   chLastMin=m;
