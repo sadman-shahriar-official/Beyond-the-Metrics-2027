@@ -111,6 +111,10 @@ setTimeout(load,3000);
     requestAnimationFrame(place);
     if(wanted) setTimeout(place,350);
   });
+  /* a late font swap can move the target a few pixels after the
+     corrections above; place once more when fonts settle (place()
+     itself refuses once the visitor has touched anything) */
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
   addEventListener('pageshow',function(e){
     if(e.persisted){ touched=false; wanted=hashId(); place(); }
   });
@@ -2796,13 +2800,20 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
 .fdFlapTop{transform-origin:50% 100%}
 .fdFlapBot{transform-origin:50% 0;transform:rotateX(90deg)}
 /* the falling flap throws a real shadow onto the window under it */
-.flipDigit.flipping .fdFlapBot{box-shadow:0 7px 9px -2px rgba(0,0,0,.75),
+.flipDigit:is(.flipping,.flippingB) .fdFlapBot{box-shadow:0 7px 9px -2px rgba(0,0,0,.75),
   inset 0 1px 0 rgba(227,207,255,.20)}
-.flipDigit.flipping .fdFlap{opacity:1;will-change:transform}
+.flipDigit:is(.flipping,.flippingB) .fdFlap{opacity:1;will-change:transform}
 .flipDigit.flipping .fdFlapTop{animation:fdFallTop var(--t1) cubic-bezier(.55,.06,.68,.25) both}
 .flipDigit.flipping .fdFlapBot{animation:fdFallBot var(--t2) linear var(--t1) both}
 .flipDigit.flipping .fdFlapTop::after{animation:fdShadeTop var(--t1) ease-in both}
 .flipDigit.flipping .fdFlapBot::after{animation:fdShadeBot var(--t2) linear var(--t1) both}
+/* twin of the four rules above with twin keyframe names, so the
+   script can restart a fall mid-flight by swapping class instead
+   of forcing a layout (see flipDigit) — identical motion */
+.flipDigit.flippingB .fdFlapTop{animation:fdFallTopB var(--t1) cubic-bezier(.55,.06,.68,.25) both}
+.flipDigit.flippingB .fdFlapBot{animation:fdFallBotB var(--t2) linear var(--t1) both}
+.flipDigit.flippingB .fdFlapTop::after{animation:fdShadeTopB var(--t1) ease-in both}
+.flipDigit.flippingB .fdFlapBot::after{animation:fdShadeBotB var(--t2) linear var(--t1) both}
 @keyframes fdFallTop{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
 @keyframes fdFallBot{
   0%{transform:rotateX(90deg);animation-timing-function:cubic-bezier(.5,0,.85,.45)}
@@ -2813,6 +2824,16 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   100%{transform:rotateX(0)}}
 @keyframes fdShadeTop{from{opacity:0}to{opacity:.58}}
 @keyframes fdShadeBot{0%{opacity:.58}58%{opacity:0}76%{opacity:.14}100%{opacity:0}}
+@keyframes fdFallTopB{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes fdFallBotB{
+  0%{transform:rotateX(90deg);animation-timing-function:cubic-bezier(.5,0,.85,.45)}
+  58%{transform:rotateX(0);animation-timing-function:ease-out}
+  76%{transform:rotateX(9deg);animation-timing-function:ease-in-out}
+  89%{transform:rotateX(0);animation-timing-function:ease-out}
+  96%{transform:rotateX(3deg);animation-timing-function:ease-in-out}
+  100%{transform:rotateX(0)}}
+@keyframes fdShadeTopB{from{opacity:0}to{opacity:.58}}
+@keyframes fdShadeBotB{0%{opacity:.58}58%{opacity:0}76%{opacity:.14}100%{opacity:0}}
 /* Phones, portrait and the narrow landscape frames alike: the
    chronograph exactly as it sits on a PC — REGISTRATION /
    CLOSES IN stacked at the left, its divider, then the four
@@ -3215,6 +3236,7 @@ html.mMenuOpen .eyebrow i{animation-play-state:paused!important}
   /* the scroll lock above replaces the old root-overflow
      toggle in the positioning fix; geometry is untouched */
   html.mMenuOpen,html.mMenuOpen body{overflow:visible;overflow-x:clip}
+@media print{section,footer{content-visibility:visible!important}}
   #mMenu{isolation:isolate;overflow-anchor:none;touch-action:pan-y;
     transition:none}
   #mMenu.mScroll{padding-right:8px}
@@ -3533,6 +3555,28 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+/* restart a CSS animation class without forcing a synchronous
+   layout of the whole page: the old remove-class / read
+   offsetWidth / add-class dance made the browser lay out this
+   15,000px page on the spot — every second for the countdown
+   flap, and dozens of times during its opening shuffle, which
+   is where most of the load-time long tasks came from. When the
+   class is already on, cancelling and replaying its animations
+   (pseudo-elements included) restarts them in place; browsers
+   without getAnimations keep the old path. Same motion. */
+/* one shared number formatter: Number#toLocaleString re-enters
+   ICU on every call, and the count-ups call it every frame */
+var tkFmt=(typeof Intl!=='undefined'&&Intl.NumberFormat)?new Intl.NumberFormat('en-IN'):null;
+function restartFx(el,cls){
+  if(!el.classList.contains(cls)){el.classList.add(cls);return}
+  var anims=[];
+  try{anims=el.getAnimations?el.getAnimations({subtree:true}):[]}catch(e){}
+  if(anims.length){
+    anims.forEach(function(a){try{a.cancel();a.play()}catch(e){}});
+  }else{
+    el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  }
+}
 /* capability tier: only genuinely weak signals get the lite hero
    (opacity-breathing aurora, fewer bars, no glow) — data saver,
    reduced motion, ~1GB RAM or a dual-core CPU. Touch input, a
@@ -3820,7 +3864,7 @@ function lbShow(i,dir){
   lbFig.classList.remove('lbDragging');
   if(!RM){
     lbFig.style.setProperty('--lbFrom',((dir||0)*46)+'px');
-    lbFig.classList.remove('lbSwap');void lbFig.offsetWidth;lbFig.classList.add('lbSwap');
+    restartFx(lbFig,'lbSwap');
   }
 }
 function lbOpen(i,btn){
@@ -4089,7 +4133,7 @@ var FORM_URLS=[
   'https://docs.google.com/forms/d/e/1FAIpQLSd8ztcQcKLEZCi1Q9WCHw8QpcURM3BOgzSZ9hGQDVAjRFNlCA/viewform', /* QuizMetrics */
   'https://docs.google.com/forms/d/e/1FAIpQLSf1L1cDVl6CtuFo_PG_utgU_M1QJ3shdaiYIcI31lufkt50Ww/viewform'  /* PosterMetrics */
 ];
-function fmtTk(n){return '৳'+Number(n||0).toLocaleString('en-IN')}
+function fmtTk(n){n=Number(n||0);return '৳'+(tkFmt?tkFmt.format(n):n.toLocaleString('en-IN'))}
 $('#ck').innerHTML=GROUPS.map(function(g){
   return '<div class="regGroup">'
     +'<div class="regGroupHead"><span class="ghMark" aria-hidden="true"></span><h3>'+g.label+'</h3>'
@@ -4186,7 +4230,7 @@ function syncSelectionUI(){
     :'Each competition has its own form — tap <b>Complete your registrations</b> and complete one form per competition.';
   if(next&&disc&&!(single&&!url))next.innerHTML+=' You pay <b>'+fmtTk(pay)+'</b> in total — enter your <b>CA code</b> in '+(single?'the form':'each form')+' so the discount can be verified.';
   if(panel)panel.hidden=true;
-  if(box&&chosen.length){box.classList.remove('pulse');void box.offsetWidth;box.classList.add('pulse')}
+  if(box&&chosen.length)restartFx(box,'pulse')
 }
 function showFormPanel(){
   var panel=$('#formPanel'),idx=selIdx();
@@ -4225,7 +4269,7 @@ $('#formRegister').addEventListener('click',function(e){
     e.preventDefault();
     var er=$('#e0');
     er.textContent='Choose at least one competition, then tap Register.';
-    var st=er.closest('.st');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
+    restartFx(er.closest('.st'),'shake');
     buzz([30,40,30]);
     var first=$('#ck input:not(:disabled)');if(first)first.focus({preventScroll:true});
     return;
@@ -4283,7 +4327,7 @@ var lastRegPhase=regPhase();
    settle. The cards are built once and then only their text and
    one class ever change, so the clock costs a low-end phone
    nothing between seconds and one tiny transform during one. */
-var flipTiles=[],flipKey='',railEl=null,railDot=null,railW=0,srEl=null;
+var flipTiles=[],flipKey='',railEl=null,railDot=null,railW=0,railMeasuring=false,srEl=null;
 addEventListener('resize',function(){railW=0},{passive:true});
 function flipBuild(parts){
   var el=$('#countVal');
@@ -4313,7 +4357,7 @@ function flipDigit(tile,ch,fast){
   if(tile.val===ch&&!fast)return;
   var old=tile.val;tile.val=ch;clearTimeout(tile.timer);
   if(old===null||RM){
-    tile.el.classList.remove('flipping');
+    tile.el.classList.remove('flipping','flippingB');
     tile.top.textContent=ch;tile.bot.textContent=ch;return;
   }
   tile.top.textContent=ch;    /* revealed as the flap falls away */
@@ -4321,15 +4365,22 @@ function flipDigit(tile,ch,fast){
   tile.fTop.textContent=old;
   tile.fBot.textContent=ch;
   tile.el.classList.toggle('fast',!!fast);
-  tile.el.classList.remove('flipping');
-  void tile.el.offsetWidth;   /* restart the fall from the top */
-  tile.el.classList.add('flipping');
+  /* restart the fall from the top by alternating the twin
+     flipping classes: a new animation-name restarts the fall
+     with no forced layout and no animation-list walk, which
+     matters here — this runs every second, and dozens of times
+     during the opening shuffle */
+  if(tile.el.classList.contains('flipping')){
+    tile.el.classList.remove('flipping');tile.el.classList.add('flippingB');
+  }else if(tile.el.classList.contains('flippingB')){
+    tile.el.classList.remove('flippingB');tile.el.classList.add('flipping');
+  }else tile.el.classList.add('flipping');
   /* the landed flap already shows the right digit, so even if a
      sleeping phone delays this tidy-up the clock never reads
      wrong — it just hands the digit back to the static half */
   tile.timer=setTimeout(function(){
     tile.bot.textContent=tile.val;
-    tile.el.classList.remove('flipping','fast');
+    tile.el.classList.remove('flipping','flippingB','fast');
   },fast?230:680);
 }
 /* the chronograph's party tricks. On load the board shuffles
@@ -4344,8 +4395,7 @@ var chBusy=false,chLastMin=null,chChars=null,chParts=null,chSweepAt=0;
 function chSweep(){
   var box=$('#count');if(RM||!box)return;
   var now=Date.now();if(now-chSweepAt<1400)return;chSweepAt=now;
-  box.classList.remove('chSweep');void box.offsetWidth;
-  box.classList.add('chSweep');
+  restartFx(box,'chSweep');
   setTimeout(function(){box.classList.remove('chSweep')},1250);
 }
 function chShuffle(){
@@ -4399,12 +4449,23 @@ function tick(){
   if(railEl){
     var rp=(60000-(ms%60000))/60000;
     var rtr=(sec===59||RM)?'none':'transform .95s linear';
-    railEl.style.transition=rtr;
+    if(railEl._rtr!==rtr){railEl._rtr=rtr;railEl.style.transition=rtr;
+      if(railDot)railDot.style.transition=rtr}
     railEl.style.transform='scaleX('+rp.toFixed(4)+')';
     if(railDot){
-      if(!railW)railW=railEl.parentElement.clientWidth;
-      railDot.style.transition=rtr;
-      railDot.style.transform='translateX('+(rp*railW).toFixed(1)+'px)';
+      /* measuring the rail here, on the first tick, forced a
+         synchronous layout of the whole page inside the opening
+         script run; measure once in a frame instead (layout is
+         already done for paint) and place the dot then */
+      if(!railW&&!railMeasuring){
+        railMeasuring=true;
+        requestAnimationFrame(function(){
+          railMeasuring=false;
+          if(railEl)railW=railEl.parentElement.clientWidth;
+          tick();
+        });
+      }
+      if(railW)railDot.style.transform='translateX('+(rp*railW).toFixed(1)+'px)';
     }
   }
   if(chLastMin!==null&&m!==chLastMin)chSweep();
@@ -4467,9 +4528,12 @@ function setDD(o){dd.classList.toggle('o',o);ddb.setAttribute('aria-expanded',o)
    where the segment list painted over the rows below it instead
    of pushing them down. A measured height pushes them in every
    browser, mid-animation taps included. */
-var segAnimT=null;
+var segAnimT=null,segH=0,segCloseN=0; /* segH measured once,
+   below; the list's content never changes, only the
+   viewport/font can move it */
 function setSeg(o,instant){
   mSegBtn.setAttribute('aria-expanded',o);
+  segCloseN++;
   clearTimeout(segAnimT);
   mThumb.classList.remove('on');
   if(instant||RM){
@@ -4487,7 +4551,8 @@ function setSeg(o,instant){
        the old auto -> 0 -> px dance forced two full layouts
        and briefly made the panel full-height in the same
        tap, which the webview could paint as a lurch */
-    var h=mSegInner.offsetHeight+24;
+    if(!segH)segH=mSegInner.offsetHeight+24;
+    var h=segH;
     mSegList.classList.add('o');
     mSegList.style.height=h+'px';
     segAnimT=setTimeout(function(){
@@ -4495,11 +4560,19 @@ function setSeg(o,instant){
       syncMThumb();
     },370);
   }else{
+    /* pin the current height, then collapse two frames later:
+       the old forced reflow between the two writes laid out the
+       whole page inside the tap */
     var cur=mSegList.getBoundingClientRect().height;
     mSegList.style.height=cur+'px';
-    void mSegList.offsetHeight;
-    mSegList.classList.remove('o');
-    mSegList.style.height='0px';
+    var closing=++segCloseN;
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        if(closing!==segCloseN)return; /* reopened meanwhile */
+        mSegList.classList.remove('o');
+        mSegList.style.height='0px';
+      });
+    });
   }
   syncMThumbSoon();
 }
@@ -4513,11 +4586,14 @@ function setSeg(o,instant){
    open panel grow/shrink mid-animation — the lurch. svh is
    stable through all of that, so the panel geometry now
    cannot move while it is open. */
+var mMenuTop=0; /* cached: reading the nav rect after the open
+   class toggles forced a full style+layout inside the tap */
 function placeMMenu(){
   if(!mqMobile.matches)return;
   /* +6 lands exactly on the designed top (80px) in a normal
      browser */
-  var top=Math.round(navEl.getBoundingClientRect().bottom)+6;
+  if(!mMenuTop)mMenuTop=Math.round(navEl.getBoundingClientRect().bottom)+6;
+  var top=mMenuTop;
   if(mMenu.style.top!==top+'px')mMenu.style.top=top+'px';
   if(mMenu.style.maxHeight)mMenu.style.maxHeight='';
 }
@@ -4579,9 +4655,11 @@ var mMenuW=innerWidth;
 function mMenuResize(){
   if(innerWidth===mMenuW)return;
   mMenuW=innerWidth;
+  mMenuTop=0;segH=0;
   if(mdd.classList.contains('o')){placeMMenu();syncMThumbSoon()}
 }
 addEventListener('resize',mMenuResize);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){mMenuTop=0;segH=0});
 if(window.visualViewport)visualViewport.addEventListener('resize',mMenuResize);
 /* the mobile menu never shows a "selected" item: clear any active
    marking (and the tapped item's lingering focus) whenever it
@@ -4662,6 +4740,10 @@ $('#menu').addEventListener('keydown',function(e){
 /* mobile Menu dropdown: tap toggles it (no hover/focus open, so the
    tap that focuses the button cannot fight the toggle); Segments
    expands/collapses inside it; picking anything closes it. */
+mddb.addEventListener('pointerdown',function(){
+  if(!mMenuTop&&mqMobile.matches)
+    mMenuTop=Math.round(navEl.getBoundingClientRect().bottom)+6;
+},{passive:true});
 mddb.addEventListener('click',function(e){
   e.stopPropagation();
   var open=!mdd.classList.contains('o');
@@ -4672,6 +4754,9 @@ mddb.addEventListener('click',function(e){
      (detail 0) keeps focus where the user is */
   if(e.detail>0)mddb.blur();
 });
+mSegBtn.addEventListener('pointerdown',function(){
+  if(!segH)segH=mSegInner.offsetHeight+24;
+},{passive:true});
 mSegBtn.addEventListener('click',function(e){
   e.stopPropagation();
   setSeg(!mSegList.classList.contains('o'));
@@ -4884,14 +4969,15 @@ $$('#menu a,#mMenu [data-r]').forEach(function(a){
 });
 
 /* ================= reveal + count-up ================= */
-function fmtIN(n){return '৳'+Math.round(n).toLocaleString('en-IN')}
+function fmtIN(n){n=Math.round(n);return '৳'+(tkFmt?tkFmt.format(n):n.toLocaleString('en-IN'))}
 function countUp(el,target,dur){
   if(RM||navScrolling){el.textContent=fmtIN(target);return}
   var t0=null;
   function fr(t){
     if(!t0)t0=t;
     var p=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-p,4);
-    el.textContent=fmtIN(target*ease);
+    var txt=fmtIN(target*ease);
+    if(el.textContent!==txt)el.textContent=txt;
     if(p<1)requestAnimationFrame(fr);
   }
   requestAnimationFrame(fr);
@@ -4932,9 +5018,7 @@ if(!RM){
         if(el.dataset.slashed)return;
         el.dataset.slashed='1';
         el.style.setProperty('--sd',(el.dataset.sd||0)+'ms');
-        el.classList.remove('slash');
-        void el.offsetWidth; /* restart the animation cleanly */
-        el.classList.add('slash');
+        restartFx(el,'slash');
         clearTimeout(el._slashT);
         el._slashT=setTimeout(function(){el.classList.remove('slash')},2400);
       }else if(e.intersectionRatio===0){
@@ -5032,7 +5116,10 @@ function refreshTl(){
     tlEl.style.setProperty('--tlBot',(tlH-end)+'px');
   }
 }
-refreshTl();
+/* first measure in a frame, not in the script run: reading the
+   timeline geometry here forced a synchronous layout of the
+   whole freshly-rendered page before first paint */
+requestAnimationFrame(refreshTl);
 addEventListener('resize',refreshTl,{passive:true});
 setTimeout(refreshTl,700);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refreshTl);
@@ -5081,7 +5168,7 @@ function onScroll(){
 addEventListener('scroll',function(){
   if(!ticking){ticking=true;requestAnimationFrame(onScroll)}
 },{passive:true});
-onScroll();
+requestAnimationFrame(onScroll);
 
 /* ================= hero: cheap wow =================
    Layered radial-gradient aurora + pixel grid + data bars, animated
@@ -5180,6 +5267,12 @@ onScroll();
   if(!logo||!hero)return;
   var img=logo.querySelector('img');
   if(!img)return;
+  /* the clones/dashes/blocks (~70 nodes) are built at idle, not
+     in the first script run, so they never compete with the
+     hero paint; a tap/hover before idle builds them on the spot */
+  var built=false;
+  function buildGlitch(){
+  if(built)return;built=true;
   function clone(cls){
     var c=img.cloneNode(false);
     c.removeAttribute('id');c.removeAttribute('fetchpriority');c.alt='';c.setAttribute('aria-hidden','true');
@@ -5217,6 +5310,7 @@ onScroll();
     b.style.setProperty('--bc',blockCols[j%blockCols.length]);
     logo.appendChild(b);
   }
+  }
   var DUR=LITE?880:1180,visible=true,bursting=false,last=0,timer=0,endTimer=0;
   function schedule(delay){
     clearTimeout(timer);
@@ -5224,12 +5318,11 @@ onScroll();
   }
   function nextDelay(){return LITE?7000+Math.random()*3500:5200+Math.random()*3000}
   function burst(){
+    buildGlitch();
     if(bursting||!visible||document.hidden){schedule(nextDelay());return}
     if(document.querySelector('.dd.o')||(typeof navScrolling!=='undefined'&&navScrolling)){schedule(900);return}
     bursting=true;last=Date.now();
-    logo.classList.remove('glitching');
-    void logo.offsetWidth; /* restart the burst animations cleanly */
-    logo.classList.add('glitching');
+    restartFx(logo,'glitching');
     clearTimeout(endTimer);
     endTimer=setTimeout(function(){
       logo.classList.remove('glitching');
@@ -5253,6 +5346,8 @@ onScroll();
     else if(visible)schedule(1600);
   });
   schedule(1700);
+  if('requestIdleCallback' in window)requestIdleCallback(buildGlitch,{timeout:1200});
+  else setTimeout(buildGlitch,600);
 })();
 
 /* ================= cursor, magnetic, tilt ================= */
@@ -5442,6 +5537,85 @@ function confettiBurst(){
     else ctx.clearRect(0,0,cv.width,cv.height);
   })(t0);
 }
+
+/* ================= off-screen sections cost nothing ================
+   The page is ~15,000px tall on a phone, and every frame the
+   browser walked the layer tree of all of it — 200+ layers of
+   cards, photos, brand tiles and form — even while only the
+   hero was on screen. That walk (Layerize/Commit/PrePaint in a
+   trace) was the largest single slice of the remaining mobile
+   scroll and menu jank. content-visibility:auto lets the
+   browser skip layout/paint/layers for sections far from the
+   viewport and render each one as it approaches.
+   It was rejected here before because guessed intrinsic sizes
+   made anchor jumps land short. So nothing is guessed: after
+   load, at idle, each section's real rendered height is
+   measured first and handed back as its intrinsic size, so a
+   skipped section occupies exactly the space it did rendered
+   and every offset, deep link and menu landing is unchanged.
+   The `auto` keyword then keeps the last rendered size, so a
+   section that grew while visible (rounds opened, FAQ answer,
+   form members added) is remembered at its new height. A width
+   change re-measures; height-only resizes (in-app browser
+   chrome) never touch it. Browsers without support ignore it
+   and behave exactly as before. */
+(function(){
+  if(!('contentVisibility' in document.documentElement.style))return;
+  var secs=$$('#comp,#time,#seasons,#brands,#register,#faq,footer');
+  if(!secs.length)return;
+  var appliedW=0,resizeT=0;
+  function apply(){
+    secs.forEach(function(el){el.style.contentVisibility=''});
+    /* measure everything before applying anything, so a skipped
+       neighbour can never skew a height; intrinsic size is the
+       content box, so padding/border come off the border box */
+    var hs=secs.map(function(el){
+      var cs=getComputedStyle(el);
+      return Math.max(0,Math.round(el.getBoundingClientRect().height
+        -parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)
+        -parseFloat(cs.borderTopWidth)-parseFloat(cs.borderBottomWidth)));
+    });
+    secs.forEach(function(el,i){
+      el.style.containIntrinsicSize='auto '+hs[i]+'px';
+      el.style.contentVisibility='auto';
+    });
+    appliedW=innerWidth;
+  }
+  function idleApply(){
+    if('requestIdleCallback' in window)requestIdleCallback(apply,{timeout:2500});
+    else setTimeout(apply,800);
+  }
+  if(document.readyState==='complete')idleApply();
+  else addEventListener('load',idleApply);
+  addEventListener('resize',function(){
+    if(!appliedW||innerWidth===appliedW)return;
+    clearTimeout(resizeT);
+    resizeT=setTimeout(apply,250);
+  },{passive:true});
+})();
+
+/* the five segment logos are the first heavy images a scroll
+   meets (lazy, with a drop-shadow each): decoding them at idle
+   after load takes that decode+raster burst out of the first
+   scroll. Data-saver / 2G visits are left alone, and the images
+   keep their low fetch priority. */
+(function(){
+  var conn=navigator.connection;
+  if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||'')))return;
+  function warm(){
+    $$('.segLogo').forEach(function(img,i){
+      setTimeout(function(){
+        if(img.decode)img.decode().catch(function(){});
+      },i*140);
+    });
+  }
+  function idleWarm(){
+    if('requestIdleCallback' in window)requestIdleCallback(warm,{timeout:3500});
+    else setTimeout(warm,1200);
+  }
+  if(document.readyState==='complete')idleWarm();
+  else addEventListener('load',idleWarm);
+})();
 })();
 </script>
 </body>
