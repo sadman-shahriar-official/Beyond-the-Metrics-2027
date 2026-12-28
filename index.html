@@ -1237,9 +1237,9 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
   .card .desc{min-height:3.2em}
   /* Featured BizMetrics reads like the cards below it: logo top-left
      a touch larger, description under it on the same left edge as
-     AdMetrics/QuizMetrics. The right column carries the meta row
-     (baseline-aligned with the logo) and the buttons, so the wide
-     card stays balanced with no empty half. */
+     AdMetrics/QuizMetrics. The meta row sits in the right column
+     of that same description row, top-aligned with the
+     description text, so the wide card stays balanced. */
   .card.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     column-gap:52px;align-items:start}
   /* abspos children still take part in grid auto-placement, so pin
@@ -1249,7 +1249,7 @@ html.lite .tl li.lit .tlCard::before{animation-duration:1.5s}
   .card.feat .cardBody{display:contents}
   .card.feat .desc{grid-column:1;grid-row:2;min-height:0;max-width:none;
     border-top:1px solid rgba(227,207,255,.16);margin-top:20px;padding-top:20px}
-  .card.feat .meta{grid-column:2;grid-row:1;margin-top:0;align-self:end}
+  .card.feat .meta{grid-column:2;grid-row:2;margin-top:40px;align-self:start}
   .card.feat .meta .pz b{font-size:1.32rem}
   .card.feat .panel{grid-column:1/-1;grid-row:3;position:relative;z-index:1}
   .card.feat .acts{grid-column:2;grid-row:2;margin-top:20px;padding-top:20px;
@@ -2281,8 +2281,8 @@ html.lite .heroReg .rfEdge{opacity:.65}
       future edits inherit it.
    2. Hero spotlight smaller on PC/laptop only (290px -> 232px,
       still clearly present, echoes scale with it).
-   3. Every segment prize is labelled "Champion prize":
-      card badge, Segments menu, registration box.
+   3. Every segment prize is labelled "Total prize pool"
+      on its card, with the podium breakdown under it.
    4. Rulebook button on Biz/Ad/Pitch cards.
    5. Season 3 lightbox: glass top bar with caption + count,
       capsule side controls clear of the photo, progress dots.
@@ -2298,7 +2298,7 @@ button::-moz-focus-inner{border:0;padding:0}
   html:not(.lite) #glow{width:min(232px,32vw);height:min(232px,32vw);
     margin:calc(min(232px,32vw)/-2) 0 0 calc(min(232px,32vw)/-2)}
 }
-/* champion prize labels */
+/* total prize pool label */
 .card .meta .pz span{justify-self:center;color:var(--la);font-weight:600;
   font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;
   border:1px solid rgba(227,207,255,.42);border-radius:999px;padding:3px 11px;
@@ -2566,18 +2566,10 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
   .hero .count b{flex-basis:100%;text-align:center}
 }
 
-/* ===== formatting pass: champion labels, checkboxes, email wrap =====
-   1. Quiz/Poster champion thumbnails: Biz/Ad/Pitch arrived as
-      finished posters with the segment and champion name printed
-      on them, while Quiz/Poster are plain stage photos, so the
-      wall looked half-finished. They now carry a label in the
-      same violet pill the posters use, naming the segment and
-      title. It deliberately does NOT invent a champion name:
-      those two names are not in the photos or anywhere else the
-      team has supplied. When the team gives the names, swap the
-      .champTag text in the markup and the pill already fits it.
-      The label lives on the thumbnail only; tapping still opens
-      the full, uncropped, unlabelled original.
+/* ===== formatting pass: checkboxes, email wrap =====
+   1. Quiz/Poster champion thumbnails carry no label inside the
+      photo, on any platform — plain stage photos, exactly like
+      the full original that tapping opens.
    2. Registration checkboxes: the page is dark (color-scheme:dark)
       but the registration card is white, so browsers painted the
       native boxes dark — disabled ones came out solid black. The
@@ -2590,31 +2582,6 @@ footer a.mail,footer .footContact .footMail,.regInfo a.mailAlt2,#submitErr a.mai
       now unbreakable, with the <wbr> at the @ as the only place
       a line may ever split. No blue tap box: the global
       tap-highlight rule above still covers all of this. */
-.champBtn{position:relative}
-.champWide .champ{container-type:inline-size}
-.champWide .champBtn::after{content:"";position:absolute;inset:auto 0 0;
-  height:42%;pointer-events:none;
-  background:linear-gradient(180deg,transparent,rgba(19,2,39,.28) 55%,rgba(19,2,39,.62))}
-.champTag{position:absolute;z-index:1;left:50%;bottom:14px;
-  transform:translateX(-50%);white-space:nowrap;pointer-events:none;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  max-width:calc(100% - 14px);
-  font-family:Montserrat,sans-serif;font-weight:600;font-size:14px;
-  line-height:1.15;letter-spacing:.06em;text-transform:uppercase;color:#fff;
-  padding:9px 20px;border-radius:11px;
-  border:1px solid rgba(227,207,255,.55);
-  background:linear-gradient(100deg,#32065E,#6908A9 48%,#9D1489);
-  box-shadow:0 14px 30px -12px rgba(10,1,24,.85),inset 0 1px 0 rgba(255,255,255,.22)}
-/* segment over title, stacked: side by side the two words outgrow
-   a phone tile and end in an ellipsis */
-.champTag .ctTitle{font-size:.6em;letter-spacing:.34em;text-indent:.34em;
-  color:var(--la)}
-@supports (container-type:inline-size){
-  .champTag{font-size:clamp(10px,4.4cqw,17px);
-    bottom:clamp(9px,3.2cqw,20px);
-    padding:clamp(7px,1.9cqw,12px) clamp(12px,4cqw,26px);
-    border-radius:clamp(8px,2cqw,12px)}
-}
 /* registration checkboxes, drawn for the white card */
 .formCard{color-scheme:light}
 .ck input[type="checkbox"],.caTick input[type="checkbox"]{
@@ -3023,7 +2990,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
    container queries get the same arithmetic from the viewport.
    The same check ran over every other pill and one-line label on
    the page, and the ones that could still wrap are fixed here too:
-   the "Champion prize" pill wrapped on phones under ~380px (its
+   the prize pill wrapped on phones under ~380px (its
    9px type floor was wider than its column), and "School/College
    Based" — in the competitions heading and again inside the white
    registration box — could split across two lines on small phones
@@ -3070,7 +3037,7 @@ fieldset:disabled .ck:active,fieldset:disabled .caTick:active{transform:none}
   @media(max-width:380px){
     .tlPhase{font-size:min(.57rem,calc((100cqw - 18px)/17.8))}
   }
-  /* "Champion prize" sits in the first meta column (about 37% of
+  /* The "Total prize pool" pill sits in the first meta column (about 37% of
      the meta row), so its type is capped by that column rather
      than by a floor that didn't fit small phones */
   .card .meta .pz span{font-size:min(clamp(9px,2.7cqw,.74rem),calc((37cqw - 36px)/9.75))}
@@ -3243,6 +3210,277 @@ html.mMenuOpen .eyebrow i{animation-play-state:paused!important}
     transition:none}
   #mMenu.mScroll{padding-right:8px}
 }
+
+/* ===== segment total prize pool + trophy podium =====
+   Each segment card shows its total prize pool in the meta row
+   (the pill above), and directly under that row a podium splits
+   the total the way the prize poster does — podium only, no
+   poster text: a gold trophy for the champion centre on the
+   tallest bar, silver for 1st runners-up left, bronze for 2nd
+   runners-up right, and each prize written on its bar. The
+   trophies are one inline SVG cup (#podCup) recoloured per
+   place through --cup/--cupD/--cupL, so all fifteen cost one
+   small symbol and no images or animation. Ad/Pitch keep one
+   centred line for the other benefits that complete their
+   total, so every podium adds up to the figure above it.
+   Sizes scale from the podium's own width (cqw), so the same
+   block fits a 320px phone card, the half-width desktop cards,
+   phone Desktop view and the wide featured BizMetrics card,
+   where it sits centred in the middle of the card, above the
+   See the rounds / Rulebook / Register buttons like every other
+   segment, at the same width as their podiums. */
+.prizeBreak{margin-top:22px;padding-top:18px;position:relative;z-index:1;
+  border-top:1px solid rgba(227,207,255,.16)}
+.podium{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;align-items:stretch}
+.podium::before{content:"";position:absolute;left:4%;right:4%;bottom:-6px;
+  height:26px;pointer-events:none;
+  background:radial-gradient(50% 100% at 50% 100%,rgba(195,15,254,.38),transparent 70%)}
+.pod{position:relative;z-index:1;grid-row:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;text-align:center;min-width:0}
+.pod1{grid-column:2;--cup:#F2B01E;--cupD:#B97A08;--cupL:#FFE29A}
+.pod2{grid-column:1;--cup:#C9D2DE;--cupD:#8B98A8;--cupL:#FFFFFF}
+.pod3{grid-column:3;--cup:#CD7F52;--cupD:#8F4E28;--cupL:#F2B98A}
+.podTrophy{display:block;height:auto;margin-bottom:-3px;flex:none;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.pod1 .podTrophy{width:84px;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(245,185,33,.35))}
+.pod2 .podTrophy{width:68px}
+.pod3 .podTrophy{width:60px}
+.podCupRank{font-family:Montserrat,sans-serif;font-weight:700;font-size:17px;
+  text-anchor:middle;fill:rgba(43,20,0,.66)}
+.pod2 .podCupRank{fill:rgba(30,41,59,.62)}
+.pod3 .podCupRank{fill:rgba(69,26,3,.66)}
+.podSpark{position:absolute;width:14px;height:14px;background:#FFD75E;opacity:.9;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.podSpark.sa{left:5%;top:5%}
+.podSpark.sb{right:3%;top:19%;width:9px;height:9px;opacity:.7}
+.podStep{position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;width:100%;padding:14px 4px 8px;
+  border-radius:12px 12px 4px 4px;border:1px solid rgba(227,207,255,.34);
+  border-bottom:0;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 24px -14px rgba(0,0,0,.8)}
+.podStep::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.05))}
+.podStep::after{content:"";position:absolute;top:0;right:0;bottom:0;width:14%;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.2))}
+.pod1 .podStep{height:96px;border-color:rgba(227,207,255,.55);
+  background:linear-gradient(180deg,#B517F2,#7A0BC0 58%,#4A0A78)}
+.pod2 .podStep{height:80px;
+  background:linear-gradient(180deg,#8E1CC4,#5B1490 58%,#340A5E)}
+.pod3 .podStep{height:66px;
+  background:linear-gradient(180deg,#6D159E,#43106E 58%,#260847)}
+.podAmt{position:relative;z-index:1;font-family:Montserrat,'Noto Sans Bengali',sans-serif;
+  font-weight:700;font-size:.95rem;line-height:1.2;color:#fff;white-space:nowrap;
+  text-shadow:0 0 12px rgba(255,255,255,.65),0 0 26px rgba(227,207,255,.45)}
+.podRank{position:relative;z-index:1;font-size:.62rem;font-weight:600;
+  line-height:1.25;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(243,232,255,.9);white-space:nowrap}
+.pod1 .podRank{color:#FFE9A8}
+.pod2 .podRank{color:#DCE6F2}
+.pod3 .podRank{color:#F2C49B}
+.podNote{margin-top:12px;text-align:center;font-size:.8rem;font-weight:600;
+  color:var(--la)}
+@supports (container-type:inline-size){
+  .prizeBreak{container-type:inline-size}
+  .podium{gap:clamp(6px,1.8cqw,12px)}
+  .pod1 .podTrophy{width:clamp(66px,20cqw,100px)}
+  .pod2 .podTrophy{width:clamp(54px,16cqw,80px)}
+  .pod3 .podTrophy{width:clamp(50px,14.5cqw,74px)}
+  .pod1 .podStep{height:clamp(76px,21cqw,108px)}
+  .pod2 .podStep{height:clamp(64px,17.5cqw,90px)}
+  .pod3 .podStep{height:clamp(54px,14.5cqw,76px)}
+  .podAmt{font-size:clamp(11.5px,4.7cqw,1.18rem)}
+  .podRank{font-size:clamp(7.5px,2.55cqw,.66rem)}
+  .podNote{font-size:clamp(11px,3.4cqw,.84rem)}
+}
+@media(min-width:900px){
+  /* Featured card keeps its original side description: logo on
+     the left, description under it on the left, and the meta row
+     (total prize pool / teams / registration fee) brought down
+     into that same description row on the right, its values
+     top-aligned with the description's first line (the
+     description's 20px margin + 20px padding above its text).
+     Below that, the podium sits truly centred in the middle of
+     the card — above the buttons, never under them — at exactly
+     the width the other segments' podiums get inside their
+     half-width cards (half the card's inner width, less the
+     cards gap and card padding). Under it the buttons are the
+     normal pills every segment uses — same height, font and
+     padding — in one row centred in the card, at their natural
+     width instead of stretched to the podium width. */
+  .card.feat .desc{grid-column:1;grid-row:2;text-align:left}
+  .card.feat .prizeBreak{grid-column:1/-1;grid-row:3;justify-self:center;
+    width:calc(50% - 40px);margin:26px auto 0;padding-top:0;border-top:0}
+  .card.feat .panel{grid-column:1/-1;grid-row:4}
+  .card.feat .acts{grid-column:1/-1;grid-row:5;justify-self:center;
+    display:flex;flex-wrap:wrap;justify-content:center;gap:12px;
+    width:auto;margin:28px auto 0;padding-top:0;border-top:0}
+  .card.feat .acts>*{flex:none}
+}
+@media(min-width:900px) and (max-width:1100px){
+  /* same podium match at Desktop-view widths, where card
+     padding is 26px; buttons keep their normal size */
+  .card.feat .prizeBreak{width:calc(50% - 36px)}
+  .card.feat .acts .roundsBtn,.card.feat .acts .btn{
+    padding-inline:24px;font-size:15px;white-space:nowrap}
+}
+@media print{.prizeBreak{break-inside:avoid}}
+
+/* ===== segment cards fill their frame (rearrange only) =====
+   Same pieces, same order, same style on all five segments —
+   nothing added, no new text. The cards read empty because the
+   pieces were small inside a big frame (worst on the wide
+   BizMetrics card, whose podium was held to half width). Now
+   every existing piece is scaled up to the frame: bigger logo
+   and ghost number, larger description and meta values, the
+   podium spanning the card's full inner width on BizMetrics
+   exactly as it already did on the other four, taller podium
+   bars with bigger trophies and prize figures, and the button
+   row spread across the full width under it. Card padding and
+   the gaps between rows come down, so the content — not empty
+   purple — is what fills each card, at phone, Desktop-view
+   and desktop widths alike. */
+.card{padding:26px 26px 24px;
+  background:radial-gradient(92% 56% at 50% 110%,rgba(195,15,254,.30),transparent 62%),
+  radial-gradient(130% 95% at 16% -10%,rgba(105,8,169,.34),transparent 56%),
+  linear-gradient(180deg,#130227 0%,#1D0539 44%,#2A0A4E 100%)}
+.card .num{top:16px;right:24px;font-size:3.5rem;
+  -webkit-text-stroke:1.3px rgba(227,207,255,.27)}
+.card.feat .num{font-size:4.6rem}
+.card .logoSlot{height:104px;margin:0 0 12px}
+.card.feat .logoSlot{height:134px}
+.card .logoSlot img.seg-biz{width:min(420px,100%)}
+.card .logoSlot img.seg-ad{width:min(312px,74%)}
+.card .logoSlot img.seg-pitch{width:min(396px,94%)}
+.card .logoSlot img.seg-quiz{width:min(390px,92%)}
+.card .logoSlot img.seg-poster{width:min(418px,98%)}
+.cardBody{padding-top:16px}
+.card .desc{font-size:1.08rem;line-height:1.55}
+.card .meta{margin-top:18px}
+.card .acts{padding-top:20px;gap:12px}
+.prizeBreak{margin-top:18px;padding-top:16px}
+.podium::before{left:0;right:0;bottom:-10px;height:64px;
+  background:radial-gradient(50% 100% at 50% 100%,rgba(195,15,254,.5),transparent 70%)}
+.podStep{border-radius:16px 16px 5px 5px;padding:16px 6px 10px;gap:4px}
+.pod1 .podStep{border-color:rgba(255,233,168,.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 34px -14px rgba(195,15,254,.75)}
+.podSpark{width:19px;height:19px}
+.podSpark.sb{width:12px;height:12px}
+.podNote{margin-top:14px}
+@supports (container-type:inline-size){
+  .card .meta b{font-size:clamp(.84rem,5.2cqw,1.5rem)}
+  .card .meta>div:nth-child(2) b{font-size:clamp(.76rem,4cqw,1.18rem)}
+  .card .meta span{font-size:clamp(.68rem,3.3cqw,.9rem)}
+  .podium{gap:clamp(7px,2.2cqw,16px)}
+  .pod1 .podTrophy{width:clamp(72px,24cqw,152px)}
+  .pod2 .podTrophy{width:clamp(58px,19cqw,120px)}
+  .pod3 .podTrophy{width:clamp(54px,17cqw,108px)}
+  .pod1 .podStep{height:clamp(84px,26cqw,172px)}
+  .pod2 .podStep{height:clamp(70px,21.5cqw,142px)}
+  .pod3 .podStep{height:clamp(60px,18cqw,120px)}
+  .podAmt{font-size:clamp(12.5px,5.6cqw,2rem)}
+  .podRank{font-size:clamp(8px,3cqw,.82rem)}
+  .podNote{font-size:clamp(11.5px,3.6cqw,.92rem)}
+}
+@media(min-width:900px){
+  .card .desc{min-height:2.95em}
+  .card.feat{column-gap:64px}
+  .card.feat .desc{font-size:1.18rem;min-height:0;margin-top:16px;padding-top:16px}
+  .card.feat .meta{margin-top:32px}
+  /* podium full width like every other segment, buttons spread
+     edge to edge under it at their normal pill size */
+  .card.feat .prizeBreak{width:100%;margin:24px 0 0}
+  .card.feat .acts{width:100%;justify-content:space-between;margin:22px 0 0}
+  @supports (container-type:inline-size){
+    .card.feat .meta .pz b{font-size:clamp(.84rem,6cqw,1.95rem)}
+  }
+}
+@media(min-width:900px) and (max-width:1100px){
+  .card{padding:24px 22px 22px}
+  .card.feat .prizeBreak{width:100%}
+  .card.feat .acts .roundsBtn,.card.feat .acts .btn{flex:none}
+}
+@media(max-width:700px){
+  .card{padding:22px 20px 20px}
+  .card .num{font-size:2.7rem;top:14px;right:18px}
+  .card.feat .num{font-size:2.7rem}
+  .card .logoSlot{height:80px;margin-bottom:10px}
+  .card.feat .logoSlot{height:100px}
+  .card .logoSlot img.seg-biz{width:min(320px,98%)}
+  .card .logoSlot img.seg-ad{width:min(238px,74%)}
+  .card .logoSlot img.seg-pitch{width:min(302px,94%)}
+  .card .logoSlot img.seg-quiz{width:min(298px,92%)}
+  .card .logoSlot img.seg-poster{width:min(318px,98%)}
+  .card .desc{font-size:1.02rem}
+  .card .meta{margin-top:16px}
+  .card .acts{padding-top:18px}
+  .prizeBreak{margin-top:16px;padding-top:14px}
+}
+
+/* ===== BizMetrics back to its first style (before centring) =====
+   Desktop / Desktop-view only; the other four segments keep the
+   filled style above, and phones keep the stacked card. The
+   featured card returns to the composition it had when the
+   podium first went in, before it was centred at half width:
+   logo top-left with the prize / teams / fee row beside it on
+   the right, description under the logo on the left, the See
+   the rounds / Rulebook / Register buttons in the right column
+   beside the description at their normal close pill size
+   (rounds + rulebook sharing a row, Register full width under
+   them, like every other segment), and the trophy podium
+   centred under that row at its first, narrower width — half
+   the card, the same width the other segments' podiums get
+   inside their half-width cards, not stretched full width —
+   so the shiny stars sit close beside the gold trophy again,
+   and the buttons stay close together, not spread edge to
+   edge. */
+@media(min-width:900px){
+  .card.feat{column-gap:52px}
+  .card.feat .num{font-size:3rem}
+  .card.feat .logoSlot{height:118px}
+  .card.feat .logoSlot img.seg-biz{width:min(380px,100%)}
+  .card.feat .meta{grid-column:2;grid-row:1;align-self:end;margin:0}
+  .card.feat .desc{grid-column:1;grid-row:2;font-size:1.05rem;
+    margin-top:20px;padding-top:20px}
+  .card.feat .acts:has(.ruleBtn){grid-column:2;grid-row:2;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;
+    justify-self:stretch;justify-content:normal;width:auto;
+    margin:20px 0 0;padding-top:20px;
+    border-top:1px solid rgba(227,207,255,.16)}
+  .card.feat .panel{grid-column:1/-1;grid-row:3}
+  .card.feat .prizeBreak{grid-column:1/-1;grid-row:4;justify-self:center;
+    width:calc(50% - 40px);margin:26px auto 0;padding-top:20px;
+    border-top:1px solid rgba(227,207,255,.16)}
+  .card.feat .podium{gap:12px}
+  .card.feat .podSpark.sa{left:8%;top:5%}
+  .card.feat .podSpark.sb{right:6%;top:19%}
+  .card.feat .podium::before{left:4%;right:4%;bottom:-6px;height:26px;
+    background:radial-gradient(50% 100% at 50% 100%,rgba(195,15,254,.38),transparent 70%)}
+  .card.feat .podStep{border-radius:12px 12px 4px 4px;padding:14px 4px 8px;gap:3px}
+  .card.feat .podSpark{width:14px;height:14px}
+  .card.feat .podSpark.sb{width:9px;height:9px}
+  @supports (container-type:inline-size){
+    .card.feat .meta b{font-size:clamp(.8rem,4.7cqw,1.15rem)}
+    .card.feat .meta>div:nth-child(2) b{font-size:clamp(.72rem,3.6cqw,.95rem)}
+    .card.feat .meta span{font-size:clamp(.66rem,3.1cqw,.8rem)}
+    .card.feat .meta .pz b{font-size:clamp(.78rem,5cqw,1.32rem)}
+    .card.feat .podium{gap:clamp(6px,1.8cqw,12px)}
+    .card.feat .pod1 .podTrophy{width:clamp(66px,20cqw,100px)}
+    .card.feat .pod2 .podTrophy{width:clamp(54px,16cqw,80px)}
+    .card.feat .pod3 .podTrophy{width:clamp(50px,14.5cqw,74px)}
+    .card.feat .pod1 .podStep{height:clamp(76px,21cqw,108px)}
+    .card.feat .pod2 .podStep{height:clamp(64px,17.5cqw,90px)}
+    .card.feat .pod3 .podStep{height:clamp(54px,14.5cqw,76px)}
+    .card.feat .podAmt{font-size:clamp(11.5px,4.7cqw,1.18rem)}
+    .card.feat .podRank{font-size:clamp(7.5px,2.55cqw,.66rem)}
+  }
+}
+@media(min-width:900px) and (max-width:1100px){
+  .card.feat .prizeBreak{width:calc(50% - 36px)}
+  .card.feat .acts .roundsBtn,.card.feat .acts .btn{
+    padding-inline:16px;font-size:14.5px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -3250,7 +3488,31 @@ html.mMenuOpen .eyebrow i{animation-play-state:paused!important}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P9K2HFMJ"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="glCyan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  .29 .63 .23 0 0  .29 .63 .23 0 0  0 0 0 1 0"/></filter><filter id="glPurple" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".19 .42 .15 0 0  .015 .03 .01 0 0  .25 .54 .2 0 0  0 0 0 1 0"/></filter></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="glCyan" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  .29 .63 .23 0 0  .29 .63 .23 0 0  0 0 0 1 0"/></filter><filter id="glPurple" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".19 .42 .15 0 0  .015 .03 .01 0 0  .25 .54 .2 0 0  0 0 0 1 0"/></filter><g id="podCup">
+<path d="M30 28C12 24 8 48 28 56" fill="none" style="stroke:var(--cupD)" stroke-width="8" stroke-linecap="round"/>
+<path d="M90 28C108 24 112 48 92 56" fill="none" style="stroke:var(--cupD)" stroke-width="8" stroke-linecap="round"/>
+<path d="M29 30C16 27 13 45 27 52" fill="none" style="stroke:var(--cupL)" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+<path d="M91 30C104 27 107 45 93 52" fill="none" style="stroke:var(--cupL)" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+<path d="M28 16H92C92 42 79 60 60 60C41 60 28 42 28 16Z" style="fill:var(--cup)"/>
+<path d="M76 16H92C92 42 79 60 60 60C71 50 77 34 76 16Z" style="fill:var(--cupD)" opacity=".55"/>
+<path d="M35 22C36 38 42 50 51 56C41 51 33 38 32 24Z" style="fill:var(--cupL)" opacity=".75"/>
+<path d="M28 16H92L91.4 23H28.6Z" style="fill:var(--cupD)" opacity=".65"/>
+<ellipse cx="60" cy="16" rx="32" ry="5.5" style="fill:var(--cupL)"/>
+<ellipse cx="60" cy="16" rx="25" ry="3.6" style="fill:var(--cupD)" opacity=".75"/>
+<circle cx="29" cy="28" r="4" style="fill:var(--cupD)"/><circle cx="91" cy="28" r="4" style="fill:var(--cupD)"/>
+<path d="M43 54C38.5 48 38 39 42 32" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M77 54C81.5 48 82 39 78 32" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="2.2" stroke-linecap="round"/>
+<g fill="rgba(0,0,0,.3)"><circle cx="40" cy="45" r="1.6"/><circle cx="40.6" cy="38" r="1.6"/><circle cx="44" cy="31.5" r="1.6"/><circle cx="80" cy="45" r="1.6"/><circle cx="79.4" cy="38" r="1.6"/><circle cx="76" cy="31.5" r="1.6"/></g>
+<polygon points="60,25 61.7,29 66,29.4 62.8,32.2 63.8,36.4 60,34 56.2,36.4 57.2,32.2 54,29.4 58.3,29" fill="rgba(0,0,0,.34)"/>
+<path d="M53 60H67L69 76H51Z" style="fill:var(--cup)"/>
+<path d="M62 60H67L69 76H63Z" style="fill:var(--cupD)" opacity=".55"/>
+<rect x="46" y="76" width="28" height="6" rx="3" style="fill:var(--cupD)"/>
+<path d="M40 82H80L84 102H36Z" fill="#341060" stroke="rgba(227,207,255,.4)" stroke-width="1"/>
+<path d="M40 82H80L81 87H39Z" fill="#fff" opacity=".1"/>
+<rect x="48" y="89" width="24" height="7" rx="2" style="fill:var(--cup)"/>
+<rect x="48" y="93.4" width="24" height="2.6" rx="1.3" style="fill:var(--cupD)" opacity=".5"/>
+<rect x="37" y="100.4" width="46" height="1.8" rx=".9" fill="#000" opacity=".35"/>
+</g></defs></svg>
 
 <div id="prog" aria-hidden="true"></div>
 <div id="curR" aria-hidden="true"></div>
@@ -3300,11 +3562,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <h2 class="d" style="font-size:1.5rem;margin-bottom:12px">Competitions and registration</h2>
   <p style="max-width:640px;color:var(--m)">Registration is open until 31 December 2026. Each competition has its own registration form — open the form for every competition you enter, add your details and team, pay the fee via bKash or Bank, and enter the Transaction ID as reference. A Campus Ambassador Reference gives ৳60 off per University Based competition and ৳50 off per School/College Based competition, with a valid CA code entered in the form.</p>
   <ul style="margin:20px 0 0 18px;line-height:2;color:var(--m)">
-    <li><b style="color:#fff">BizMetrics</b> (University Based, teams of 2–4) — fee ৳680, champion prize ৳2,00,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/bizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">AdMetrics</b> (University Based, teams of 2–4) — fee ৳580, champion prize ৳60,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/admetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">PitchMetrics</b> (University Based, individuals) — fee ৳480, champion prize ৳30,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/pitchmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, champion prize ৳8,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd8ztcQcKLEZCi1Q9WCHw8QpcURM3BOgzSZ9hGQDVAjRFNlCA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/quizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
-    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳310, champion prize ৳5,000 · <a href="https://docs.google.com/forms/d/e/1FAIpQLSf1L1cDVl6CtuFo_PG_utgU_M1QJ3shdaiYIcI31lufkt50Ww/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a></li>
+    <li><b style="color:#fff">BizMetrics</b> (University Based, teams of 2–4) — fee ৳680, total prize pool ৳4,00,000 (Champion ৳2,00,000, 1st runners-up ৳1,20,000, 2nd runners-up ৳80,000) · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/bizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">AdMetrics</b> (University Based, teams of 2–4) — fee ৳580, total prize pool ৳1,50,000 (Champion ৳60,000, 1st runners-up ৳40,000, 2nd runners-up ৳25,000, plus ৳25,000 in other benefits) · <a href="https://docs.google.com/forms/d/e/1FAIpQLSecpOPTy2djeZWUkPeo2-uLCchLCp6RTut8Bh0L-dUAnrTYPA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/admetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">PitchMetrics</b> (University Based, individuals) — fee ৳480, total prize pool ৳75,000 (Champion ৳30,000, 1st runners-up ৳20,000, 2nd runners-up ৳10,000, plus ৳15,000 in other benefits) · <a href="https://docs.google.com/forms/d/e/1FAIpQLSdmhGCjMtUVsbGClGVPK7yGOG7JS8x6vPA-AATJRRdQkhhy5g/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/pitchmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">QuizMetrics</b> (School/College Based, teams of 3) — fee ৳450, total prize pool ৳15,000 (Champion ৳8,000, 1st runners-up ৳5,000, 2nd runners-up ৳2,000) · <a href="https://docs.google.com/forms/d/e/1FAIpQLSd8ztcQcKLEZCi1Q9WCHw8QpcURM3BOgzSZ9hGQDVAjRFNlCA/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a> · <a href="assets/rulebooks/quizmetrics-rulebook.pdf" target="_blank" rel="noopener" style="color:var(--la)">Rulebook (PDF)</a></li>
+    <li><b style="color:#fff">PosterMetrics</b> (School/College Based, teams of 3) — fee ৳310, total prize pool ৳10,000 (Champion ৳5,000, 1st runners-up ৳3,000, 2nd runners-up ৳2,000) · <a href="https://docs.google.com/forms/d/e/1FAIpQLSf1L1cDVl6CtuFo_PG_utgU_M1QJ3shdaiYIcI31lufkt50Ww/viewform" target="_blank" rel="noopener" style="color:var(--la)">Registration form</a></li>
   </ul>
   <p style="margin-top:20px;color:var(--m)">Grand finale at IUT on 22 January 2027. Questions? Email <a href="mailto:beyondthemetrics@iut-dhaka.edu" style="color:var(--la)"><span class="mailPart">beyondthemetrics</span><wbr><span class="mailPart">@iut-dhaka.edu</span></a>.</p>
 </div></section></noscript>
@@ -3355,13 +3617,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <figure class="champ champQuiz rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: QuizMetrics Season 3 champion">
           <img src="assets/champions/quizmetrics-s3-champion.webp" data-full="assets/champions/quizmetrics-s3-champion.webp" srcset="assets/champions/quizmetrics-s3-champion-640.webp 640w, assets/champions/quizmetrics-s3-champion.webp 1120w" sizes="(max-width:699px) 46vw, 540px" alt="QuizMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="840" loading="lazy" fetchpriority="low" decoding="async">
-          <span class="champTag" aria-hidden="true"><span>QuizMetrics</span><span class="ctTitle">Champion</span></span>
         </button>
       </figure>
       <figure class="champ champPoster rv">
         <button type="button" class="champBtn" data-champ aria-label="Enlarge photo: PosterMetrics Season 3 champion">
           <img src="assets/champions/postermetrics-s3-champion.webp" data-full="assets/champions/postermetrics-s3-champion.webp" srcset="assets/champions/postermetrics-s3-champion-640.webp 640w, assets/champions/postermetrics-s3-champion.webp 1120w" sizes="(max-width:699px) 46vw, 600px" alt="PosterMetrics Season 3 champion team holding their trophy and cheque on stage" width="1120" height="746" loading="lazy" fetchpriority="low" decoding="async">
-          <span class="champTag" aria-hidden="true"><span>PosterMetrics</span><span class="ctTitle">Champion</span></span>
         </button>
       </figure>
     </div>
@@ -3473,7 +3733,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <p class="caWarn"><b>Please note:</b> the discount applies only with a <b>valid Campus Ambassador code</b> entered in the form. Registration and payment will be verified — with an invalid code, the <b>full fee is due</b>.</p>
           <p id="selTotal" aria-live="polite"><span class="selLeft"><span class="selLbl" id="selLbl">Registration fee total</span><span id="selSummary">No competition selected yet</span><span class="selBreak" id="selBreak" hidden><span class="sbRow"><span>Subtotal</span><span id="selSub">৳0</span></span><span class="sbRow sbDisc"><span id="selDiscLbl">CA discount</span><span id="selDisc">−৳0</span></span></span></span><b id="selTotalAmt">৳0</b></p>
           <p class="er" id="e0" role="alert"></p>
-          <div class="regGo"><a id="formRegister" class="btn magnetic" href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" aria-disabled="true">Register<span class="arr" aria-hidden="true">→</span></a></div>
+          <div class="regGo"><a id="formRegister" class="btn magnetic" href="https://docs.google.com/forms/d/e/1FAIpQLSd-NbVbH_ZzJNhcmKfswCqoJrrvN_Fw-UbNwcZFCZF3RHypCg/viewform" target="_blank" rel="noopener" aria-disabled="true">Register</a></div>
           <p class="regNext" id="regNext">Pick a competition above — each competition has its own registration form.</p>
           <div id="formPanel" hidden></div>
         </div>
@@ -3663,14 +3923,17 @@ function segOpen(i){
 }
 var LBL={open:'Register',closed:'Registration closed'};
 
-/* Champion prizes appear only on the segment cards below (not
-   the menus or the registration box). */
+/* Segment prize pools appear only on the segment cards below
+   (not the menus or the registration box): p is the segment's
+   total prize pool, bd its champion / 1st runners-up / 2nd
+   runners-up split, and bn any further benefits that make up
+   the rest of that total. */
 var C=[
- {n:'BizMetrics',cat:'University',fee:680,img:'assets/bizmetrics.webp',w:960,h:293,d:'Solve a real business case, build your strategy, and present your answer to the judges.',who:'Teams of\u00A02–4',p:'৳2,00,000',t:[2,4],r:['Round 1: Online case','Round 2: Online presentation','Final: Presentation at IUT']},
- {n:'AdMetrics',cat:'University',fee:580,img:'assets/admetrics.webp',w:960,h:303,d:'Make an advertisement that solves a case and share it on social media.',who:'Teams of\u00A02–4',p:'৳60,000',t:[2,4],r:['Round 1: Online case &amp; OVC','Final: Decided by live vote']},
- {n:'PitchMetrics',cat:'University',fee:480,img:'assets/pitchmetrics.webp',w:960,h:230,d:'Pitch alone, from a video to a corporate debate.',who:'Individuals',p:'৳30,000',t:[1,1],r:['Round 1: Video pitch','Round 2: Online group discussion','Final: Corporate debate']},
- {n:'QuizMetrics',cat:'School / College',fee:450,img:'assets/quizmetrics.webp',w:960,h:212,d:'Race to the buzzer in a team quiz.',who:'Teams of\u00A03',p:'৳8,000',t:[3,3],r:['Round 1: Written Olympiad','Final: Buzzer round']},
- {n:'PosterMetrics',cat:'School / College',fee:310,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'৳5,000',t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
+ {n:'BizMetrics',cat:'University',fee:680,img:'assets/bizmetrics.webp',w:960,h:293,d:'Solve a real business case, build your strategy, and present your answer to the judges.',who:'Teams of\u00A02–4',p:'৳4,00,000',bd:['৳2,00,000','৳1,20,000','৳80,000'],t:[2,4],r:['Round 1: Online case','Round 2: Online presentation','Final: Presentation at IUT']},
+ {n:'AdMetrics',cat:'University',fee:580,img:'assets/admetrics.webp',w:960,h:303,d:'Make an advertisement that solves a case and share it on social media.',who:'Teams of\u00A02–4',p:'৳1,50,000',bd:['৳60,000','৳40,000','৳25,000'],bn:'+ ৳25,000 in other benefits',t:[2,4],r:['Round 1: Online case &amp; OVC','Final: Decided by live vote']},
+ {n:'PitchMetrics',cat:'University',fee:480,img:'assets/pitchmetrics.webp',w:960,h:230,d:'Pitch alone, from a video to a corporate debate.',who:'Individuals',p:'৳75,000',bd:['৳30,000','৳20,000','৳10,000'],bn:'+ ৳15,000 in other benefits',t:[1,1],r:['Round 1: Video pitch','Round 2: Online group discussion','Final: Corporate debate']},
+ {n:'QuizMetrics',cat:'School / College',fee:450,img:'assets/quizmetrics.webp',w:960,h:212,d:'Race to the buzzer in a team quiz.',who:'Teams of\u00A03',p:'৳15,000',bd:['৳8,000','৳5,000','৳2,000'],t:[3,3],r:['Round 1: Written Olympiad','Final: Buzzer round']},
+ {n:'PosterMetrics',cat:'School / College',fee:310,img:'assets/postermetrics.webp',w:960,h:230,d:'Design a poster on a topic from a list.',who:'Teams of\u00A03',p:'৳10,000',bd:['৳5,000','৳3,000','৳2,000'],t:[3,3],r:['Round 1: Selection of topic from the rulebook','Final: Judged on design, creativity and presentation on campus']}
 ];
 var GROUPS=[{cat:'University',label:'University Based'},{cat:'School / College',label:'School/College Based'}];
 function groupLabel(cat){return cat==='University'?'University Based':cat==='School / College'?'School/College Based':''}
@@ -3761,6 +4024,33 @@ var RULEBOOKS=[
   {p:7,href:'mailto:anushkamim@iut-dhaka.edu',x:29.6,y:83.8,w:52,h:2.5,label:'Email Anushka Islam Mim'}]},
  null];
 var BOOK_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>';
+/* Prize breakdown as a trophy podium under the total: gold
+   champion trophy centre on the tallest bar, silver 1st
+   runners-up left, bronze 2nd runners-up right, each prize
+   written on its bar. The DOM order stays champion-first for
+   screen readers; CSS grid columns place each place. One
+   shared SVG cup recoloured per place — no images, no extra
+   animation, so low-end phones pay nothing for it. */
+function prizeBreakHtml(c){
+  var ranks=['Champion','1st runners-up','2nd runners-up'];
+  var short=['1st','2nd','3rd'];
+  return '<div class="prizeBreak" role="group" aria-label="Prize breakdown: champion '
+    +c.bd[0]+', 1st runners-up '+c.bd[1]+', 2nd runners-up '+c.bd[2]
+    +(c.bn?', '+c.bn.replace('+ ','plus '):'')+'">'
+    +'<div class="podium" aria-hidden="true">'
+    +c.bd.map(function(amt,j){
+      return '<span class="pod pod'+(j+1)+'">'
+        +(j===0?'<i class="podSpark sa"></i><i class="podSpark sb"></i>':'')
+        +'<svg class="podTrophy" viewBox="0 0 120 112" focusable="false">'
+        +'<use href="#podCup"></use>'
+        +'<text class="podCupRank" x="60" y="52">'+short[j]+'</text></svg>'
+        +'<span class="podStep"><span class="podAmt">'+amt+'</span>'
+        +'<span class="podRank">'+ranks[j]+'</span></span></span>';
+    }).join('')
+    +'</div>'
+    +(c.bn?'<p class="podNote" aria-hidden="true">'+c.bn+'</p>':'')
+    +'</div>';
+}
 function cardHtml(c,i){
   var slug=['biz','ad','pitch','quiz','poster'][i]||'';
   var logo=c.img
@@ -3772,9 +4062,10 @@ function cardHtml(c,i){
     +'<div class="logoSlot" aria-hidden="true">'+logo+'</div>'
     +'<div class="cardBody">'
     +'<p class="desc">'+c.d+'</p>'
-    +'<div class="meta"><div class="pz"><b>'+c.p+'</b><span>Champion prize</span></div>'
+    +'<div class="meta"><div class="pz"><b>'+c.p+'</b><span>Total prize pool</span></div>'
     +'<div><b>'+c.who+'</b><span>Who can enter</span></div>'
     +'<div><b>'+fmtTk(c.fee)+'</b><span>Registration fee</span></div></div>'
+    +prizeBreakHtml(c)
     +'<div class="panel" id="panel'+i+'"><div><ol class="rounds">'
     +c.r.map(function(r){return '<li><span>'+roundHtml(r)+'</span></li>'}).join('')
     +'</ol></div></div>'
@@ -4232,8 +4523,8 @@ function syncSelectionUI(){
   btn.setAttribute('aria-disabled',ready?'false':'true');
   btn.href=single&&url?url:'#register';
   btn.innerHTML=single&&!url?'Form link coming soon'
-    :idx.length>1?'Complete your registrations<span class="arr" aria-hidden="true">→</span>'
-    :'Register<span class="arr" aria-hidden="true">→</span>';
+    :idx.length>1?'Complete your registrations'
+    :'Register';
   if(next)next.innerHTML=!chosen.length?'Pick a competition above — each competition has its own registration form.'
     :single&&url?'Opens the official <b>'+chosen[0].n+'</b> registration form in a new tab — <b>team details and payment</b> are completed there.'
     :single?'The <b>'+chosen[0].n+'</b> registration form link is coming soon — please check back shortly.'
@@ -4251,7 +4542,7 @@ function showFormPanel(){
     +idx.map(function(i){
       var c=C[i],url=FORM_URLS[i];
       return '<div class="fpRow"><span><span class="fpName">'+c.n+'</span> <span class="fpFee">· Fee '+(caOn()?'<s>'+fmtTk(c.fee)+'</s> <span class="fpCa">'+fmtTk(feeOf(c))+' with CA reference</span>':fmtTk(c.fee))+'</span></span>'
-        +(url?'<a class="btn fpBtn" href="'+url+'" target="_blank" rel="noopener">Open form<span class="arr" aria-hidden="true">→</span></a>'
+        +(url?'<a class="btn fpBtn" href="'+url+'" target="_blank" rel="noopener">Open form</a>'
              :'<span class="fpSoon">Form link coming soon</span>')
         +'</div>';
     }).join('');
@@ -4300,7 +4591,7 @@ function applyState(){
   });
   $$('.rb').forEach(function(b){
     var i=+b.dataset.c,c=C[i],open=segOpen(i);
-    b.innerHTML=(open?'Register for '+c.n:LBL.closed)+(open?'<span class="arr" aria-hidden="true">→</span>':'');
+    b.innerHTML=open?'Register for '+c.n:LBL.closed;
     b.disabled=!open;
   });
   /* the box only locks completely once every segment has closed;
