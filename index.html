@@ -144,31 +144,45 @@ html{background:var(--ch2);scroll-behavior:smooth;overflow-x:clip;-webkit-text-s
 /* While a nav tap is carrying the page somewhere (logo -> top,
    Register, menu links), the script moves the scroll itself frame
    by frame, so the browser's own smooth scrolling must not smooth
-   every frame a second time. The decorative loops that never stop
-   (aurora, bars, orbit dial, ticker, Register edge-light) also
-   hold still for the trip: on a low-end phone they were
-   competing with the scroll for the same frames, which is a large
-   part of why a long jump felt like it stuttered. They pick up
-   exactly where they left off the moment the page lands. */
+   every frame a second time. That part is every platform; the
+   animation hold below is not. */
 html.navScrolling{scroll-behavior:auto}
-/* The same hold now also covers a finger/wheel scroll (the script
-   adds .fxHold on the first scroll frame and lifts it 180ms after
-   the page settles) and the full-screen photo/rulebook viewers
-   (.lbLock): while the page is moving under a finger, or covered
-   by a viewer, the ambient loops behind it were still being
-   composited every frame in in-app browsers (Facebook's webview
-   on low-end phones most of all), stealing the frames the scroll
-   itself needed. Frozen mid-scroll they are imperceptible — the
-   content is moving — and every loop resumes in place. */
-html:is(.navScrolling,.fxHold,.lbLock) .aurora i,html:is(.navScrolling,.fxHold,.lbLock) #bars i,
-html:is(.navScrolling,.fxHold,.lbLock) #dataOrbit i,html:is(.navScrolling,.fxHold,.lbLock) #dataOrbit .ring,
-html:is(.navScrolling,.fxHold,.lbLock) #glow i,html:is(.navScrolling,.fxHold,.lbLock) #glow::before,
-html:is(.navScrolling,.fxHold,.lbLock) #glow::after,html:is(.navScrolling,.fxHold,.lbLock) .tk .track,
-html:is(.navScrolling,.fxHold,.lbLock) .scrollcue i,html:is(.navScrolling,.fxHold,.lbLock) .regSide .loopSm,
-html:is(.navScrolling,.fxHold,.lbLock) .eyebrow i{animation-play-state:paused!important}
+/* Mobile-only scroll hold: on a touch device (phones, tablets,
+   phone Desktop view, social in-app webviews — a coarse pointer
+   or no hover, whatever the layout width) the decorative loops
+   that never stop (aurora, bars, orbit dial, ticker, scroll cue)
+   hold still while the page is moving, whether a finger is
+   carrying it (.fxHold, added on the first scroll frame and
+   lifted 180ms after the page settles) or a nav tap is
+   (.navScrolling). On a low-end phone those loops were competing
+   with the scroll for the same frames, which is a large part of
+   why scrolling stuttered there; frozen mid-scroll they are
+   imperceptible — the content is moving — and every loop resumes
+   exactly where it left off. A PC/laptop (hover + fine pointer)
+   is deliberately NOT in this rule: its animations keep running
+   through every scroll, wheel, drag and nav trip alike.
+   The full-screen photo/rulebook viewers (.lbLock) still hold
+   the loops behind them on every platform: that page is covered,
+   not scrolling, so nothing visible stops. */
+@media(hover:none),(pointer:coarse){
+  html:is(.navScrolling,.fxHold) .aurora i,html:is(.navScrolling,.fxHold) #bars i,
+  html:is(.navScrolling,.fxHold) #dataOrbit i,html:is(.navScrolling,.fxHold) #dataOrbit .ring,
+  html:is(.navScrolling,.fxHold) #glow i,html:is(.navScrolling,.fxHold) #glow::before,
+  html:is(.navScrolling,.fxHold) #glow::after,html:is(.navScrolling,.fxHold) .tk .track,
+  html:is(.navScrolling,.fxHold) .scrollcue i,html:is(.navScrolling,.fxHold) .regSide .loopSm,
+  html:is(.navScrolling,.fxHold) .eyebrow i{animation-play-state:paused!important}
+}
+html.lbLock .aurora i,html.lbLock #bars i,html.lbLock #dataOrbit i,
+html.lbLock #dataOrbit .ring,html.lbLock #glow i,html.lbLock #glow::before,
+html.lbLock #glow::after,html.lbLock .tk .track,html.lbLock .scrollcue i,
+html.lbLock .regSide .loopSm,html.lbLock .eyebrow i{animation-play-state:paused!important}
 /* the Register glow is the one loop that never holds during a
-   scroll — its edge-light keeps travelling while the page moves;
-   it only pauses under a full-screen viewer */
+   scroll, on any platform or format — its edge-light, halo and
+   echoes keep travelling while the page moves, finger scroll and
+   nav trip alike. It only pauses under a full-screen viewer
+   (covered, invisible) or in a hidden tab. */
+html:is(.navScrolling,.fxHold,.mMenuOpen) .regFx i,
+html:is(.navScrolling,.fxHold,.mMenuOpen) .regFx b{animation-play-state:running}
 html.lbLock .regFx i,html.lbLock .regFx b{animation-play-state:paused!important}
 body{font:400 17px/1.6 Poppins,'Noto Sans Bengali',Helvetica,Arial,sans-serif;color:#fff;overflow-x:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 ::selection{background:var(--vi);color:#fff}
@@ -3481,6 +3495,70 @@ html.mMenuOpen .eyebrow i{animation-play-state:paused!important}
   .card.feat .acts .roundsBtn,.card.feat .acts .btn{
     padding-inline:16px;font-size:14.5px;white-space:nowrap}
 }
+
+/* ===== mobile animation pass (touch only; PC/laptop untouched) =====
+   "Mobile" here is the device, not the layout width: a coarse
+   pointer or no hover, so phones, tablets, phone Desktop view
+   (~980px of desktop layout on a phone GPU) and social in-app
+   webviews all get the scaled treatment, while a PC/laptop
+   window at any width keeps every animation at full strength,
+   including through a scroll. Nothing is removed that reads as
+   the design — the same aurora, orbit dial, glitch, slashes and
+   countdown are all still there — each is just carried by fewer,
+   smaller or shorter-lived layers, and the ambient loops hold
+   still only while the page itself is moving (the .fxHold /
+   .navScrolling rule at the top of this stylesheet), resuming
+   in place the moment it settles. The Register glow is exempt
+   from that hold on every platform. */
+@media(hover:none),(pointer:coarse){
+  /* aurora: gentle opacity breathing instead of three huge
+     drifting/scaling gradient layers, at every touch width —
+     phone Desktop view used to get the full desktop drift */
+  .aurora i{animation:breath 9s ease-in-out infinite alternate;will-change:opacity}
+  /* orbit dial: the slower phone turn and no drop-shadow
+     filters on its arcs, at every touch width */
+  #dataOrbit .rOuter{animation-duration:175s}
+  #dataOrbit .rMid{animation-duration:125s}
+  #dataOrbit .rInner{animation-duration:95s}
+  #dataOrbit .orbSweep{animation-duration:30s}
+  #dataOrbit .orbCore{animation-duration:8s}
+  #dataOrbit .arc{filter:none}
+  #dataOrbit .rOuter .orbLine{box-shadow:none}
+  /* card + timeline shine sweeps fire mid-scroll as each card
+     arrives, so on touch they cross faster and hand their
+     frames back to the scroll sooner; same sweep, same trigger */
+  .card.slash::after{animation-duration:1.15s}
+  .tl li.lit .tlCard::before{animation-duration:1.15s}
+  /* countdown: the minute-turn sheen (transform) stays, the
+     box-shadow edge pulse (a repaint every frame) goes */
+  .count.chSweep{animation:none}
+  /* hero lockup glitch: fewer slice clones and a shorter burst
+     (the script also builds fewer dashes/blocks on touch and
+     never starts a burst while the page is scrolling) */
+  h1.logo .glS4,h1.logo .glS5{display:none}
+  h1.logo.glitching>img,h1.logo.glitching .glPu,
+  h1.logo.glitching .glCy,h1.logo.glitching .glSl{animation-duration:.88s}
+  h1.logo.glitching .glDash{animation-duration:.36s}
+  h1.logo.glitching .glBlock{animation-duration:.34s}
+  /* hero entrance settles a touch sooner, so the first scroll
+     never queues behind it */
+  .rise{animation-duration:.7s}
+}
+/* normal mobile widths only: the dial's minor tick ring and
+   crosshair axes are sub-pixel detail on a phone screen, and
+   the rotating masked layers behind them are not free — the
+   major ticks, arcs, nodes and sweep carry the dial alone.
+   Phone Desktop view keeps the full dial. */
+@media(max-width:900px) and (hover:none),(max-width:900px) and (pointer:coarse){
+  #dataOrbit .ticksMinor,#dataOrbit .orbAxes{display:none}
+}
+/* Register edge-light on lite devices: the travelling light is
+   a composited transform rotation now (not the repainting
+   gradient it once was), so it runs on lite phones too — the
+   glow keeps travelling while scrolling on every platform.
+   Reduced motion still gets the still edge (its !important
+   rules above win over this). */
+html.lite .rfEdge b{animation:rfSpin 3.8s linear infinite}
 </style>
 </head>
 <body>
@@ -3817,6 +3895,14 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+/* "mobile" for animation purposes is the device, not the layout
+   width: a coarse pointer or no hover means a phone, tablet,
+   phone Desktop view or social in-app webview, and those get
+   the scaled/held animations. A PC/laptop (hover + fine
+   pointer) keeps every animation running, scroll included, at
+   any window width. Read live, so plugging in a mouse counts. */
+var mqTouch=matchMedia('(hover:none),(pointer:coarse)');
+function isTouch(){return mqTouch.matches}
 /* restart a CSS animation class without forcing a synchronous
    layout of the whole page: the old remove-class / read
    offsetWidth / add-class dance made the browser lay out this
@@ -3856,13 +3942,17 @@ if(LITE)document.documentElement.classList.add('lite');
    while it is off-screen instead of travelling unseen. */
 function syncDocHidden(){document.documentElement.classList.toggle('docHidden',document.hidden)}
 document.addEventListener('visibilitychange',syncDocHidden);syncDocHidden();
-/* ambient loops hold still while the page itself is moving (see
-   the .fxHold rule at the top of the stylesheet): the class goes
-   on with the first scroll frame and lifts 180ms after the last,
-   so a fling, a drag and a wheel scroll all get every frame for
-   the scroll, and the loops resume exactly where they froze */
+/* mobile only: ambient loops hold still while the page itself
+   is moving (see the .fxHold rule at the top of the
+   stylesheet): the class goes on with the first scroll frame
+   and lifts 180ms after the last, so a fling or a finger drag
+   gets every frame for the scroll, and the loops resume exactly
+   where they froze. The Register glow is exempt and keeps
+   travelling. On a PC/laptop the class is never added at all —
+   a wheel or scrollbar scroll stops nothing there. */
 var fxHoldT=0;
 addEventListener('scroll',function(){
+  if(!isTouch())return;
   var de=document.documentElement;
   if(!de.classList.contains('fxHold'))de.classList.add('fxHold');
   clearTimeout(fxHoldT);
@@ -5125,11 +5215,15 @@ addEventListener('keydown',function(e){
    move read as a teleport. The longer run and the gentler curve
    below keep the page visibly travelling the whole way: it eases
    in, glides at a speed the eye can follow, then settles onto the
-   heading without a snap. While it runs, reveals and count-ups it passes land in
-   their finished state instead of animating, the scroll handler
-   only moves the progress bar, and the always-on decorative loops
-   hold still (html.navScrolling in the CSS); all of that resumes
-   the moment the page arrives. The target is still measured from
+   heading without a snap. On a touch device, while it runs,
+   reveals and count-ups it passes land in their finished state
+   instead of animating, the scroll handler only moves the
+   progress bar and the Register glow, and the always-on
+   decorative loops hold still (html.navScrolling in the CSS);
+   all of that resumes the moment the page arrives. On a
+   PC/laptop nothing is held: the loops, reveals, count-ups,
+   scrollspy and timeline all keep animating through the trip.
+   The target is still measured from
    the floating nav as it actually is, and if lazy media shifted
    the layout on the way the last few pixels are glided too, never
    jumped. Any real gesture — wheel, touch, scrollbar drag, key —
@@ -5272,7 +5366,12 @@ $$('#menu a,#mMenu [data-r]').forEach(function(a){
 /* ================= reveal + count-up ================= */
 function fmtIN(n){n=Math.round(n);return '৳'+(tkFmt?tkFmt.format(n):n.toLocaleString('en-IN'))}
 function countUp(el,target,dur){
-  if(RM||navScrolling){el.textContent=fmtIN(target);return}
+  /* a nav trip only skips the count on touch; on a PC/laptop it
+     counts through the scroll like everything else. On touch it
+     also lands sooner, so its per-frame text writes never queue
+     behind a finger scroll. */
+  if(RM||(navScrolling&&isTouch())){el.textContent=fmtIN(target);return}
+  if(isTouch())dur=Math.round(dur*.62);
   var t0=null;
   function fr(t){
     if(!t0)t0=t;
@@ -5287,10 +5386,16 @@ var io=new IntersectionObserver(function(es){
   es.forEach(function(e){
     if(!e.isIntersecting)return;
     io.unobserve(e.target);
-    if(!RM&&!navScrolling&&e.target.animate){
+    /* reveals animate through a nav trip on a PC/laptop; only a
+       touch trip lands them finished. On touch the rise is also
+       shorter and shallower, so a section arriving under a
+       finger settles quickly instead of drifting against it. */
+    if(!RM&&!(navScrolling&&isTouch())&&e.target.animate){
+      var tch=isTouch();
       e.target.animate(
-        [{transform:'translateY(28px)',opacity:0},{transform:'none',opacity:1}],
-        {duration:750,easing:'cubic-bezier(.16,1,.3,1)',delay:+(e.target.dataset.dl||0),fill:'backwards'});
+        [{transform:'translateY('+(tch?16:28)+'px)',opacity:0},{transform:'none',opacity:1}],
+        {duration:tch?520:750,easing:'cubic-bezier(.16,1,.3,1)',
+         delay:Math.round((+(e.target.dataset.dl||0))*(tch?.5:1)),fill:'backwards'});
     }
     $$('[data-count]',e.target).forEach(function(el){countUp(el,+el.dataset.count,1500)});
     if(e.target.id==='poolAmt'||e.target.querySelector&&e.target.querySelector('#poolAmt')){
@@ -5310,7 +5415,8 @@ $$('.rv').forEach(function(e,i){
    leaves the viewport completely, so scrolling back shows it again.
    Stagger is by grid column: Biz full-width, Ad/Quiz left, Pitch/
    Poster right (delayed, so the eye catches them second). */
-$$('.card').forEach(function(c,i){c.dataset.sd=i===0?0:((i-1)%2)*180});
+/* touch: tighter stagger to match the shorter sweep (CSS) */
+$$('.card').forEach(function(c,i){c.dataset.sd=i===0?0:((i-1)%2)*(isTouch()?90:180)});
 if(!RM){
   var slashIO=new IntersectionObserver(function(es){
     es.forEach(function(e){
@@ -5321,7 +5427,7 @@ if(!RM){
         el.style.setProperty('--sd',(el.dataset.sd||0)+'ms');
         restartFx(el,'slash');
         clearTimeout(el._slashT);
-        el._slashT=setTimeout(function(){el.classList.remove('slash')},2400);
+        el._slashT=setTimeout(function(){el.classList.remove('slash')},isTouch()?1500:2400);
       }else if(e.intersectionRatio===0){
         delete el.dataset.slashed;
         clearTimeout(el._slashT);
@@ -5429,26 +5535,29 @@ var regGlowOn=false,lastProg=-1,lastNavS=null,lastRegGlow=null,lastTlP=-1,lastLi
 var progEl=$('#prog'),tlFillEl=$('#tlFill'),tlDotEl=$('#tlDot');
 function onScroll(){
   var y=scrollY,h=(docH||document.documentElement.scrollHeight)-innerHeight;
-  /* mid-trip the scrollspy's layout reads and the timeline writes
-     would run on every frame the page flies past; the progress bar
-     is the only thing worth moving until the page lands, and
-     scrollBelowNav calls this again in full on arrival */
   var prog=h>0?Math.max(0,Math.min(1,y/h)):0;
   if(Math.abs(prog-lastProg)>.0004){
     lastProg=prog;
     progEl.style.transform='scaleX('+prog+')';
   }
-  if(navScrolling){ticking=false;return}
-  updateSpy(y);
   var navS=y>40;
   if(navS!==lastNavS){lastNavS=navS;navEl.classList.toggle('s',navS)}
   /* Register box (all platforms): hidden at the top, fades in
      glowing once scrolled down ~60% of the viewport, fades back
-     out near the top (hysteresis so it never flickers) */
+     out near the top (hysteresis so it never flickers). This
+     runs even mid-nav-trip, on touch and PC alike, so the glow
+     ignites while the page is still travelling instead of
+     waiting for it to land. */
   var regAt=Math.max(380,innerHeight*.6);
   if(!regGlowOn&&y>regAt)regGlowOn=true;
   else if(regGlowOn&&y<regAt-70)regGlowOn=false;
   if(regGlowOn!==lastRegGlow){lastRegGlow=regGlowOn;navEl.classList.toggle('regGlow',regGlowOn)}
+  /* touch only, mid-nav-trip: the scrollspy and timeline writes
+     would run on every frame the page flies past, so they wait
+     for arrival (scrollBelowNav calls this again in full then).
+     On a PC/laptop they keep updating through the trip. */
+  if(navScrolling&&isTouch()){ticking=false;return}
+  updateSpy(y);
   var p=(y+Math.min(innerHeight,1100)*.72-tlTop)/tlH; /* capped like the scrollspy probe, so timeline lighting isn't spent below the fold in Desktop view */
   p=Math.max(0,Math.min(1,p));
   if(Math.abs(p-lastTlP)>.0004){
@@ -5479,7 +5588,11 @@ requestAnimationFrame(onScroll);
    pauses while the hero is off-screen or the tab is hidden. */
 (function(){
   var hero=$('#top'),bars=$('#bars');
-  var n=innerWidth>=900?(LITE?16:30):LITE?10:innerWidth<700?12:30,html='';
+  /* touch carries fewer animated bars at tablet / Desktop-view
+     widths (30 scaleY layers was desktop density on a phone
+     GPU); phones already had 12, and a PC/laptop is unchanged */
+  var n=isTouch()?(LITE?10:innerWidth<700?12:18)
+    :innerWidth>=900?(LITE?16:30):LITE?10:innerWidth<700?12:30,html='';
   for(var i=0;i<n;i++){
     var h=22+Math.round(68*Math.abs(Math.sin(i*.55))*(0.55+Math.random()*.45));
     html+='<i style="height:'+h+'%;animation-duration:'+(2.8+Math.random()*2.2).toFixed(2)+'s;animation-delay:-'+(Math.random()*3).toFixed(2)+'s"></i>';
@@ -5560,14 +5673,20 @@ requestAnimationFrame(onScroll);
    in blocky pixel/mosaic tiles before resolving clean.
    First burst shortly after the entrance, then every few seconds,
    plus on hover (fine pointers) and tap. Pauses off-screen and when
-   the tab is hidden; lite devices burst shorter and with fewer
-   streaks/tiles; reduced motion never builds the clones. */
+   the tab is hidden; lite and touch devices burst shorter and with fewer
+   streaks/tiles, and a burst never starts while a touch page
+   is scrolling; reduced motion never builds the clones. */
 (function(){
   if(RM)return;
   var logo=document.querySelector('h1.logo'),hero=$('#top');
   if(!logo||!hero)return;
   var img=logo.querySelector('img');
   if(!img)return;
+  /* touch gets the lite burst (fewer nodes, shorter, rarer):
+     the full burst is ~70 animated nodes over two filtered,
+     blended full-size lockup clones - desktop density that a
+     phone GPU, webviews most of all, paid for in scroll frames */
+  var GLITE=LITE||isTouch();
   /* the clones/dashes/blocks (~70 nodes) are built at idle, not
      in the first script run, so they never compete with the
      hero paint; a tap/hover before idle builds them on the spot */
@@ -5584,7 +5703,7 @@ requestAnimationFrame(onScroll);
   clone('glSl glS1');clone('glSl glS2');clone('glSl glS3');
   clone('glSl glS4');clone('glSl glS5');
   var dashCols=['#00E5FF','#ffffff','#C30FFE','#AA0BE2'];
-  var nDash=LITE?8:18;
+  var nDash=GLITE?8:18;
   for(var i=0;i<nDash;i++){
     var d=document.createElement('span');
     d.className='glDash';d.setAttribute('aria-hidden','true');
@@ -5592,36 +5711,36 @@ requestAnimationFrame(onScroll);
     d.style.top=(-10+Math.random()*120)+'%';
     d.style.setProperty('--dw',Math.round(24+Math.random()*86)+'px');
     d.style.setProperty('--dx',Math.round((Math.random()<.5?-1:1)*(60+Math.random()*110))+'px');
-    d.style.setProperty('--dd',((LITE?.1:.15)+Math.random()*(LITE?.28:.4)).toFixed(2)+'s');
+    d.style.setProperty('--dd',((GLITE?.1:.15)+Math.random()*(GLITE?.28:.4)).toFixed(2)+'s');
     d.style.setProperty('--dc',dashCols[i%dashCols.length]);
     logo.appendChild(d);
   }
   var blockCols=['#C30FFE','#AA0BE2','#00E5FF','#ffffff','#6908A9'];
-  var nBlock=LITE?22:46;
+  var nBlock=GLITE?22:46;
   for(var j=0;j<nBlock;j++){
     var b=document.createElement('span');
     b.className='glBlock';b.setAttribute('aria-hidden','true');
     b.style.left=(-6+Math.random()*108)+'%';
     b.style.top=(-18+Math.random()*126)+'%';
-    b.style.setProperty('--bw',Math.round((LITE?9:12)+Math.random()*(LITE?20:30))+'px');
-    b.style.setProperty('--bh',Math.round((LITE?6:8)+Math.random()*(LITE?12:18))+'px');
+    b.style.setProperty('--bw',Math.round((GLITE?9:12)+Math.random()*(GLITE?20:30))+'px');
+    b.style.setProperty('--bh',Math.round((GLITE?6:8)+Math.random()*(GLITE?12:18))+'px');
     b.style.setProperty('--bx',Math.round(-26+Math.random()*52)+'px');
     b.style.setProperty('--by',Math.round(-10+Math.random()*20)+'px');
-    b.style.setProperty('--bd',((LITE?.38:.52)+Math.random()*(LITE?.14:.18)).toFixed(2)+'s');
+    b.style.setProperty('--bd',((GLITE?.38:.52)+Math.random()*(GLITE?.14:.18)).toFixed(2)+'s');
     b.style.setProperty('--bc',blockCols[j%blockCols.length]);
     logo.appendChild(b);
   }
   }
-  var DUR=LITE?880:1180,visible=true,bursting=false,last=0,timer=0,endTimer=0;
+  var DUR=GLITE?880:1180,visible=true,bursting=false,last=0,timer=0,endTimer=0;
   function schedule(delay){
     clearTimeout(timer);
     timer=setTimeout(burst,delay);
   }
-  function nextDelay(){return LITE?7000+Math.random()*3500:5200+Math.random()*3000}
+  function nextDelay(){return GLITE?7000+Math.random()*3500:5200+Math.random()*3000}
   function burst(){
     buildGlitch();
     if(bursting||!visible||document.hidden){schedule(nextDelay());return}
-    if(document.querySelector('.dd.o')||(typeof navScrolling!=='undefined'&&navScrolling)){schedule(900);return}
+    if(document.querySelector('.dd.o')||document.documentElement.classList.contains('fxHold')||(typeof navScrolling!=='undefined'&&navScrolling&&isTouch())){schedule(900);return}
     bursting=true;last=Date.now();
     restartFx(logo,'glitching');
     clearTimeout(endTimer);
@@ -5730,9 +5849,12 @@ if(!RM){
     if(activeId!==null)return;
     activeId=id;
     if(touchExcluded(target))return;
-    /* full-size ripple at desktop widths (incl. phone Desktop
-       view); the smaller lite version is only for narrow screens */
-    var liteFx=LITE&&innerWidth<900;
+    /* every touch device gets the smaller, shorter ripple
+       (rings + two shards, no dashes), Desktop view included:
+       it fires on the touch that starts a scroll too, so its
+       layers are the ones competing with the first scroll
+       frames. A pen on a fine-pointer PC keeps the full one. */
+    var liteFx=isTouch()||(LITE&&innerWidth<900);
     var fx=document.createElement('div');
     fx.className='tapFx'+(liteFx?' liteFx':'');
     fx.setAttribute('aria-hidden','true');
@@ -5809,7 +5931,7 @@ function confettiBurst(){
   cv.width=innerWidth;cv.height=innerHeight;
   var colors=['#AA0BE2','#E3CFFF','#C30FFE','#ffffff','#AE0DF7','#6908A9'];
   var parts=[],i;
-  for(i=0;i<(innerWidth<700?90:170);i++){
+  for(i=0;i<((isTouch()||innerWidth<700)?90:170);i++){
     parts.push({
       x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,
       y:innerHeight*.42,
